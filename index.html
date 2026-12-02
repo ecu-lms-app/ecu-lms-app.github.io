@@ -28,13 +28,13 @@ h1,h2,h3,p{margin:0}
 @keyframes shine{0%,55%{left:-80%}100%{left:130%}}
 .btn.alt{background:#fff;color:var(--r);border:1.5px solid var(--r);box-shadow:none;animation:none}
 .btn.alt::after{display:none}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;position:relative;animation:up .8s .6s both}
-.chips span{padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;color:#5a3a3a}
-.chips .chipbtn{padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--r);font:inherit;font-size:13px;color:var(--r);font-weight:700;cursor:pointer;transition:background .2s,color .2s,transform .15s;-webkit-tap-highlight-color:transparent}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:8px;position:relative;animation:up .8s .6s both}
+.chips>span{display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;color:#5a3a3a}
+.chips .chipbtn{padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font:inherit;font-size:13px;color:#5a3a3a;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .2s,color .2s,transform .15s;-webkit-tap-highlight-color:transparent;line-height:normal}
 .chips .chipbtn:active{transform:scale(.95)}
-.chips .chipbtn.ok{background:var(--r);color:#fff}
-.nav{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;position:relative;animation:up .8s .7s both}
-.nav button{background:none;border:0;color:var(--r2);font:inherit;font-weight:700;font-size:14.5px;padding:8px 6px;cursor:pointer}
+.chips .chipbtn.ok{background:var(--r);color:#fff;border-color:var(--r)}
+.nav{display:flex;justify-content:space-between;flex-wrap:nowrap;gap:2px;width:100%;max-width:420px;position:relative;animation:up .8s .7s both}
+.nav button{background:none;border:0;color:var(--r2);font:inherit;font-weight:700;font-size:13.5px;padding:8px 4px;cursor:pointer;white-space:nowrap}
 .sec{margin-top:44px}
 .sec>h2{font-size:23px;font-weight:800;color:var(--r2);display:inline-block;padding-bottom:6px;border-bottom:3px solid var(--r);margin-bottom:8px}
 .lead{font-size:14.5px;line-height:1.85;color:var(--mut);margin:6px 0 16px}
@@ -103,7 +103,7 @@ h1,h2,h3,p{margin:0}
 <p class="tag">منصة الجامعة، بشكل أسهل على موبايلك</p>
 <p class="sub">تابع التنبيهات، افتح محاضراتك، ونظّم ملفاتك في مكان واحد</p>
 <a class="btn" href="#" data-dl rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span id="dl-txt">تحميل التطبيق للأندرويد</span></a>
-<div class="chips"><span id="ver">الإصدار</span><span id="size">الحجم</span><span>أندرويد 7 وأحدث</span><span>مجاني</span><button type="button" id="copy" class="chipbtn">نسخ الرابط</button></div>
+<div class="chips"><span id="ver">الإصدار</span><span id="size">الحجم</span><span>أندرويد 7 وأحدث</span><span>مجاني</span><button type="button" id="copy" class="chipbtn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="copytxt">نسخ الرابط</span></button></div>
 <nav class="nav" aria-label="أقسام الصفحة"><button data-go="features">المميزات</button><button data-go="privacy">الخصوصية</button><button data-go="install">التثبيت</button><button data-go="about">عن المشروع</button></nav>
 </section>
 
@@ -188,8 +188,8 @@ document.getElementById('share').addEventListener('click',function(){
   else{toast.textContent=SITE;}
 });
 var cp=document.getElementById('copy');
-function copyDone(){var o=cp.textContent;cp.textContent='تم النسخ ✓';cp.classList.add('ok');clearTimeout(cp._t);cp._t=setTimeout(function(){cp.textContent='نسخ الرابط';cp.classList.remove('ok');},2000);}
-function legacyCopy(){var a=document.createElement('textarea');a.value=SITE;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,SITE.length);var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(a);if(ok)copyDone();else{cp.textContent=SITE;}}
+function copyDone(){var ct=document.getElementById('copytxt');ct.textContent='تم النسخ ✓';cp.classList.add('ok');clearTimeout(cp._t);cp._t=setTimeout(function(){ct.textContent='نسخ الرابط';cp.classList.remove('ok');},2000);}
+function legacyCopy(){var a=document.createElement('textarea');a.value=SITE;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,SITE.length);var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(a);if(ok)copyDone();else{document.getElementById('copytxt').textContent=SITE;}}
 cp.addEventListener('click',function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(SITE).then(copyDone).catch(legacyCopy);}else{legacyCopy();}});
 var nodes=[].slice.call(document.querySelectorAll('.rv'));
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.1});nodes.forEach(function(n){n.classList.add('pre');io.observe(n);});}
