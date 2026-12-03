@@ -1,5 +1,5 @@
 {
-  "configVersion": 2,
+  "configVersion": 3,
   "announcement": {
     "show": false,
     "text": "",
@@ -22,9 +22,9 @@
     "force": false
   },
   "maintenance": {
-    "enabled": true,
+    "enabled": false,
     "message": "",
-    "block": true
+    "block": false
   },
   "theme": {
     "primary": "#cc0000",
