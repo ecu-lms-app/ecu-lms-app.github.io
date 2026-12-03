@@ -106,6 +106,7 @@ h1,h2,h3,p{margin:0}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .toast{font-size:13px;color:var(--r2);min-height:18px}
 .foot{margin-top:28px;text-align:center;font-size:12.5px;line-height:1.9;color:#7a5a5a}
+img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;user-select:none}
 .rv{opacity:1}
 .pre{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .in{opacity:1;transform:none}
@@ -190,6 +191,7 @@ document.getElementById('ver').textContent='الإصدار '+APP_VERSION;
 document.getElementById('size').textContent='الحجم \u2066'+APP_SIZE+'\u2069';
 document.getElementById('ver2').textContent=APP_VERSION;
 document.getElementById('dl-txt').textContent='تحميل الإصدار '+APP_VERSION;
+document.addEventListener('contextmenu',function(e){if(e.target&&e.target.tagName==='IMG')e.preventDefault();});
 document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){document.getElementById(b.getAttribute('data-go')).scrollIntoView({behavior:'smooth',block:'start'});});});
 var SITE='https://ecu-lms-app.github.io/';
 var toast=document.getElementById('toast');
