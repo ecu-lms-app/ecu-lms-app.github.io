@@ -257,8 +257,8 @@ function fill(){
 
   <div class="card" id="secNtf">
     <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span> إشعار فوري</h2>
-    <div class="desc">إشعار push بيوصل لكل الموبايلات. زوّد الرقم بمقدار ١ مع كل إشعار جديد عشان يتبعت.</div>
-    <div class="row"><label>رقم الإشعار</label><input type="number" id="ntfId" value="${n.id||0}" inputmode="numeric"><div class="help">أي رقم أكبر من آخر رقم = إشعار جديد يتبعت</div></div>
+    <div class="desc">إشعار push بيوصل لكل الموبايلات. رقم الإشعار بيتحدد تلقائيًا عند النشر، فمش محتاج تظبطه بنفسك.</div>
+    <div class="row"><label>رقم الإشعار</label><div class="help" id="ntfIdInfo">آخر رقم مرسل: ${n.id||0}. أي تغيير في العنوان أو النص أو الصورة أو الرابط بيبعت إشعار جديد برقم أعلى تلقائيًا، وإعادة النشر بنفس المحتوى ما بتبعتش إشعار جديد.</div></div>
     <div class="row"><label>العنوان</label><input type="text" id="ntfTitle" value="${esc(n.title)}" placeholder="مثال: تنبيه مهم"></div>
     <div class="row"><label>النص</label><textarea id="ntfBody" placeholder="اكتب نص الإشعار...">${esc(n.body)}</textarea></div>
     <div class="row"><label>صورة (اختياري)</label>
@@ -266,7 +266,7 @@ function fill(){
       <input type="url" id="ntfImg" value="${esc(n.image)}" placeholder="https://..." dir="ltr" style="margin-top:8px">
       <img class="imgPrev" id="ntfImgPrev" ${n.image?`src="${esc(n.image)}" style="display:block"`:""}>
     </div>
-    <div class="row"><label>رابط عند الضغط على الإشعار (اختياري)</label><input type="url" id="ntfUrl" value="${esc(n.url)}" placeholder="https://..." dir="ltr"></div>
+    <div class="row"><label>رابط عند الضغط على الإشعار (اختياري)</label><input type="url" id="ntfUrl" value="${esc(n.url)}" placeholder="https://..." dir="ltr"><div class="help">لازم يبدأ بـ https:// وإلا النشر هيتوقف. روابط الجامعة بتتفتح جوه التطبيق، وغيرها في المتصفح.</div></div>
   </div>
 
   <div class="card" id="secUpd">
@@ -413,6 +413,10 @@ async function uploadImg(which){
 
 async function publish(){
   if(PREVIEW){toast("وضع المعاينة — التعديلات مش بتتحفظ",false);return}
+  const prevId=(cfg&&cfg.notification&&cfg.notification.id)||0;
+  const ntfUrlV=$("ntfUrl").value.trim(), ntfImgV=$("ntfImg").value.trim();
+  if(ntfUrlV && !ntfUrlV.startsWith("https://")){toast("رابط الإشعار لازم يبدأ بـ https://",false);$("ntfUrl").focus();return}
+  if(ntfImgV && !ntfImgV.startsWith("https://")){toast("رابط صورة الإشعار لازم يبدأ بـ https://",false);$("ntfImg").focus();return}
   const texts={};if($("txtMenuTitle").value.trim())texts.menu_title=$("txtMenuTitle").value.trim();
   const order=[],hidden=[];
   document.querySelectorAll("#menuRows .menuRow").forEach(r=>{
@@ -437,7 +441,7 @@ async function publish(){
   const body={
     configVersion:(cfg&&cfg.configVersion?cfg.configVersion:0)+1,
     announcement:{show:$("annShow").checked,text:$("annText").value.trim(),url:$("annUrl").value.trim(),bg:$("annBg").value,fg:$("annFg").value},
-    notification:{id:parseInt($("ntfId").value)||0,title:$("ntfTitle").value.trim(),body:$("ntfBody").value.trim(),image:$("ntfImg").value.trim(),url:$("ntfUrl").value.trim()},
+    notification:{title:$("ntfTitle").value.trim(),body:$("ntfBody").value.trim(),image:$("ntfImg").value.trim(),url:$("ntfUrl").value.trim()},
     update:{versionCode:parseInt($("updCode").value)||0,versionName:$("updName").value.trim(),url:$("updUrl").value.trim(),notes:$("updNotes").value.trim(),force:$("updForce").checked},
     maintenance:{enabled:$("mntOn").checked,message:$("mntMsg").value.trim(),block:$("mntBlock").checked,title:$("mntTitle").value.trim(),image:$("mntImg").value.trim(),showSupport:$("mntSupport").checked},
     theme:{primary:$("thPrimary").value,primaryDark:$("thDark").value,background:$("thBg").value},
@@ -453,9 +457,14 @@ async function publish(){
     const r=await api("/publish",{method:"POST",body:JSON.stringify(body)});
     const j=await r.json();
     if(!r.ok)throw j.error||"server";
-    cfg=body;
-    toast("تم النشر ✓ هيوصل للموبايلات خلال ثوانٍ",true);
-  }catch(e){toast("فشل النشر: "+((e==="timeout"||e==="network"||e==="server")?netErr(e):e),false)}
+    const nid=typeof j.notificationId==="number"?j.notificationId:prevId;
+    cfg=body; cfg.notification.id=nid;
+    const info=$("ntfIdInfo"); if(info) info.textContent="آخر رقم مرسل: "+nid+". أي تغيير في العنوان أو النص أو الصورة أو الرابط بيبعت إشعار جديد برقم أعلى تلقائيًا، وإعادة النشر بنفس المحتوى ما بتبعتش إشعار جديد.";
+    toast(nid>prevId?("تم النشر ✓ إشعار جديد برقم "+nid+" هيوصل خلال ثوانٍ"):"تم النشر ✓",true);
+  }catch(e){
+    const m=e==="bad_link"?"رابط الإشعار لازم يبدأ بـ https://":e==="bad_image"?"رابط صورة الإشعار لازم يبدأ بـ https://":((e==="timeout"||e==="network"||e==="server")?netErr(e):e);
+    toast("فشل النشر: "+m,false)
+  }
   b.disabled=false;b.textContent="نشر التعديلات";
 }
 
