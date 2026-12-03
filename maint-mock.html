@@ -10,8 +10,8 @@ body{margin:0;background:#e9e9ee;display:flex;flex-direction:column;align-items:
 .statusbar{height:26px;background:#CC0000;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;font-size:11px}
 .content{height:calc(100% - 26px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
 .gearWrap{position:relative;width:130px;height:130px;margin-bottom:26px}
-.gear{position:absolute;font-size:64px;top:0;right:8px;animation:spin 6s linear infinite}
-.gear2{position:absolute;font-size:40px;bottom:0;left:10px;animation:spin 4s linear infinite reverse}
+.gear{position:absolute;top:0;right:8px;animation:spin 6s linear infinite}
+.gear2{position:absolute;bottom:0;left:10px;animation:spin 4s linear infinite reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ring{position:absolute;inset:-14px;border:3px dashed #F0CCCC;border-radius:50%;animation:spin 14s linear infinite}
 h1{color:#880002;font-size:23px;font-weight:800;margin:0 0 10px}
@@ -24,15 +24,15 @@ img.illus{width:150px;height:150px;object-fit:cover;border-radius:24px;margin-bo
 </style>
 </head>
 <body>
-<div class="label">👀 موك أب توضيحي — التصميم المقترح لشاشة الصيانة في التطبيق (مش لقطة من تليفون حقيقي)</div>
+<div class="label">موك أب توضيحي — التصميم المقترح لشاشة الصيانة في التطبيق (مش لقطة من تليفون حقيقي)</div>
 <div class="phone">
   <div class="statusbar"><span>9:41</span><span>ECU LMS</span><span>▮▮▮</span></div>
   <div class="content">
-    <div class="gearWrap"><div class="ring"></div><div class="gear">⚙️</div><div class="gear2">🔧</div></div>
+    <div class="gearWrap"><div class="ring"></div><div class="gear" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="#CC0000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:64px;height:64px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.01a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51h.01a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.01a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div><div class="gear2" style="color:#880002"><svg viewBox="0 0 24 24" fill="none" stroke="#880002" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:40px;height:40px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.01a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51h.01a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.01a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div></div>
     <h1>صيانة مجدولة</h1>
-    <p>هنرجع تاني خلال ساعة إن شاء الله.<br>شكراً لصبركم 🙏</p>
-    <button class="btn">🔄 إعادة المحاولة</button>
-    <button class="btn2">💬 تواصل مع الدعم</button>
+    <p>هنرجع تاني خلال ساعة إن شاء الله.<br>شكراً لصبركم</p>
+    <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:-3px"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg> إعادة المحاولة</button>
+    <button class="btn2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:-3px"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg> تواصل مع الدعم</button>
     <div class="note">العنوان والرسالة والصورة وزر الدعم كلهم بيتحكموا من اللوحة — والحركات (التروس بتلف) شغالة في التطبيق</div>
   </div>
 </div>
