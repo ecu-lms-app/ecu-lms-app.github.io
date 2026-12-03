@@ -1,5 +1,5 @@
 {
-  "configVersion": 3,
+  "configVersion": 4,
   "announcement": {
     "show": false,
     "text": "",
@@ -24,7 +24,10 @@
   "maintenance": {
     "enabled": false,
     "message": "",
-    "block": false
+    "block": false,
+    "title": "",
+    "image": "",
+    "showSupport": false
   },
   "theme": {
     "primary": "#cc0000",
@@ -49,5 +52,27 @@
   "links": {
     "website": "",
     "support": ""
+  },
+  "features": {
+    "reminder": true,
+    "downloads": true,
+    "notifications": true,
+    "support": true,
+    "share": true,
+    "about": true,
+    "updateCheck": true
+  },
+  "home": {
+    "greeting": "",
+    "shortcuts": []
+  },
+  "dialogs": {
+    "logout": "",
+    "updateTitle": "",
+    "updateBody": "",
+    "offline": "",
+    "notifEmpty": "",
+    "downloadsEmpty": "",
+    "loadingText": ""
   }
 }
