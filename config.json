@@ -1,5 +1,5 @@
 {
-  "configVersion": 10,
+  "configVersion": 11,
   "announcement": {
     "show": false,
     "text": "",
@@ -12,13 +12,13 @@
     "title": "Deadline Reminder",
     "body": "Chinese Language Assignment 2 deadline: December 10.",
     "image": "",
-    "url": ""
+    "url": "https://nlms.ecu.edu.eg/mod/assign/view.php?id=4628"
   },
   "update": {
     "versionCode": 48,
     "versionName": "4.8",
     "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v4.8/ECU-LMS-v4.8.apk",
-    "notes": "Ø¨Ø­Ø« ÙØªÙØ¨ÙØ± ÙÙ PDFØ Ø¹Ø±Ø¶ ÙÙÙØ§Øª PowerPointØ Ø£ÙÙØ§Ù ÙÙØ­Ø¯Ø© ÙØ£Ø¯Ø§Ø¡ Ø£Ø³ÙØ³Ø ÙØªØ­Ø³ÙÙØ§Øª ÙÙ Ø§ÙØ­ÙØ§ÙØ©.",
+    "notes": "ÃÂ¨ÃÂ­ÃÂ« ÃÂÃÂªÃÂÃÂ¨ÃÂÃÂ± ÃÂÃÂ PDFÃÂ ÃÂ¹ÃÂ±ÃÂ¶ ÃÂÃÂÃÂÃÂ§ÃÂª PowerPointÃÂ ÃÂ£ÃÂÃÂÃÂ§ÃÂ ÃÂÃÂÃÂ­ÃÂ¯ÃÂ© ÃÂÃÂ£ÃÂ¯ÃÂ§ÃÂ¡ ÃÂ£ÃÂ³ÃÂÃÂ³ÃÂ ÃÂÃÂªÃÂ­ÃÂ³ÃÂÃÂÃÂ§ÃÂª ÃÂÃÂ ÃÂ§ÃÂÃÂ­ÃÂÃÂ§ÃÂÃÂ©.",
     "force": false
   },
   "maintenance": {
