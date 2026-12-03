@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم ECU LMS</title>
+<style>
+:root{--red:#CC0000;--dark:#880002;--bg:#F4F5F7;--text:#1F1F1F;--sub:#5F6368;--line:#EBD9D9}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+body{background:var(--bg);color:var(--text);padding-bottom:90px}
+header{background:linear-gradient(135deg,#F02828,#C40000,#7E0000);color:#fff;padding:22px 18px;text-align:center;border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(136,0,2,.25)}
+header h1{font-size:20px}
+header p{font-size:12.5px;opacity:.9;margin-top:4px}
+main{max-width:640px;margin:18px auto;padding:0 14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card h2{font-size:15.5px;color:var(--red);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,#F03232,#A80000);display:inline-block}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input[type=text],input[type=url],input[type=number],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px;background:#fff;color:var(--text)}
+textarea{resize:vertical;min-height:64px}
+input[type=color]{width:52px;height:36px;border:1.5px solid var(--line);border-radius:9px;padding:2px;background:#fff}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.row>*{flex:1;min-width:110px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+button{background:linear-gradient(135deg,#E81E1E,#B30000);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 3px 8px rgba(179,0,0,.25)}
+button.sec{background:#fff;color:var(--red);border:1.5px solid var(--line);box-shadow:none}
+button.small{padding:7px 12px;font-size:13px;border-radius:9px}
+#publishBar{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;justify-content:center;z-index:5}
+#status{text-align:center;font-size:13.5px;margin:8px 0;min-height:20px}
+#status.ok{color:#0a7a2f}#status.err{color:#B00000}
+.menuRow{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:8px;background:#fff}
+.menuRow .t{flex:1;font-size:14px}
+.hidden-note{font-size:12px;color:var(--sub)}
+#loginCard{max-width:420px;margin:60px auto}
+.small-inputs{display:flex;gap:8px}
+.small-inputs input{flex:1}
+a{color:var(--red)}
+img.preview{max-width:100%;border-radius:10px;margin-top:8px;display:none}
+</style>
+</head>
+<body>
+<header><h1>لوحة تحكم تطبيق ECU LMS</h1><p>أي تعديل واضغط "نشر" بيوصل لكل الموبايلات خلال ثوانٍ</p></header>
+
+<main id="loginCard" class="card" style="display:none">
+  <h2>دخول</h2>
+  <label>كلمة سر اللوحة</label>
+  <input type="password" id="pw" placeholder="••••••••" autocomplete="off">
+  <div id="loginStatus" style="min-height:20px;font-size:13px;color:#B00000;margin:8px 0"></div>
+  <button style="width:100%" onclick="login()">دخول</button>
+</main>
+
+<main id="app" style="display:none">
+  <div id="status"></div>
+
+  <div class="card">
+    <h2>شريط الإعلان (فوق التطبيق)</h2>
+    <label class="chk"><input type="checkbox" id="annShow"> إظهار الشريط</label>
+    <label>النص</label><input type="text" id="annText" maxlength="200" placeholder="مثال: محاضرة الباثو اتنقلت للساعة ١٠">
+    <label>رابط عند الضغط (اختياري، https فقط)</label><input type="url" id="annUrl" placeholder="https://...">
+    <div class="row">
+      <div><label>لون الخلفية</label><input type="color" id="annBg" value="#CC0000"></div>
+      <div><label>لون النص</label><input type="color" id="annFg" value="#FFFFFF"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>إشعار فوري (مع صورة اختيارية)</h2>
+    <label>رقم الإشعار (زوّده ب١ مع كل إشعار جديد عشان يتبعت)</label><input type="number" id="ntfId" min="0" step="1">
+    <label>العنوان</label><input type="text" id="ntfTitle" maxlength="80" placeholder="ECU LMS">
+    <label>النص</label><textarea id="ntfBody" maxlength="500"></textarea>
+    <label>صورة (اختياري، بترفع على الموقع)</label>
+    <div class="small-inputs"><input type="file" id="ntfImgFile" accept="image/png,image/jpeg,image/webp"><button class="sec small" onclick="uploadImg()">رفع</button></div>
+    <input type="url" id="ntfImg" placeholder="https://ecu-lms-app.github.io/assets/..." style="margin-top:6px">
+    <img class="preview" id="ntfImgPrev">
+    <label>رابط عند الضغط على الإشعار (اختياري)</label><input type="url" id="ntfUrl" placeholder="https://...">
+  </div>
+
+  <div class="card">
+    <h2>التحديثات</h2>
+    <div class="row">
+      <div><label>رقم النسخة (versionCode)</label><input type="number" id="updCode" min="0" step="1"></div>
+      <div><label>اسم النسخة</label><input type="text" id="updName" placeholder="4.9"></div>
+    </div>
+    <label>رابط الـ APK</label><input type="url" id="updUrl" placeholder="https://github.com/.../ECU-LMS-v4.9.apk">
+    <label>ملاحظات التحديث</label><textarea id="updNotes" maxlength="500"></textarea>
+    <label class="chk"><input type="checkbox" id="updForce"> تحديث إجباري (مش هيعرف يستخدم التطبيق قبل ما يحدّث)</label>
+  </div>
+
+  <div class="card">
+    <h2>وضع الصيانة</h2>
+    <label class="chk"><input type="checkbox" id="mntOn"> تفعيل شاشة الصيانة</label>
+    <label class="chk"><input type="checkbox" id="mntBlock"> حظر الاستخدام تمامًا (من غير زر "متابعة")</label>
+    <label>الرسالة</label><textarea id="mntMsg" maxlength="500" placeholder="التطبيق تحت الصيانة حاليًا. ارجع بعد شوية."></textarea>
+  </div>
+
+  <div class="card">
+    <h2>ألوان التطبيق</h2>
+    <div class="row">
+      <div><label>اللون الأساسي</label><input type="color" id="thPrimary" value="#CC0000"></div>
+      <div><label>الغامق</label><input type="color" id="thDark" value="#880002"></div>
+      <div><label>الخلفية</label><input type="color" id="thBg" value="#F4F5F7"></div>
+    </div>
+    <div class="hidden-note">سيبها زي ما هي لو عايز شكل التطبيق الحالي.</div>
+  </div>
+
+  <div class="card">
+    <h2>القائمة: النصوص والترتيب والإخفاء</h2>
+    <div id="menuRows"></div>
+    <label>عنوان القائمة</label><input type="text" id="txtMenuTitle" maxlength="60" placeholder="ECU LMS App">
+  </div>
+
+  <div class="card">
+    <h2>روابط مخصصة في القائمة</h2>
+    <div id="customRows"></div>
+    <button class="sec small" onclick="addCustom()">+ إضافة رابط</button>
+  </div>
+
+  <div class="card">
+    <h2>الروابط</h2>
+    <label>موقع التطبيق</label><input type="url" id="lnkSite" placeholder="https://ecu-lms-app.github.io/">
+    <label>رابط الدعم الفني (wa.me)</label><input type="url" id="lnkSupport" placeholder="https://wa.me/2012...?text=...">
+    <div class="hidden-note">سيب أي حقل فاضي وهيرجع للافتراضي. رابط الجامعة وصفحات تسجيل الدخول ثابتة في التطبيق ومش بتتغيّر من اللوحة عمدًا (حماية).</div>
+  </div>
+</main>
+
+<div id="publishBar" style="display:none">
+  <button onclick="publish()">نشر التعديلات</button>
+  <button class="sec" onclick="loadCfg()">تراجع (إعادة تحميل)</button>
+</div>
+
+<script>
+const WORKER = "https://ecu-lms-panel.netlify.app";
+const MENU_DEFS = [
+  ["reminder","إضافة تذكير"],["downloads","التنزيلات"],["notifications","الإشعارات"],
+  ["update","التحقق من التحديثات"],["logout","تسجيل الخروج"],["support","الدعم الفني / Support"],
+  ["share","مشاركة التطبيق"],["info","معلومات التطبيق"]
+];
+let cfg = null, pw = "";
+
+function $(id){return document.getElementById(id)}
+function status(msg, ok){const s=$("status");s.textContent=msg;s.className=ok?"ok":"err"}
+function headers(){return {"Content-Type":"application/json","X-Panel-Password":pw}}
+
+function login(){
+  pw = $("pw").value.trim();
+  if(!pw){$("loginStatus").textContent="اكتب كلمة السر";return}
+  loadCfg();
+}
+
+async function loadCfg(){
+  try{
+    const r = await fetch(WORKER+"/config",{headers:headers()});
+    if(r.status===401){$("loginStatus").textContent="كلمة السر غلط";$("loginCard").style.display="block";$("app").style.display="none";$("publishBar").style.display="none";return}
+    if(!r.ok)throw 0;
+    cfg = await r.json();
+    sessionStorage.setItem("ecuPanelPw",pw);
+    fill();
+    $("loginCard").style.display="none";$("app").style.display="block";$("publishBar").style.display="flex";
+    status("تم تحميل الإعدادات الحالية", true);
+  }catch(e){$("loginStatus").textContent="مشكلة اتصال. حاول تاني.";status("مشكلة اتصال بالسيرفر", false)}
+}
+
+function fill(){
+  const a=cfg.announcement||{};$("annShow").checked=!!a.show;$("annText").value=a.text||"";$("annUrl").value=a.url||"";$("annBg").value=a.bg||"#CC0000";$("annFg").value=a.fg||"#FFFFFF";
+  const n=cfg.notification||{};$("ntfId").value=n.id||0;$("ntfTitle").value=n.title||"";$("ntfBody").value=n.body||"";$("ntfImg").value=n.image||"";$("ntfUrl").value=n.url||"";
+  const u=cfg.update||{};$("updCode").value=u.versionCode||"";$("updName").value=u.versionName||"";$("updUrl").value=u.url||"";$("updNotes").value=u.notes||"";$("updForce").checked=!!u.force;
+  const m=cfg.maintenance||{};$("mntOn").checked=!!m.enabled;$("mntBlock").checked=!!m.block;$("mntMsg").value=m.message||"";
+  const t=cfg.theme||{};$("thPrimary").value=t.primary||"#CC0000";$("thDark").value=t.primaryDark||"#880002";$("thBg").value=t.background||"#F4F5F7";
+  const l=cfg.links||{};$("lnkSite").value=l.website||"";$("lnkSupport").value=l.support||"";
+  const tx=cfg.texts||{};$("txtMenuTitle").value=tx.menu_title||"";
+  const menu=cfg.menu||{};const order=(menu.order&&menu.order.length?menu.order:MENU_DEFS.map(d=>d[0])).filter(id=>MENU_DEFS.some(d=>d[0]===id));
+  MENU_DEFS.forEach(d=>{if(!order.includes(d[0]))order.push(d[0])});
+  const hidden=new Set(menu.hidden||[]);
+  const box=$("menuRows");box.innerHTML="";
+  order.forEach((id,i)=>{
+    const def=MENU_DEFS.find(d=>d[0]===id);
+    const row=document.createElement("div");row.className="menuRow";row.dataset.id=id;
+    row.innerHTML=`<span class="t">${def[1]}</span>
+      <input type="text" placeholder="${def[1]}" maxlength="60" value="${tx["m_"+id]||""}" style="flex:1.4" title="نص مخصص (اختياري)">
+      <label class="chk" style="margin:0"><input type="checkbox" ${hidden.has(id)?"checked":""}> إخفاء</label>
+      <button class="sec small" onclick="mv(this,-1)">▲</button><button class="sec small" onclick="mv(this,1)">▼</button>`;
+    box.appendChild(row);
+  });
+  const cr=$("customRows");cr.innerHTML="";
+  (menu.custom||[]).forEach(c=>addCustom(c.label,c.url));
+}
+
+function mv(btn,dir){
+  const row=btn.closest(".menuRow"),box=$("menuRows");
+  if(dir<0&&row.previousElementSibling)box.insertBefore(row,row.previousElementSibling);
+  if(dir>0&&row.nextElementSibling)box.insertBefore(row.nextElementSibling,row);
+}
+function addCustom(label,url){
+  const row=document.createElement("div");row.className="menuRow";
+  row.innerHTML=`<input type="text" placeholder="اسم الرابط" maxlength="40" value="${label||""}">
+    <input type="url" placeholder="https://..." value="${url||""}">
+    <button class="sec small" onclick="this.closest('.menuRow').remove()">حذف</button>`;
+  $("customRows").appendChild(row);
+}
+
+async function uploadImg(){
+  const f=$("ntfImgFile").files[0];
+  if(!f){status("اختار صورة الأول",false);return}
+  if(f.size>900*1024){status("الصورة كبيرة (الحد 900KB)",false);return}
+  const b64=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.readAsDataURL(f)});
+  status("جاري رفع الصورة...",true);
+  try{
+    const r=await fetch(WORKER+"/upload",{method:"POST",headers:headers(),body:JSON.stringify({type:f.type,data:b64})});
+    const j=await r.json();
+    if(!r.ok)throw j.error||0;
+    $("ntfImg").value=j.url;$("ntfImgPrev").src=j.url;$("ntfImgPrev").style.display="block";
+    status("اترفعت الصورة",true);
+  }catch(e){status("فشل رفع الصورة",false)}
+}
+
+async function publish(){
+  const texts={};if($("txtMenuTitle").value.trim())texts.menu_title=$("txtMenuTitle").value.trim();
+  const order=[],hidden=[];
+  document.querySelectorAll("#menuRows .menuRow").forEach(r=>{
+    const id=r.dataset.id;order.push(id);
+    const t=r.querySelector("input[type=text]").value.trim();if(t)texts["m_"+id]=t;
+    if(r.querySelector("input[type=checkbox]").checked)hidden.push(id);
+  });
+  const custom=[];
+  document.querySelectorAll("#customRows .menuRow").forEach(r=>{
+    const ins=r.querySelectorAll("input");
+    const label=ins[0].value.trim(),url=ins[1].value.trim();
+    if(label&&url.startsWith("https://"))custom.push({label,url});
+  });
+  const body={
+    configVersion:(cfg&&cfg.configVersion?cfg.configVersion:0)+1,
+    announcement:{show:$("annShow").checked,text:$("annText").value.trim(),url:$("annUrl").value.trim(),bg:$("annBg").value,fg:$("annFg").value},
+    notification:{id:parseInt($("ntfId").value)||0,title:$("ntfTitle").value.trim(),body:$("ntfBody").value.trim(),image:$("ntfImg").value.trim(),url:$("ntfUrl").value.trim()},
+    update:{versionCode:parseInt($("updCode").value)||0,versionName:$("updName").value.trim(),url:$("updUrl").value.trim(),notes:$("updNotes").value.trim(),force:$("updForce").checked},
+    maintenance:{enabled:$("mntOn").checked,message:$("mntMsg").value.trim(),block:$("mntBlock").checked},
+    theme:{primary:$("thPrimary").value,primaryDark:$("thDark").value,background:$("thBg").value},
+    texts,menu:{order,hidden,custom},
+    links:{website:$("lnkSite").value.trim(),support:$("lnkSupport").value.trim()}
+  };
+  status("جاري النشر...",true);
+  try{
+    const r=await fetch(WORKER+"/publish",{method:"POST",headers:headers(),body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!r.ok)throw j.error||0;
+    cfg=body;
+    status("تم النشر ✓ هيوصل للموبايلات خلال ثوانٍ",true);
+  }catch(e){status("فشل النشر: "+(e||"مشكلة اتصال"),false)}
+}
+
+(function(){const saved=sessionStorage.getItem("ecuPanelPw");if(saved){pw=saved;loadCfg()}else $("loginCard").style.display="block"})();
+</script>
+</body>
+</html>
