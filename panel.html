@@ -156,6 +156,7 @@ const HOSTS = ["https://ecu-lms-panel-api.ecu-lms.workers.dev", "https://ecu-lms
 let WORKER = HOSTS[0];
 let cfg = null, pw = "";
 const PREVIEW = new URLSearchParams(location.search).has("preview");
+const PANEL_BUILD='2026-12-03-p5';
 
 const MENU_ITEMS = [
   ["reminder","إضافة تذكير"],["downloads","التنزيلات"],["notifications","الإشعارات"],
@@ -258,7 +259,7 @@ function fill(){
   <div class="card" id="secNtf">
     <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span> إشعار فوري</h2>
     <div class="desc">إشعار push بيوصل لكل الموبايلات. رقم الإشعار بيتحدد تلقائيًا عند النشر، فمش محتاج تظبطه بنفسك.</div>
-    <div class="row"><label>رقم الإشعار</label><div class="help" id="ntfIdInfo">آخر رقم مرسل: ${n.id||0}. أي تغيير في العنوان أو النص أو الصورة أو الرابط بيبعت إشعار جديد برقم أعلى تلقائيًا، وإعادة النشر بنفس المحتوى ما بتبعتش إشعار جديد.</div></div>
+    <div class="row"><label>رقم الإشعار</label><input type="number" id="ntfIdView" value="${n.id||0}" readonly disabled aria-readonly="true" style="background:#F1F2F4;color:#5A6270;cursor:not-allowed"><div class="help" id="ntfIdInfo">آخر رقم مرسل: ${n.id||0}. الرقم بيتحدد تلقائيًا ومش قابل للتعديل: كل إرسال بياخد رقم أعلى، وإعادة النشر بنفس المحتوى ما بتبعتش إشعار جديد.</div></div>
     <div class="row"><label>العنوان</label><input type="text" id="ntfTitle" value="${esc(n.title)}" placeholder="مثال: تنبيه مهم"></div>
     <div class="row"><label>النص</label><textarea id="ntfBody" placeholder="اكتب نص الإشعار...">${esc(n.body)}</textarea></div>
     <div class="row"><label>صورة (اختياري)</label>
@@ -463,7 +464,7 @@ async function publish(sendNow){
     if(!r.ok)throw j.error||"server";
     const nid=typeof j.notificationId==="number"?j.notificationId:prevId;
     cfg=body; cfg.notification.id=nid; if(typeof j.configVersion==="number") cfg.configVersion=j.configVersion;
-    const info=$("ntfIdInfo"); if(info) info.textContent="آخر رقم مرسل: "+nid+". أي تغيير في العنوان أو النص أو الصورة أو الرابط بيبعت إشعار جديد برقم أعلى تلقائيًا، وإعادة النشر بنفس المحتوى ما بتبعتش إشعار جديد.";
+    const info=$("ntfIdInfo"); if(info) info.textContent="آخر رقم مرسل: "+nid+". الرقم بيتحدد تلقائيًا ومش قابل للتعديل: كل إرسال بياخد رقم أعلى، وإعادة النشر بنفس المحتوى ما بتبعتش إشعار جديد."; const iv=$("ntfIdView"); if(iv) iv.value=nid;
     toast(sendNow?("تم إرسال الإشعار رقم "+nid+" ✓"):(nid>prevId?("تم النشر ✓ إشعار جديد برقم "+nid+" هيوصل خلال ثوانٍ"):"تم النشر ✓"),true);
   }catch(e){
     const m=e==="bad_link"?"رابط الإشعار لازم يبدأ بـ https://":e==="bad_image"?"رابط صورة الإشعار لازم يبدأ بـ https://":e==="stale"?"الصفحة عندك قديمة: اعمل تحديث للصفحة (Refresh) وجرّب تاني عشان ما نرجعش إعدادات أحدث":((e==="timeout"||e==="network"||e==="server")?netErr(e):e);
@@ -472,6 +473,17 @@ async function publish(sendNow){
   b.disabled=false;b.textContent="نشر التعديلات";
 }
 
+(function(){
+  if(PREVIEW)return;
+  fetch('panel.html?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+    var m=t.match(/PANEL_BUILD='([^']+)'/);
+    if(!m||m[1]===PANEL_BUILD)return;
+    var k='pb_'+m[1];
+    if(sessionStorage.getItem(k))return;
+    sessionStorage.setItem(k,'1');
+    location.replace('panel.html?b='+encodeURIComponent(m[1]));
+  }).catch(function(){});
+})();
 (function(){
   if(PREVIEW){loadCfg();return}
   const saved=sessionStorage.getItem("ecuPanelPw");
