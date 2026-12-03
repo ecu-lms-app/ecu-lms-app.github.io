@@ -1,5 +1,5 @@
 {
-  "configVersion": 8,
+  "configVersion": 9,
   "announcement": {
     "show": false,
     "text": "",
@@ -15,10 +15,10 @@
     "url": ""
   },
   "update": {
-    "versionCode": 43,
-    "versionName": "4.3",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v4.3/ECU-LMS-v4.3.apk",
-    "notes": "إصلاح شاشة مفيش اتصال + تسمية الإصدار في الحوار + تحسينات 4.12",
+    "versionCode": 48,
+    "versionName": "4.8",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v4.8/ECU-LMS-v4.8.apk",
+    "notes": "بحث وتكبير في PDF، عرض ملفات PowerPoint، ألوان موحدة وأداء أسلس، وتحسينات في الحماية.",
     "force": false
   },
   "maintenance": {
