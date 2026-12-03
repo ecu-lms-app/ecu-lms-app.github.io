@@ -1,5 +1,5 @@
 {
-  "configVersion": 27,
+  "configVersion": 28,
   "announcement": {
     "show": false,
     "text": "",
@@ -8,9 +8,9 @@
     "fg": "#ffffff"
   },
   "notification": {
-    "id": 11,
-    "title": "إشعار تجريبي",
-    "body": "لو الإشعار ده وصلك، يبقى إشعارات ECU LMS شغالة تمام.",
+    "id": 12,
+    "title": "إشعار تجريبي 2",
+    "body": "الإشعار ده اتبعت والتطبيق مقفول — لو وصلك يبقى إشعارات ECU LMS شغالة صح.",
     "image": "",
     "url": ""
   },
