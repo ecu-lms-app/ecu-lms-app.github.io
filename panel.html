@@ -130,7 +130,8 @@ img.preview{max-width:100%;border-radius:10px;margin-top:8px;display:none}
 </div>
 
 <script>
-const WORKER = "https://ecu-lms-panel.netlify.app";
+const HOSTS = ["https://ecu-lms-panel-api.ecu-lms.workers.dev", "https://ecu-lms-panel.netlify.app"];
+let WORKER = HOSTS[0];
 const MENU_DEFS = [
   ["reminder","إضافة تذكير"],["downloads","التنزيلات"],["notifications","الإشعارات"],
   ["update","التحقق من التحديثات"],["logout","تسجيل الخروج"],["support","الدعم الفني / Support"],
@@ -142,16 +143,28 @@ function $(id){return document.getElementById(id)}
 function status(msg, ok){const s=$("status");s.textContent=msg;s.className=ok?"ok":"err"}
 function headers(){return {"Content-Type":"application/json","X-Panel-Password":pw}}
 
-async function api(path, opts){
+async function apiOn(host, path, opts, ms){
   const ctrl = new AbortController();
-  const t = setTimeout(()=>ctrl.abort(), 12000);
+  const t = setTimeout(()=>ctrl.abort(), ms||10000);
   try{
-    const r = await fetch(WORKER+path, Object.assign({headers:headers(), signal:ctrl.signal}, opts||{}));
+    const r = await fetch(host+path, Object.assign({headers:headers(), signal:ctrl.signal}, opts||{}));
     clearTimeout(t);
     return r;
   }catch(e){
     clearTimeout(t);
     throw (e && e.name==="AbortError") ? "timeout" : "network";
+  }
+}
+async function api(path, opts){
+  try{
+    return await apiOn(WORKER, path, opts);
+  }catch(e){
+    if(e!=="timeout" && e!=="network") throw e;
+    const alt = HOSTS.find(h=>h!==WORKER);
+    if(!alt) throw e;
+    const r = await apiOn(alt, path, opts);
+    WORKER = alt;
+    return r;
   }
 }
 function netErr(e){
