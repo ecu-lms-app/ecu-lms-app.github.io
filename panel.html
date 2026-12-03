@@ -160,7 +160,7 @@ const PREVIEW = new URLSearchParams(location.search).has("preview");
 const MENU_ITEMS = [
   ["reminder","إضافة تذكير"],["downloads","التنزيلات"],["notifications","الإشعارات"],
   ["update","التحقق من التحديثات"],["logout","تسجيل الخروج"],["support","الدعم الفني / Support"],
-  ["share","مشاركة التطبيق"],["about","معلومات التطبيق"]
+  ["share","مشاركة التطبيق"],["info","معلومات التطبيق"]
 ];
 
 function $(id){return document.getElementById(id)}
@@ -446,7 +446,6 @@ async function publish(){
     features:features,
     home:{greeting:$("homeGreet").value.trim(),shortcuts:shortcuts},
     dialogs:{logout:$("dlgLogout").value.trim(),updateTitle:$("dlgUpdTitle").value.trim(),updateBody:$("dlgUpdBody").value.trim(),offline:$("dlgOffline").value.trim(),notifEmpty:$("dlgNotifEmpty").value.trim(),downloadsEmpty:$("dlgDlEmpty").value.trim(),loadingText:$("dlgLoading").value.trim()},
-    dialogs:{logout:$("dlgLogout").value.trim(),updateTitle:$("dlgUpdTitle").value.trim(),offline:$("dlgOffline").value.trim()},
     links:{website:$("lnkSite").value.trim(),support:$("lnkSupport").value.trim()}
   };
   const b=$("pubBtn");b.disabled=true;b.innerHTML='<span class="spin"></span> جاري النشر...';
