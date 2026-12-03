@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#e9e9ee;display:flex;flex-direction:column;align-items:center;padding:28px 12px;font-family:'Cairo',sans-serif}
+.label{background:#fff8e1;border:1.5px solid #ffe082;color:#8a6d00;font-size:13px;font-weight:800;border-radius:99px;padding:7px 18px;margin-bottom:18px}
+.phone{width:360px;height:720px;background:#F4F5F7;border-radius:36px;border:10px solid #1c1c1e;overflow:hidden;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.statusbar{height:26px;background:#CC0000;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;font-size:11px}
+.content{height:calc(100% - 26px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.gearWrap{position:relative;width:130px;height:130px;margin-bottom:26px}
+.gear{position:absolute;font-size:64px;top:0;right:8px;animation:spin 6s linear infinite}
+.gear2{position:absolute;font-size:40px;bottom:0;left:10px;animation:spin 4s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring{position:absolute;inset:-14px;border:3px dashed #F0CCCC;border-radius:50%;animation:spin 14s linear infinite}
+h1{color:#880002;font-size:23px;font-weight:800;margin:0 0 10px}
+p{color:#666;font-size:15px;line-height:1.8;margin:0 0 26px}
+.btn{background:linear-gradient(135deg,#E81E1E,#880002);color:#fff;border:0;border-radius:14px;padding:13px 30px;font-size:15px;font-weight:800;font-family:inherit;box-shadow:0 6px 18px rgba(204,0,0,.35);margin-bottom:12px;width:230px}
+.btn2{background:#fff;color:#CC0000;border:1.5px solid #F0CCCC;border-radius:14px;padding:12px 30px;font-size:14px;font-weight:800;font-family:inherit;width:230px}
+img.illus{width:150px;height:150px;object-fit:cover;border-radius:24px;margin-bottom:20px;border:3px solid #fff;box-shadow:0 8px 22px rgba(136,0,2,.18)}
+.badge{position:absolute;top:36px;right:16px;background:#880002;color:#fff;font-size:10.5px;font-weight:700;border-radius:99px;padding:4px 12px}
+.note{margin-top:16px;color:#999;font-size:11px;max-width:330px;text-align:center}
+</style>
+</head>
+<body>
+<div class="label">👀 موك أب توضيحي — التصميم المقترح لشاشة الصيانة في التطبيق (مش لقطة من تليفون حقيقي)</div>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span>ECU LMS</span><span>▮▮▮</span></div>
+  <div class="content">
+    <div class="gearWrap"><div class="ring"></div><div class="gear">⚙️</div><div class="gear2">🔧</div></div>
+    <h1>صيانة مجدولة</h1>
+    <p>هنرجع تاني خلال ساعة إن شاء الله.<br>شكراً لصبركم 🙏</p>
+    <button class="btn">🔄 إعادة المحاولة</button>
+    <button class="btn2">💬 تواصل مع الدعم</button>
+    <div class="note">العنوان والرسالة والصورة وزر الدعم كلهم بيتحكموا من اللوحة — والحركات (التروس بتلف) شغالة في التطبيق</div>
+  </div>
+</div>
+</body>
+</html>
