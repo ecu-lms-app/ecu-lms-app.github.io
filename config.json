@@ -1,0 +1,11 @@
+{
+  "configVersion": 1,
+  "announcement": { "show": false, "text": "", "url": "", "bg": "#CC0000", "fg": "#FFFFFF" },
+  "notification": { "id": 0, "title": "", "body": "", "image": "", "url": "" },
+  "update": { "versionCode": 40, "versionName": "4.9", "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v4.9/ECU-LMS-v4.9.apk", "notes": "", "force": false },
+  "maintenance": { "enabled": false, "message": "", "block": false },
+  "theme": { "primary": "#CC0000", "primaryDark": "#880002", "background": "#F4F5F7" },
+  "texts": {},
+  "menu": { "order": [], "hidden": [], "custom": [] },
+  "links": {}
+}
