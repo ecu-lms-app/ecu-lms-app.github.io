@@ -1,5 +1,5 @@
 {
-  "configVersion": 6,
+  "configVersion": 7,
   "announcement": {
     "show": false,
     "text": "",
@@ -15,10 +15,10 @@
     "url": ""
   },
   "update": {
-    "versionCode": 40,
-    "versionName": "4.9",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v4.9/ECU-LMS-v4.9.apk",
-    "notes": "",
+    "versionCode": 41,
+    "versionName": "4.10",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v4.10/ECU-LMS-v4.10.apk",
+    "notes": "شاشة صيانة جديدة بالكامل، وتحكم أكبر من اللوحة: تشغيل/إيقاف كل ميزة، جملة ترحيب واختصارات الرئيسية، وكل نصوص النوافذ والرسائل.",
     "force": false
   },
   "maintenance": {
