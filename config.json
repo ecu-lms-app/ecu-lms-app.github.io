@@ -1,5 +1,5 @@
 {
-  "configVersion": 24,
+  "configVersion": 25,
   "announcement": {
     "show": false,
     "text": "",
@@ -8,8 +8,8 @@
     "fg": "#ffffff"
   },
   "notification": {
-    "id": 8,
-    "title": "Deadline Reminder 1",
+    "id": 9,
+    "title": "Deadline Reminder 2",
     "body": "Chinese Language Assignment 2 deadline: December 10.",
     "image": "",
     "url": "https://nlms.ecu.edu.eg/mod/assign/view.php?id=4628"
