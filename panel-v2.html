@@ -104,14 +104,14 @@ main{max-width:680px;margin:0 auto;padding:6px 14px 110px}
 <!-- ======= Login ======= -->
 <div id="loginView" style="display:none">
   <div class="loginCard">
-    <div class="loginLogo">🎓</div>
+    <div class="loginLogo" style="color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:38px;height:38px"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/></svg></div>
     <h1>لوحة تحكم ECU LMS</h1>
     <div class="sub">أي تعديل هنا بيوصل لكل الموبايلات خلال ثوانٍ</div>
     <div class="field">
       <label>كلمة سر اللوحة</label>
       <div class="inputWrap">
         <input type="password" id="pw" placeholder="••••••••" autocomplete="current-password" style="padding-left:44px">
-        <button class="eyeBtn" id="eyeBtn" type="button">👁️</button>
+        <button class="eyeBtn" id="eyeBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
     </div>
     <div class="err" id="loginStatus"></div>
@@ -122,30 +122,30 @@ main{max-width:680px;margin:0 auto;padding:6px 14px 110px}
 <!-- ======= App ======= -->
 <div id="appView">
   <div class="topbar">
-    <div class="logo">🎓</div>
+    <div class="logo" style="color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/></svg></div>
     <h1>لوحة التحكم<span class="hint">ECU LMS Admin</span></h1>
     <button class="logoutBtn" onclick="logout()">خروج</button>
   </div>
-  <div class="previewBanner" id="previewBanner">👀 وضع المعاينة — التعديلات مش بتتحفظ</div>
+  <div class="previewBanner" id="previewBanner">وضع المعاينة — التعديلات مش بتتحفظ</div>
   <div class="chipNav" id="chipNav">
-    <button class="chip on" data-s="secAnn">📢 الإعلان</button>
-    <button class="chip" data-s="secNtf">🔔 إشعار فوري</button>
-    <button class="chip" data-s="secUpd">⬆️ التحديث</button>
-    <button class="chip" data-s="secMnt">🛠️ الصيانة</button>
-    <button class="chip" data-s="secHome">🏠 الرئيسية</button>
-    <button class="chip" data-s="secFeat">🧩 الميزات</button>
-    <button class="chip" data-s="secTexts">💬 النصوص</button>
-    <button class="chip" data-s="secTheme">🎨 الألوان</button>
-    <button class="chip" data-s="secMenu">📋 القائمة</button>
-    <button class="chip" data-s="secLinks">🔗 الروابط</button>
+    <button class="chip on" data-s="secAnn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 11-5.8-1.6"/></svg> الإعلان</button>
+    <button class="chip" data-s="secNtf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg> إشعار فوري</button>
+    <button class="chip" data-s="secUpd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> التحديث</button>
+    <button class="chip" data-s="secMnt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg> الصيانة</button>
+    <button class="chip" data-s="secHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg> الرئيسية</button>
+    <button class="chip" data-s="secFeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> الميزات</button>
+    <button class="chip" data-s="secTexts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> النصوص</button>
+    <button class="chip" data-s="secTheme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px"><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10a2.5 2.5 0 002.5-2.5c0-.6-.24-1.2-.66-1.66-.41-.45-.66-1.05-.66-1.65A2.5 2.5 0 0115.7 13.7H19a3 3 0 003-3c0-4.97-4.5-8.7-10-8.7z"/></svg> الألوان</button>
+    <button class="chip" data-s="secMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg> القائمة</button>
+    <button class="chip" data-s="secLinks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;display:inline-block;vertical-align:-2px"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg> الروابط</button>
   </div>
   <main id="mainBody">
     <div class="card"><div class="skel" style="width:40%"></div><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div>
     <div class="card"><div class="skel" style="width:55%"></div><div class="skel"></div><div class="skel" style="width:80%"></div></div>
   </main>
   <div class="publishBar" id="publishBar">
-    <button class="btnPrimary" id="pubBtn" onclick="publish()">🚀 نشر التعديلات</button>
-    <button class="btnSec" onclick="loadCfg(true)">↩️ تراجع</button>
+    <button class="btnPrimary" id="pubBtn" onclick="publish()">نشر التعديلات</button>
+    <button class="btnSec" onclick="loadCfg(true)">تراجع</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -164,7 +164,7 @@ const MENU_ITEMS = [
 
 function $(id){return document.getElementById(id)}
 function toast(msg, ok){
-  const t=$("toast"); t.textContent=(ok===true?"✅ ":ok===false?"⚠️ ":"")+msg;
+  const t=$("toast"); t.textContent=(ok===true?"✓ ":ok===false?"⚠ ":"")+msg;
   t.className="toast show "+(ok===true?"ok":ok===false?"bad":"");
   clearTimeout(t._h); t._h=setTimeout(()=>{t.classList.remove("show")}, 3400);
 }
@@ -225,7 +225,7 @@ const SAMPLE={configVersion:1,
   maintenance:{enabled:false,message:"هنرجع تاني خلال ساعة إن شاء الله",block:false,title:"صيانة مجدولة",image:"",showSupport:true},
   features:{reminder:true,downloads:true,notifications:true,support:true,share:true,about:true,updateCheck:true},
   home:{greeting:"أهلاً بيك في ECU LMS",shortcuts:[{label:"موقع الجامعة",url:"https://www.ecu.edu.eg",icon:"web"},{label:"جروب التلجرام",url:"https://t.me/example",icon:"chat"}]},
-  dialogs:{logout:"متأكد إنك عايز تسجّل خروج؟",updateTitle:"تحديث جديد متاح",offline:"مفيش اتصال بالإنترنت. اتأكد من الشبكة وحاول تاني."},
+  dialogs:{logout:"متأكد إنك عايز تسجّل خروج؟",updateTitle:"تحديث جديد متاح",updateBody:"ننصحك تحدّث للنسخة الأخيرة عشان تستفيد بكل المميزات",offline:"مفيش اتصال بالإنترنت. اتأكد من الشبكة وحاول تاني.",notifEmpty:"مفيش إشعارات لسه",downloadsEmpty:"لسه محملتش ملفات",loadingText:"جاري التحميل..."},
   theme:{primary:"#CC0000",primaryDark:"#880002",background:"#F4F5F7"},
   texts:{menu_title:"القائمة"},
   menu:{order:MENU_ITEMS.map(x=>x[0]),hidden:["update"],custom:[{label:"جروب التلجرام",url:"https://t.me/example"}]},
@@ -243,7 +243,7 @@ function fill(){
 
   $("mainBody").innerHTML=`
   <div class="card" id="secAnn">
-    <h2><span class="ic">📢</span> شريط الإعلان</h2>
+    <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 11-5.8-1.6"/></svg></span> شريط الإعلان</h2>
     <div class="desc">شريط ملوّن بيظهر فوق التطبيق عند كل الطلبة. مناسب للتنبيهات المهمة.</div>
     <div class="switchRow"><div><div class="t">إظهار الشريط</div><div class="d">شغّله عشان يظهر فوراً</div></div><label class="sw"><input type="checkbox" id="annShow" ${a.show?"checked":""}><span class="tr"></span></label></div>
     <div class="row"><label>نص الإعلان</label><input type="text" id="annText" value="${esc(a.text)}" placeholder="مثال: المحاضرة اتنقلت للأسبوع الجاي"></div>
@@ -255,7 +255,7 @@ function fill(){
   </div>
 
   <div class="card" id="secNtf">
-    <h2><span class="ic">🔔</span> إشعار فوري</h2>
+    <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></span> إشعار فوري</h2>
     <div class="desc">إشعار push بيوصل لكل الموبايلات. زوّد الرقم بمقدار ١ مع كل إشعار جديد عشان يتبعت.</div>
     <div class="row"><label>رقم الإشعار</label><input type="number" id="ntfId" value="${n.id||0}" inputmode="numeric"><div class="help">أي رقم أكبر من آخر رقم = إشعار جديد يتبعت</div></div>
     <div class="row"><label>العنوان</label><input type="text" id="ntfTitle" value="${esc(n.title)}" placeholder="مثال: تنبيه مهم"></div>
@@ -269,7 +269,7 @@ function fill(){
   </div>
 
   <div class="card" id="secUpd">
-    <h2><span class="ic">⬆️</span> التحديثات</h2>
+    <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span> التحديثات</h2>
     <div class="desc">لما رقم النسخة هنا يبقى أكبر من اللي عند الطالب، يظهرله تحديث جديد. التحديث الإجباري بيمنع استخدام التطبيق لحد ما يحدّث.</div>
     <div class="row"><label>رقم النسخة (versionCode)</label><input type="number" id="updCode" value="${u.versionCode||""}" inputmode="numeric"></div>
     <div class="row"><label>اسم النسخة</label><input type="text" id="updName" value="${esc(u.versionName)}" placeholder="4.9"></div>
@@ -279,7 +279,7 @@ function fill(){
   </div>
 
   <div class="card" id="secMnt">
-    <h2><span class="ic">🛠️</span> وضع الصيانة</h2>
+    <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg></span> وضع الصيانة</h2>
     <div class="desc">شاشة صيانة بتظهر داخل التطبيق. "إغلاق التطبيق" يمنع الاستخدام تماماً، ومن غيرها الشاشة بتظهر كتنبيه بس.</div>
     <div class="switchRow"><div><div class="t">تفعيل وضع الصيانة</div></div><label class="sw"><input type="checkbox" id="mntOn" ${m.enabled?"checked":""}><span class="tr"></span></label></div>
     <div class="row"><label>العنوان</label><input type="text" id="mntTitle" value="${esc(m.title)}" placeholder="صيانة مجدولة"></div>
@@ -294,7 +294,7 @@ function fill(){
   </div>
 
   <div class="card" id="secHome">
-    <h2><span class="ic">🏠</span> الشاشة الرئيسية</h2>
+    <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg></span> الشاشة الرئيسية</h2>
     <div class="desc">جملة الترحيب والاختصارات اللي بتظهر في الرئيسية. الاختصارات بتحتاج النسخة الجديدة من التطبيق.</div>
     <div class="row"><label>جملة الترحيب</label><input type="text" id="homeGreet" value="${esc(hm.greeting||"")}" placeholder="أهلاً بيك في ECU LMS"></div>
     <div class="row"><label>اختصارات الرئيسية (لحد ٦)</label><div class="help" style="margin-bottom:8px">كل اختصار: اسم + لينك https + أيقونة</div>
@@ -304,7 +304,7 @@ function fill(){
   </div>
 
   <div class="card" id="secFeat">
-    <h2><span class="ic">🧩</span> تشغيل / إيقاف الميزات</h2>
+    <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span> تشغيل / إيقاف الميزات</h2>
     <div class="desc">طفّي أي ميزة وهتختفي من التطبيق فوراً (بعد التحديث للنسخة الجديدة).</div>
     ${featRow("reminder","إضافة تذكير","زر التذكيرات في القائمة",ft.reminder)}
     ${featRow("downloads","التنزيلات","صفحة الملفات المحمّلة",ft.downloads)}
@@ -316,15 +316,19 @@ function fill(){
   </div>
 
   <div class="card" id="secTexts">
-    <h2><span class="ic">💬</span> نصوص التطبيق والحوارات</h2>
+    <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span> نصوص التطبيق والحوارات</h2>
     <div class="desc">غيّر أي جملة بتظهر للطالب. سيب الحقل فاضي وهيرجع للنص الأصلي.</div>
     <div class="row"><label>رسالة تأكيد تسجيل الخروج</label><input type="text" id="dlgLogout" value="${esc(dg.logout||"")}" placeholder="متأكد إنك عايز تسجّل خروج؟"></div>
     <div class="row"><label>عنوان نافذة التحديث</label><input type="text" id="dlgUpdTitle" value="${esc(dg.updateTitle||"")}" placeholder="تحديث جديد متاح"></div>
     <div class="row"><label>رسالة انقطاع الإنترنت</label><input type="text" id="dlgOffline" value="${esc(dg.offline||"")}" placeholder="مفيش اتصال بالإنترنت..."></div>
+    <div class="row"><label>نص نافذة التحديث (تفاصيل)</label><input type="text" id="dlgUpdBody" value="${esc(dg.updateBody||"")}" placeholder="ننصحك تحدّث للنسخة الأخيرة"></div>
+    <div class="row"><label>نص صفحة الإشعارات الفاضية</label><input type="text" id="dlgNotifEmpty" value="${esc(dg.notifEmpty||"")}" placeholder="مفيش إشعارات لسه"></div>
+    <div class="row"><label>نص صفحة التنزيلات الفاضية</label><input type="text" id="dlgDlEmpty" value="${esc(dg.downloadsEmpty||"")}" placeholder="لسه محملتش ملفات"></div>
+    <div class="row"><label>نص التحميل</label><input type="text" id="dlgLoading" value="${esc(dg.loadingText||"")}" placeholder="جاري التحميل..."></div>
   </div>
 
   <div class="card" id="secTheme">
-    <h2><span class="ic">🎨</span> ألوان التطبيق</h2>
+    <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10a2.5 2.5 0 002.5-2.5c0-.6-.24-1.2-.66-1.66-.41-.45-.66-1.05-.66-1.65A2.5 2.5 0 0115.7 13.7H19a3 3 0 003-3c0-4.97-4.5-8.7-10-8.7z"/></svg></span> ألوان التطبيق</h2>
     <div class="desc">سيبها زي ما هي لو عايز شكل التطبيق الحالي. امسح اللون (رجّعه للأحمر) وهيرجع للافتراضي.</div>
     <div class="colorRow">
       <div class="colorItem"><input type="color" id="thPrimary" value="${t.primary||"#CC0000"}"><span>الأساسي</span></div>
@@ -334,7 +338,7 @@ function fill(){
   </div>
 
   <div class="card" id="secMenu">
-    <h2><span class="ic">📋</span> قائمة التطبيق</h2>
+    <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></span> قائمة التطبيق</h2>
     <div class="desc">رتّب العناصر بالأسهم، غيّر الأسماء، أو اخفي أي عنصر.</div>
     <div class="row"><label>عنوان القائمة</label><input type="text" id="txtMenuTitle" value="${esc(tx.menu_title||"")}" placeholder="القائمة"></div>
     <div id="menuRows">${order.map(id=>menuRowHtml(id, defLabel(id), customLabel(id), hidden.includes(id))).join("")}</div>
@@ -346,7 +350,7 @@ function fill(){
   </div>
 
   <div class="card" id="secLinks">
-    <h2><span class="ic">🔗</span> الروابط</h2>
+    <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></span> الروابط</h2>
     <div class="desc">سيب أي حقل فاضي وهيرجع للافتراضي. رابط الجامعة وصفحات تسجيل الدخول ثابتة في التطبيق ومش بتتغيّر من هنا عمداً (حماية).</div>
     <div class="row"><label>موقع التطبيق</label><input type="url" id="lnkSite" value="${esc(l.website)}" placeholder="https://ecu-lms-app.github.io" dir="ltr"></div>
     <div class="row"><label>رابط الدعم الفني (wa.me)</label><input type="url" id="lnkSupport" value="${esc(l.support)}" placeholder="https://wa.me/..." dir="ltr"></div>
@@ -369,7 +373,7 @@ function customRowHtml(label,url){
   return `<div class="menuRow">
     <input type="text" value="${esc(label||"")}" placeholder="اسم الرابط">
     <input type="url" value="${esc(url||"")}" placeholder="https://...">
-    <button class="mvBtns" style="flex-direction:row"><button style="width:auto;height:auto;padding:4px 8px;font-size:14px" onclick="this.closest('.menuRow').remove()">🗑️</button></button>
+    <button class="mvBtns" style="flex-direction:row"><button style="width:auto;height:auto;padding:4px 8px;font-size:14px" onclick="this.closest('.menuRow').remove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg></button></button>
   </div>`;
 }
 const HOME_ICONS=["link","book","video","calendar","chat","star","folder","web"];
@@ -380,7 +384,7 @@ function homeRowHtml(label,url,icon){
     <input type="text" value="${esc(label||"")}" placeholder="اسم الاختصار">
     <input type="url" value="${esc(url||"")}" placeholder="https://...">
     <select style="border:0;background:#eee;border-radius:8px;padding:5px;font-size:12px">${opts}</select>
-    <button class="mvBtns" style="flex-direction:row"><button style="width:auto;height:auto;padding:4px 8px;font-size:14px" onclick="this.closest('.menuRow').remove()">🗑️</button></button>
+    <button class="mvBtns" style="flex-direction:row"><button style="width:auto;height:auto;padding:4px 8px;font-size:14px" onclick="this.closest('.menuRow').remove()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg></button></button>
   </div>`;
 }
 function addHome(){const r=$("homeRows");if(r.children.length>=6){toast("الحد الأقصى ٦ اختصارات",false);return}r.insertAdjacentHTML("beforeend",homeRowHtml("","","link"))}
@@ -440,6 +444,7 @@ async function publish(){
     menu:{order:order,hidden:hidden,custom:custom},
     features:features,
     home:{greeting:$("homeGreet").value.trim(),shortcuts:shortcuts},
+    dialogs:{logout:$("dlgLogout").value.trim(),updateTitle:$("dlgUpdTitle").value.trim(),updateBody:$("dlgUpdBody").value.trim(),offline:$("dlgOffline").value.trim(),notifEmpty:$("dlgNotifEmpty").value.trim(),downloadsEmpty:$("dlgDlEmpty").value.trim(),loadingText:$("dlgLoading").value.trim()},
     dialogs:{logout:$("dlgLogout").value.trim(),updateTitle:$("dlgUpdTitle").value.trim(),offline:$("dlgOffline").value.trim()},
     links:{website:$("lnkSite").value.trim(),support:$("lnkSupport").value.trim()}
   };
@@ -451,7 +456,7 @@ async function publish(){
     cfg=body;
     toast("تم النشر ✓ هيوصل للموبايلات خلال ثوانٍ",true);
   }catch(e){toast("فشل النشر: "+((e==="timeout"||e==="network"||e==="server")?netErr(e):e),false)}
-  b.disabled=false;b.textContent="🚀 نشر التعديلات";
+  b.disabled=false;b.textContent="نشر التعديلات";
 }
 
 (function(){
