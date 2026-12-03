@@ -1,5 +1,5 @@
 {
-  "configVersion": 20,
+  "configVersion": 21,
   "announcement": {
     "show": false,
     "text": "",
@@ -8,7 +8,7 @@
     "fg": "#ffffff"
   },
   "notification": {
-    "id": 5,
+    "id": 6,
     "title": "Deadline Reminder 1",
     "body": "Chinese Language Assignment 2 deadline: December 10.",
     "image": "",
