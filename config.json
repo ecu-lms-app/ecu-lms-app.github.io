@@ -1,5 +1,5 @@
 {
-  "configVersion": 9,
+  "configVersion": 10,
   "announcement": {
     "show": false,
     "text": "",
@@ -8,9 +8,9 @@
     "fg": "#ffffff"
   },
   "notification": {
-    "id": 0,
-    "title": "",
-    "body": "",
+    "id": 1,
+    "title": "Deadline Reminder",
+    "body": "Chinese Language Assignment 2 deadline: December 10.",
     "image": "",
     "url": ""
   },
@@ -18,7 +18,7 @@
     "versionCode": 48,
     "versionName": "4.8",
     "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v4.8/ECU-LMS-v4.8.apk",
-    "notes": "بحث وتكبير في PDF، عرض ملفات PowerPoint، ألوان موحدة وأداء أسلس، وتحسينات في الحماية.",
+    "notes": "Ø¨Ø­Ø« ÙØªÙØ¨ÙØ± ÙÙ PDFØ Ø¹Ø±Ø¶ ÙÙÙØ§Øª PowerPointØ Ø£ÙÙØ§Ù ÙÙØ­Ø¯Ø© ÙØ£Ø¯Ø§Ø¡ Ø£Ø³ÙØ³Ø ÙØªØ­Ø³ÙÙØ§Øª ÙÙ Ø§ÙØ­ÙØ§ÙØ©.",
     "force": false
   },
   "maintenance": {
