@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم ECU LMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#CC0000;--red2:#E81E1E;--dark:#880002;--bg:#F4F5F7;--card:#fff;--line:#F0CCCC;--ink:#1a1a1a;--muted:#8a8a8a;--green:#0fa968;--radius:18px;
+--shadow:0 2px 14px rgba(136,0,2,.07),0 1px 3px rgba(0,0,0,.05)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font-family:inherit}
+input,textarea,select{font-family:inherit;font-size:15px}
+
+/* ===== Login ===== */
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+background:linear-gradient(150deg,#8f0003 0%,#CC0000 45%,#4d0001 100%);position:relative;overflow:hidden}
+#loginView::before,#loginView::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.06);animation:float 9s ease-in-out infinite}
+#loginView::before{width:420px;height:420px;top:-140px;left:-120px}
+#loginView::after{width:300px;height:300px;bottom:-110px;right:-90px;animation-delay:-4.5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+.loginCard{background:rgba(255,255,255,.98);border-radius:26px;padding:38px 30px 30px;width:100%;max-width:400px;
+box-shadow:0 24px 70px rgba(0,0,0,.35);position:relative;z-index:1;animation:cardIn .55s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.loginLogo{width:74px;height:74px;border-radius:22px;background:linear-gradient(140deg,var(--red2),var(--dark));display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 14px;box-shadow:0 8px 22px rgba(204,0,0,.4)}
+.loginCard h1{font-size:22px;font-weight:800;text-align:center;margin-bottom:4px}
+.loginCard .sub{text-align:center;color:var(--muted);font-size:13.5px;margin-bottom:22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;color:#444}
+.inputWrap{position:relative}
+.inputWrap input{width:100%;padding:13px 44px 13px 14px;border:1.5px solid #e4e4e4;border-radius:13px;background:#fafafa;transition:border-color .2s,box-shadow .2s}
+.inputWrap input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(204,0,0,.09);background:#fff}
+.eyeBtn{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:17px;cursor:pointer;opacity:.55;padding:6px}
+.btnPrimary{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--red2),var(--dark));color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(204,0,0,.35);transition:transform .12s,box-shadow .2s,opacity .2s}
+.btnPrimary:active{transform:scale(.98)}
+.btnPrimary:disabled{opacity:.65;cursor:default}
+.btnPrimary .spin{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-3px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.err{color:#c00;font-size:13px;font-weight:600;min-height:20px;margin:2px 2px 8px;display:flex;align-items:center;gap:5px}
+.err.show{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* ===== App shell ===== */
+#appView{display:none}
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--red2),var(--dark));color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 12px rgba(136,0,2,.3)}
+.topbar .logo{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:19px}
+.topbar h1{font-size:17px;font-weight:800;flex:1}
+.topbar .hint{font-size:11px;opacity:.85;display:block;font-weight:400}
+.logoutBtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.chipNav{position:sticky;top:64px;z-index:19;background:rgba(244,245,247,.94);backdrop-filter:blur(8px);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+.chipNav::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 15px;font-size:13px;font-weight:700;color:#666;cursor:pointer;transition:all .18s}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 3px 10px rgba(204,0,0,.3)}
+main{max-width:680px;margin:0 auto;padding:6px 14px 110px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:14px 0;animation:cardIn .4s ease}
+.card h2{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card h2 .ic{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#fff0f0,#ffe0e0);display:flex;align-items:center;justify-content:center;font-size:17px}
+.card .desc{font-size:12.5px;color:var(--muted);margin-bottom:14px;line-height:1.6}
+.row{margin-bottom:13px}
+.row label{display:block;font-size:13px;font-weight:700;margin-bottom:5px;color:#333}
+.row .help{font-size:11.5px;color:var(--muted);margin-top:4px}
+.row input[type=text],.row input[type=url],.row input[type=number],.row textarea{width:100%;padding:11px 13px;border:1.5px solid #e6e6e6;border-radius:12px;background:#fafafa;transition:border-color .2s,box-shadow .2s}
+.row input:focus,.row textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(204,0,0,.08);background:#fff}
+.row textarea{min-height:74px;resize:vertical}
+.switchRow{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;background:#fafafa;border:1.5px solid #eee;border-radius:12px;margin-bottom:13px}
+.switchRow .t{font-size:13.5px;font-weight:700}
+.switchRow .d{font-size:11px;color:var(--muted)}
+.sw{position:relative;width:46px;height:26px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sw .tr{position:absolute;inset:0;background:#ddd;border-radius:99px;transition:.25s;cursor:pointer}
+.sw .tr::before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;right:3px;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.sw input:checked+.tr{background:var(--green)}
+.sw input:checked+.tr::before{transform:translateX(-20px)}
+.colorRow{display:flex;gap:10px}
+.colorItem{flex:1;text-align:center}
+.colorItem input{width:100%;height:46px;border:1.5px solid #e6e6e6;border-radius:12px;background:#fafafa;cursor:pointer;padding:4px}
+.colorItem span{font-size:11.5px;color:var(--muted);font-weight:700}
+.menuRow{display:flex;align-items:center;gap:8px;background:#fafafa;border:1.5px solid #eee;border-radius:12px;padding:9px 10px;margin-bottom:9px}
+.menuRow input[type=text]{flex:1;border:0;background:transparent;font-size:14px;font-weight:600}
+.menuRow input[type=text]:focus{outline:none}
+.menuRow input[type=url]{flex:1.4;border:0;background:transparent;font-size:12px;color:#555;direction:ltr;text-align:left}
+.mvBtns{display:flex;flex-direction:column;gap:2px}
+.mvBtns button{border:0;background:#eee;border-radius:6px;width:24px;height:17px;font-size:9px;cursor:pointer;color:#666}
+.hideSw{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);font-weight:700}
+.btnSec{background:#fff;border:1.5px solid var(--line);color:var(--red);border-radius:12px;padding:10px 16px;font-size:13.5px;font-weight:800;cursor:pointer;transition:all .18s}
+.btnSec:hover{background:#fff5f5}
+.publishBar{position:fixed;bottom:0;left:0;right:0;z-index:25;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none;gap:10px;box-shadow:0 -4px 20px rgba(0,0,0,.1)}
+.publishBar .btnPrimary{flex:1}
+.publishBar .btnSec{flex:0 0 auto}
+.toast{position:fixed;top:16px;right:50%;transform:translate(50%,-80px);z-index:50;padding:13px 22px;border-radius:14px;font-size:14px;font-weight:800;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);display:flex;align-items:center;gap:8px;max-width:90%}
+.toast.show{transform:translate(50%,0)}
+.toast.ok{background:linear-gradient(135deg,#12b76a,#0a8a50)}
+.toast.bad{background:linear-gradient(135deg,#e23c3c,#a00)}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,#eee 25%,#f7f7f7 50%,#eee 75%);background-size:200% 100%;animation:skl 1.2s infinite;margin-bottom:12px}
+@keyframes skl{to{background-position:-200% 0}}
+.imgPrev{max-width:100%;max-height:110px;border-radius:12px;margin-top:8px;display:none;border:1.5px solid var(--line)}
+.previewBanner{position:sticky;top:64px;z-index:21;background:#fff8e1;border-bottom:1.5px solid #ffe082;color:#8a6d00;text-align:center;font-size:12.5px;font-weight:800;padding:8px;display:none}
+</style>
+</head>
+<body>
+
+<!-- ======= Login ======= -->
+<div id="loginView" style="display:none">
+  <div class="loginCard">
+    <div class="loginLogo">🎓</div>
+    <h1>لوحة تحكم ECU LMS</h1>
+    <div class="sub">أي تعديل هنا بيوصل لكل الموبايلات خلال ثوانٍ</div>
+    <div class="field">
+      <label>كلمة سر اللوحة</label>
+      <div class="inputWrap">
+        <input type="password" id="pw" placeholder="••••••••" autocomplete="current-password" style="padding-left:44px">
+        <button class="eyeBtn" id="eyeBtn" type="button">👁️</button>
+      </div>
+    </div>
+    <div class="err" id="loginStatus"></div>
+    <button class="btnPrimary" id="loginBtn" onclick="login()">دخول</button>
+  </div>
+</div>
+
+<!-- ======= App ======= -->
+<div id="appView">
+  <div class="topbar">
+    <div class="logo">🎓</div>
+    <h1>لوحة التحكم<span class="hint">ECU LMS Admin</span></h1>
+    <button class="logoutBtn" onclick="logout()">خروج</button>
+  </div>
+  <div class="previewBanner" id="previewBanner">👀 وضع المعاينة — التعديلات مش بتتحفظ</div>
+  <div class="chipNav" id="chipNav">
+    <button class="chip on" data-s="secAnn">📢 الإعلان</button>
+    <button class="chip" data-s="secNtf">🔔 إشعار فوري</button>
+    <button class="chip" data-s="secUpd">⬆️ التحديث</button>
+    <button class="chip" data-s="secMnt">🛠️ الصيانة</button>
+    <button class="chip" data-s="secHome">🏠 الرئيسية</button>
+    <button class="chip" data-s="secFeat">🧩 الميزات</button>
+    <button class="chip" data-s="secTexts">💬 النصوص</button>
+    <button class="chip" data-s="secTheme">🎨 الألوان</button>
+    <button class="chip" data-s="secMenu">📋 القائمة</button>
+    <button class="chip" data-s="secLinks">🔗 الروابط</button>
+  </div>
+  <main id="mainBody">
+    <div class="card"><div class="skel" style="width:40%"></div><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div>
+    <div class="card"><div class="skel" style="width:55%"></div><div class="skel"></div><div class="skel" style="width:80%"></div></div>
+  </main>
+  <div class="publishBar" id="publishBar">
+    <button class="btnPrimary" id="pubBtn" onclick="publish()">🚀 نشر التعديلات</button>
+    <button class="btnSec" onclick="loadCfg(true)">↩️ تراجع</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const HOSTS = ["https://ecu-lms-panel-api.ecu-lms.workers.dev", "https://ecu-lms-panel.netlify.app"];
+let WORKER = HOSTS[0];
+let cfg = null, pw = "";
+const PREVIEW = new URLSearchParams(location.search).has("preview");
+
+const MENU_ITEMS = [
+  ["reminder","إضافة تذكير"],["downloads","التنزيلات"],["notifications","الإشعارات"],
+  ["update","التحقق من التحديثات"],["logout","تسجيل الخروج"],["support","الدعم الفني / Support"],
+  ["share","مشاركة التطبيق"],["about","معلومات التطبيق"]
+];
+
+function $(id){return document.getElementById(id)}
+function toast(msg, ok){
+  const t=$("toast"); t.textContent=(ok===true?"✅ ":ok===false?"⚠️ ":"")+msg;
+  t.className="toast show "+(ok===true?"ok":ok===false?"bad":"");
+  clearTimeout(t._h); t._h=setTimeout(()=>{t.classList.remove("show")}, 3400);
+}
+function headers(){return {"Content-Type":"application/json","X-Panel-Password":pw}}
+
+async function apiOn(host, path, opts, ms){
+  const ctrl=new AbortController();
+  const t=setTimeout(()=>ctrl.abort(), ms||10000);
+  try{
+    const r=await fetch(host+path, Object.assign({headers:headers(), signal:ctrl.signal}, opts||{}));
+    clearTimeout(t); return r;
+  }catch(e){ clearTimeout(t); throw (e&&e.name==="AbortError")?"timeout":"network"; }
+}
+async function api(path, opts){
+  try{ return await apiOn(WORKER, path, opts); }
+  catch(e){
+    if(e!=="timeout"&&e!=="network") throw e;
+    const alt=HOSTS.find(h=>h!==WORKER); if(!alt) throw e;
+    const r=await apiOn(alt, path, opts); WORKER=alt; return r;
+  }
+}
+function netErr(e){
+  return e==="timeout" ? "السيرفر مش بيرد (الشبكة ممكن تكون حاجباه). جرب بيانات الموبايل بدل الواي فاي، أو العكس."
+       : e==="server" ? "خطأ من السيرفر. حاول تاني بعد دقيقة."
+       : "مفيش اتصال بالسيرفر. اتأكد من النت وحاول تاني.";
+}
+
+$("eyeBtn").onclick=()=>{const i=$("pw"); i.type=i.type==="password"?"text":"password"};
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+
+function login(){
+  pw=$("pw").value.trim();
+  if(!pw){showLoginErr("اكتب كلمة السر");return}
+  const b=$("loginBtn"); b.disabled=true; b.innerHTML='<span class="spin"></span> جاري الدخول...';
+  loadCfg().finally(()=>{b.disabled=false;b.textContent="دخول"});
+}
+function showLoginErr(m){const s=$("loginStatus");s.textContent=m;s.classList.remove("show");void s.offsetWidth;s.classList.add("show")}
+function logout(){sessionStorage.removeItem("ecuPanelPw");location.reload()}
+
+async function loadCfg(manual){
+  if(PREVIEW){ cfg=SAMPLE; fill(); $("loginView").style.display="none"; $("appView").style.display="block"; $("publishBar").style.display="flex"; $("previewBanner").style.display="block"; toast("وضع المعاينة", true); return; }
+  try{
+    const r=await api("/config");
+    if(r.status===401){showLoginErr("كلمة السر غلط");$("loginView").style.display="flex";$("appView").style.display="none";$("publishBar").style.display="none";return}
+    if(!r.ok)throw "server";
+    cfg=await r.json();
+    sessionStorage.setItem("ecuPanelPw",pw);
+    fill();
+    $("loginView").style.display="none";$("appView").style.display="block";$("publishBar").style.display="flex";
+    toast(manual?"اتراجعت التعديلات":"تم تحميل الإعدادات الحالية", true);
+  }catch(e){const m=netErr(e);showLoginErr(m);toast(m,false)}
+}
+
+const SAMPLE={configVersion:1,
+  announcement:{show:true,text:"المحاضرة الأونلاين هتتنقل للأسبوع الجاي",url:"",bg:"#CC0000",fg:"#FFFFFF"},
+  notification:{id:4,title:"تنبيه مهم",body:"الحضور الأسبوع الجاي إجباري",image:"",url:""},
+  update:{versionCode:40,versionName:"4.9",url:"",notes:"",force:false},
+  maintenance:{enabled:false,message:"هنرجع تاني خلال ساعة إن شاء الله",block:false,title:"صيانة مجدولة",image:"",showSupport:true},
+  features:{reminder:true,downloads:true,notifications:true,support:true,share:true,about:true,updateCheck:true},
+  home:{greeting:"أهلاً بيك في ECU LMS",shortcuts:[{label:"موقع الجامعة",url:"https://www.ecu.edu.eg",icon:"web"},{label:"جروب التلجرام",url:"https://t.me/example",icon:"chat"}]},
+  dialogs:{logout:"متأكد إنك عايز تسجّل خروج؟",updateTitle:"تحديث جديد متاح",offline:"مفيش اتصال بالإنترنت. اتأكد من الشبكة وحاول تاني."},
+  theme:{primary:"#CC0000",primaryDark:"#880002",background:"#F4F5F7"},
+  texts:{menu_title:"القائمة"},
+  menu:{order:MENU_ITEMS.map(x=>x[0]),hidden:["update"],custom:[{label:"جروب التلجرام",url:"https://t.me/example"}]},
+  links:{website:"",support:""}};
+
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+
+function fill(){
+  const a=cfg.announcement||{},n=cfg.notification||{},u=cfg.update||{},m=cfg.maintenance||{},t=cfg.theme||{},l=cfg.links||{};
+  const tx=cfg.texts||{},mn=cfg.menu||{},ft=cfg.features||{},hm=cfg.home||{},dg=cfg.dialogs||{};
+  const order=Array.isArray(mn.order)&&mn.order.length?mn.order:MENU_ITEMS.map(x=>x[0]);
+  const hidden=mn.hidden||[],custom=mn.custom||[];
+  const customLabel=(id)=>tx["m_"+id]||"";
+  const defLabel=(id)=>(MENU_ITEMS.find(x=>x[0]===id)||[id,id])[1];
+
+  $("mainBody").innerHTML=`
+  <div class="card" id="secAnn">
+    <h2><span class="ic">📢</span> شريط الإعلان</h2>
+    <div class="desc">شريط ملوّن بيظهر فوق التطبيق عند كل الطلبة. مناسب للتنبيهات المهمة.</div>
+    <div class="switchRow"><div><div class="t">إظهار الشريط</div><div class="d">شغّله عشان يظهر فوراً</div></div><label class="sw"><input type="checkbox" id="annShow" ${a.show?"checked":""}><span class="tr"></span></label></div>
+    <div class="row"><label>نص الإعلان</label><input type="text" id="annText" value="${esc(a.text)}" placeholder="مثال: المحاضرة اتنقلت للأسبوع الجاي"></div>
+    <div class="row"><label>رابط عند الضغط (اختياري)</label><input type="url" id="annUrl" value="${esc(a.url)}" placeholder="https://..." dir="ltr"><div class="help">لازم يبدأ بـ https</div></div>
+    <div class="row"><label>الألوان</label><div class="colorRow">
+      <div class="colorItem"><input type="color" id="annBg" value="${a.bg||"#CC0000"}"><span>الخلفية</span></div>
+      <div class="colorItem"><input type="color" id="annFg" value="${a.fg||"#FFFFFF"}"><span>النص</span></div>
+    </div></div>
+  </div>
+
+  <div class="card" id="secNtf">
+    <h2><span class="ic">🔔</span> إشعار فوري</h2>
+    <div class="desc">إشعار push بيوصل لكل الموبايلات. زوّد الرقم بمقدار ١ مع كل إشعار جديد عشان يتبعت.</div>
+    <div class="row"><label>رقم الإشعار</label><input type="number" id="ntfId" value="${n.id||0}" inputmode="numeric"><div class="help">أي رقم أكبر من آخر رقم = إشعار جديد يتبعت</div></div>
+    <div class="row"><label>العنوان</label><input type="text" id="ntfTitle" value="${esc(n.title)}" placeholder="مثال: تنبيه مهم"></div>
+    <div class="row"><label>النص</label><textarea id="ntfBody" placeholder="اكتب نص الإشعار...">${esc(n.body)}</textarea></div>
+    <div class="row"><label>صورة (اختياري)</label>
+      <div style="display:flex;gap:8px;align-items:center"><input type="file" id="ntfImgFile" accept="image/png,image/jpeg,image/webp" style="flex:1;font-size:12px"><button class="btnSec" onclick="uploadImg()">رفع</button></div>
+      <input type="url" id="ntfImg" value="${esc(n.image)}" placeholder="https://..." dir="ltr" style="margin-top:8px">
+      <img class="imgPrev" id="ntfImgPrev" ${n.image?`src="${esc(n.image)}" style="display:block"`:""}>
+    </div>
+    <div class="row"><label>رابط عند الضغط على الإشعار (اختياري)</label><input type="url" id="ntfUrl" value="${esc(n.url)}" placeholder="https://..." dir="ltr"></div>
+  </div>
+
+  <div class="card" id="secUpd">
+    <h2><span class="ic">⬆️</span> التحديثات</h2>
+    <div class="desc">لما رقم النسخة هنا يبقى أكبر من اللي عند الطالب، يظهرله تحديث جديد. التحديث الإجباري بيمنع استخدام التطبيق لحد ما يحدّث.</div>
+    <div class="row"><label>رقم النسخة (versionCode)</label><input type="number" id="updCode" value="${u.versionCode||""}" inputmode="numeric"></div>
+    <div class="row"><label>اسم النسخة</label><input type="text" id="updName" value="${esc(u.versionName)}" placeholder="4.9"></div>
+    <div class="row"><label>رابط الـ APK</label><input type="url" id="updUrl" value="${esc(u.url)}" placeholder="https://github.com/..." dir="ltr"><div class="help">روابط github.com بس</div></div>
+    <div class="row"><label>ملاحظات التحديث</label><textarea id="updNotes" placeholder="إيه الجديد في النسخة دي...">${esc(u.notes)}</textarea></div>
+    <div class="switchRow"><div><div class="t">تحديث إجباري</div><div class="d">التطبيق يتقفل لحد ما يتحدّث</div></div><label class="sw"><input type="checkbox" id="updForce" ${u.force?"checked":""}><span class="tr"></span></label></div>
+  </div>
+
+  <div class="card" id="secMnt">
+    <h2><span class="ic">🛠️</span> وضع الصيانة</h2>
+    <div class="desc">شاشة صيانة بتظهر داخل التطبيق. "إغلاق التطبيق" يمنع الاستخدام تماماً، ومن غيرها الشاشة بتظهر كتنبيه بس.</div>
+    <div class="switchRow"><div><div class="t">تفعيل وضع الصيانة</div></div><label class="sw"><input type="checkbox" id="mntOn" ${m.enabled?"checked":""}><span class="tr"></span></label></div>
+    <div class="row"><label>العنوان</label><input type="text" id="mntTitle" value="${esc(m.title)}" placeholder="صيانة مجدولة"></div>
+    <div class="row"><label>الرسالة</label><textarea id="mntMsg" placeholder="هنرجع تاني خلال ساعة إن شاء الله">${esc(m.message)}</textarea></div>
+    <div class="row"><label>صورة (اختياري)</label>
+      <div style="display:flex;gap:8px;align-items:center"><input type="file" id="mntImgFile" accept="image/png,image/jpeg,image/webp" style="flex:1;font-size:12px"><button class="btnSec" onclick="uploadImg('mnt')">رفع</button></div>
+      <input type="url" id="mntImg" value="${esc(m.image)}" placeholder="https://..." dir="ltr" style="margin-top:8px">
+      <img class="imgPrev" id="mntImgPrev" ${m.image?`src="${esc(m.image)}" style="display:block"`:""}>
+    </div>
+    <div class="switchRow"><div><div class="t">إغلاق التطبيق</div><div class="d">الطالب مش هيقدر يستخدم التطبيق</div></div><label class="sw"><input type="checkbox" id="mntBlock" ${m.block?"checked":""}><span class="tr"></span></label></div>
+    <div class="switchRow"><div><div class="t">زر التواصل مع الدعم</div><div class="d">يظهر زر يفتح رابط الدعم</div></div><label class="sw"><input type="checkbox" id="mntSupport" ${m.showSupport?"checked":""}><span class="tr"></span></label></div>
+  </div>
+
+  <div class="card" id="secHome">
+    <h2><span class="ic">🏠</span> الشاشة الرئيسية</h2>
+    <div class="desc">جملة الترحيب والاختصارات اللي بتظهر في الرئيسية. الاختصارات بتحتاج النسخة الجديدة من التطبيق.</div>
+    <div class="row"><label>جملة الترحيب</label><input type="text" id="homeGreet" value="${esc(hm.greeting||"")}" placeholder="أهلاً بيك في ECU LMS"></div>
+    <div class="row"><label>اختصارات الرئيسية (لحد ٦)</label><div class="help" style="margin-bottom:8px">كل اختصار: اسم + لينك https + أيقونة</div>
+      <div id="homeRows">${(hm.shortcuts||[]).map(s=>homeRowHtml(s.label,s.url,s.icon)).join("")}</div>
+      <button class="btnSec" style="width:100%;margin-top:4px" onclick="addHome()">+ إضافة اختصار</button>
+    </div>
+  </div>
+
+  <div class="card" id="secFeat">
+    <h2><span class="ic">🧩</span> تشغيل / إيقاف الميزات</h2>
+    <div class="desc">طفّي أي ميزة وهتختفي من التطبيق فوراً (بعد التحديث للنسخة الجديدة).</div>
+    ${featRow("reminder","إضافة تذكير","زر التذكيرات في القائمة",ft.reminder)}
+    ${featRow("downloads","التنزيلات","صفحة الملفات المحمّلة",ft.downloads)}
+    ${featRow("notifications","صفحة الإشعارات","سجل الإشعارات داخل التطبيق",ft.notifications)}
+    ${featRow("support","الدعم الفني","رابط الدعم في القائمة",ft.support)}
+    ${featRow("share","مشاركة التطبيق","زر مشاركة اللينك",ft.share)}
+    ${featRow("about","معلومات التطبيق","صفحة About",ft.about)}
+    ${featRow("updateCheck","التحقق من التحديثات","زر التحديث اليدوي في القائمة",ft.updateCheck)}
+  </div>
+
+  <div class="card" id="secTexts">
+    <h2><span class="ic">💬</span> نصوص التطبيق والحوارات</h2>
+    <div class="desc">غيّر أي جملة بتظهر للطالب. سيب الحقل فاضي وهيرجع للنص الأصلي.</div>
+    <div class="row"><label>رسالة تأكيد تسجيل الخروج</label><input type="text" id="dlgLogout" value="${esc(dg.logout||"")}" placeholder="متأكد إنك عايز تسجّل خروج؟"></div>
+    <div class="row"><label>عنوان نافذة التحديث</label><input type="text" id="dlgUpdTitle" value="${esc(dg.updateTitle||"")}" placeholder="تحديث جديد متاح"></div>
+    <div class="row"><label>رسالة انقطاع الإنترنت</label><input type="text" id="dlgOffline" value="${esc(dg.offline||"")}" placeholder="مفيش اتصال بالإنترنت..."></div>
+  </div>
+
+  <div class="card" id="secTheme">
+    <h2><span class="ic">🎨</span> ألوان التطبيق</h2>
+    <div class="desc">سيبها زي ما هي لو عايز شكل التطبيق الحالي. امسح اللون (رجّعه للأحمر) وهيرجع للافتراضي.</div>
+    <div class="colorRow">
+      <div class="colorItem"><input type="color" id="thPrimary" value="${t.primary||"#CC0000"}"><span>الأساسي</span></div>
+      <div class="colorItem"><input type="color" id="thDark" value="${t.primaryDark||"#880002"}"><span>الغامق</span></div>
+      <div class="colorItem"><input type="color" id="thBg" value="${t.background||"#F4F5F7"}"><span>الخلفية</span></div>
+    </div>
+  </div>
+
+  <div class="card" id="secMenu">
+    <h2><span class="ic">📋</span> قائمة التطبيق</h2>
+    <div class="desc">رتّب العناصر بالأسهم، غيّر الأسماء، أو اخفي أي عنصر.</div>
+    <div class="row"><label>عنوان القائمة</label><input type="text" id="txtMenuTitle" value="${esc(tx.menu_title||"")}" placeholder="القائمة"></div>
+    <div id="menuRows">${order.map(id=>menuRowHtml(id, defLabel(id), customLabel(id), hidden.includes(id))).join("")}</div>
+    <div style="height:8px"></div>
+    <div class="row"><label>روابط مخصصة</label><div class="help" style="margin-bottom:8px">لينكات إضافية بتظهر في القائمة (https بس)</div>
+      <div id="customRows">${custom.map(c=>customRowHtml(c.label,c.url)).join("")}</div>
+      <button class="btnSec" style="width:100%;margin-top:4px" onclick="addCustom()">+ إضافة رابط</button>
+    </div>
+  </div>
+
+  <div class="card" id="secLinks">
+    <h2><span class="ic">🔗</span> الروابط</h2>
+    <div class="desc">سيب أي حقل فاضي وهيرجع للافتراضي. رابط الجامعة وصفحات تسجيل الدخول ثابتة في التطبيق ومش بتتغيّر من هنا عمداً (حماية).</div>
+    <div class="row"><label>موقع التطبيق</label><input type="url" id="lnkSite" value="${esc(l.website)}" placeholder="https://ecu-lms-app.github.io" dir="ltr"></div>
+    <div class="row"><label>رابط الدعم الفني (wa.me)</label><input type="url" id="lnkSupport" value="${esc(l.support)}" placeholder="https://wa.me/..." dir="ltr"></div>
+  </div>`;
+
+  document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+    document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+    c.classList.add("on");
+    const el=$(c.dataset.s); if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+function menuRowHtml(id, def, label, hidden){
+  return `<div class="menuRow" data-id="${esc(id)}">
+    <div class="mvBtns"><button onclick="mv(this,-1)">▲</button><button onclick="mv(this,1)">▼</button></div>
+    <input type="text" value="${esc(label)}" placeholder="${esc(def)}">
+    <label class="hideSw"><input type="checkbox" ${hidden?"checked":""}> إخفاء</label>
+  </div>`;
+}
+function customRowHtml(label,url){
+  return `<div class="menuRow">
+    <input type="text" value="${esc(label||"")}" placeholder="اسم الرابط">
+    <input type="url" value="${esc(url||"")}" placeholder="https://...">
+    <button class="mvBtns" style="flex-direction:row"><button style="width:auto;height:auto;padding:4px 8px;font-size:14px" onclick="this.closest('.menuRow').remove()">🗑️</button></button>
+  </div>`;
+}
+const HOME_ICONS=["link","book","video","calendar","chat","star","folder","web"];
+const HOME_ICON_NAMES={link:"🔗 رابط",book:"📖 كتاب",video:"🎬 فيديو",calendar:"📅 معاد",chat:"💬 شات",star:"⭐ نجمة",folder:"📁 ملفات",web:"🌐 موقع"};
+function homeRowHtml(label,url,icon){
+  const opts=HOME_ICONS.map(i=>`<option value="${i}" ${i===icon?"selected":""}>${HOME_ICON_NAMES[i]}</option>`).join("");
+  return `<div class="menuRow">
+    <input type="text" value="${esc(label||"")}" placeholder="اسم الاختصار">
+    <input type="url" value="${esc(url||"")}" placeholder="https://...">
+    <select style="border:0;background:#eee;border-radius:8px;padding:5px;font-size:12px">${opts}</select>
+    <button class="mvBtns" style="flex-direction:row"><button style="width:auto;height:auto;padding:4px 8px;font-size:14px" onclick="this.closest('.menuRow').remove()">🗑️</button></button>
+  </div>`;
+}
+function addHome(){const r=$("homeRows");if(r.children.length>=6){toast("الحد الأقصى ٦ اختصارات",false);return}r.insertAdjacentHTML("beforeend",homeRowHtml("","","link"))}
+function featRow(id,t,d,val){return `<div class="switchRow"><div><div class="t">${t}</div><div class="d">${d}</div></div><label class="sw"><input type="checkbox" id="feat_${id}" ${val!==false?"checked":""}><span class="tr"></span></label></div>`}
+function mv(btn,dir){const r=btn.closest(".menuRow"),p=r.parentNode;
+  if(dir<0&&r.previousElementSibling)p.insertBefore(r,r.previousElementSibling);
+  if(dir>0&&r.nextElementSibling)p.insertBefore(r.nextElementSibling,r);}
+function addCustom(){$("customRows").insertAdjacentHTML("beforeend",customRowHtml("",""))}
+
+async function uploadImg(which){
+  const fileId=which==="mnt"?"mntImgFile":"ntfImgFile", urlId=which==="mnt"?"mntImg":"ntfImg", prevId=which==="mnt"?"mntImgPrev":"ntfImgPrev";
+  const f=$(fileId).files[0];
+  if(!f){toast("اختار صورة الأول",false);return}
+  if(f.size>900*1024){toast("الصورة كبيرة (الحد 900KB)",false);return}
+  const b64=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.readAsDataURL(f)});
+  toast("جاري رفع الصورة...",true);
+  try{
+    const r=await api("/upload",{method:"POST",body:JSON.stringify({type:f.type,data:b64})});
+    const j=await r.json();
+    if(!r.ok)throw j.error||"server";
+    $(urlId).value=j.url;$(prevId).src=j.url;$(prevId).style.display="block";
+    toast("اترفعت الصورة",true);
+  }catch(e){toast("فشل رفع الصورة: "+((e==="timeout"||e==="network"||e==="server")?netErr(e):e),false)}
+}
+
+async function publish(){
+  if(PREVIEW){toast("وضع المعاينة — التعديلات مش بتتحفظ",false);return}
+  const texts={};if($("txtMenuTitle").value.trim())texts.menu_title=$("txtMenuTitle").value.trim();
+  const order=[],hidden=[];
+  document.querySelectorAll("#menuRows .menuRow").forEach(r=>{
+    const id=r.dataset.id;order.push(id);
+    const t=r.querySelector("input[type=text]").value.trim();if(t)texts["m_"+id]=t;
+    if(r.querySelector("input[type=checkbox]").checked)hidden.push(id);
+  });
+  const custom=[];
+  document.querySelectorAll("#customRows .menuRow").forEach(r=>{
+    const ins=r.querySelectorAll("input");
+    const label=ins[0].value.trim(),url=ins[1].value.trim();
+    if(label&&url.startsWith("https://"))custom.push({label,url});
+  });
+  const shortcuts=[];
+  document.querySelectorAll("#homeRows .menuRow").forEach(r=>{
+    const ins=r.querySelectorAll("input"),sel=r.querySelector("select");
+    const label=ins[0].value.trim(),url=ins[1].value.trim();
+    if(label&&url.startsWith("https://"))shortcuts.push({label,url,icon:sel.value});
+  });
+  const features={};
+  ["reminder","downloads","notifications","support","share","about","updateCheck"].forEach(k=>{features[k]=$("feat_"+k).checked});
+  const body={
+    configVersion:(cfg&&cfg.configVersion?cfg.configVersion:0)+1,
+    announcement:{show:$("annShow").checked,text:$("annText").value.trim(),url:$("annUrl").value.trim(),bg:$("annBg").value,fg:$("annFg").value},
+    notification:{id:parseInt($("ntfId").value)||0,title:$("ntfTitle").value.trim(),body:$("ntfBody").value.trim(),image:$("ntfImg").value.trim(),url:$("ntfUrl").value.trim()},
+    update:{versionCode:parseInt($("updCode").value)||0,versionName:$("updName").value.trim(),url:$("updUrl").value.trim(),notes:$("updNotes").value.trim(),force:$("updForce").checked},
+    maintenance:{enabled:$("mntOn").checked,message:$("mntMsg").value.trim(),block:$("mntBlock").checked,title:$("mntTitle").value.trim(),image:$("mntImg").value.trim(),showSupport:$("mntSupport").checked},
+    theme:{primary:$("thPrimary").value,primaryDark:$("thDark").value,background:$("thBg").value},
+    texts:texts,
+    menu:{order:order,hidden:hidden,custom:custom},
+    features:features,
+    home:{greeting:$("homeGreet").value.trim(),shortcuts:shortcuts},
+    dialogs:{logout:$("dlgLogout").value.trim(),updateTitle:$("dlgUpdTitle").value.trim(),offline:$("dlgOffline").value.trim()},
+    links:{website:$("lnkSite").value.trim(),support:$("lnkSupport").value.trim()}
+  };
+  const b=$("pubBtn");b.disabled=true;b.innerHTML='<span class="spin"></span> جاري النشر...';
+  try{
+    const r=await api("/publish",{method:"POST",body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!r.ok)throw j.error||"server";
+    cfg=body;
+    toast("تم النشر ✓ هيوصل للموبايلات خلال ثوانٍ",true);
+  }catch(e){toast("فشل النشر: "+((e==="timeout"||e==="network"||e==="server")?netErr(e):e),false)}
+  b.disabled=false;b.textContent="🚀 نشر التعديلات";
+}
+
+(function(){
+  if(PREVIEW){loadCfg();return}
+  const saved=sessionStorage.getItem("ecuPanelPw");
+  if(saved){pw=saved;loadCfg()}else{$("loginView").style.display="flex"}
+})();
+</script>
+</body>
+</html>
