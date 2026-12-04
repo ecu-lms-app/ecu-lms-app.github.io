@@ -1,5 +1,5 @@
 {
-  "configVersion": 32,
+  "configVersion": 33,
   "announcement": {
     "show": false,
     "text": "",
@@ -8,9 +8,9 @@
     "fg": "#ffffff"
   },
   "notification": {
-    "id": 16,
-    "title": "إشعار تجريبي 6",
-    "body": "اختبار 5.18 والتطبيق مقفول بزر Home. لو ظهر في الشريط يبقى تمام.",
+    "id": 17,
+    "title": "إشعار تجريبي 7",
+    "body": "اختبار 5.19 على الإرسال العام والتطبيق مقفول بزر Home.",
     "image": "",
     "url": ""
   },
