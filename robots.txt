@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /panel.html
+Disallow: /maint-mock.html
+
+Sitemap: https://ecu-lms-app.github.io/sitemap.xml
