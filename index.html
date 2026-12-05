@@ -347,8 +347,8 @@ document.addEventListener('selectstart',function(e){if(!(e.target&&(e.target.tag
 document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){document.getElementById(b.getAttribute('data-go')).scrollIntoView({behavior:'smooth',block:'start'});});});
 var SITE='https://ecu-lms-app.github.io/';
 var toast=document.getElementById('toast');
-var SHARE_MSG='التطبيق ده بيجمع كل حاجة عن Moodle الجامعة في مكان واحد، مجاني وحجمه صغير. حمله من هنا:';
-var SHARE_ALL=SHARE_MSG+'\n'+SITE;
+var SHARE_MSG='كل ما تحتاجه لمتابعة رحلتك الأكاديمية أصبح أقرب إليك من أي وقت مضى!\n\nاكتشف تجربة أكثر سهولة وتنظيمًا مع ECU LMS App، واجمع الخدمات والمحتوى الجامعي في تطبيق واحد، مجاني وخفيف وسهل الاستخدام.\n\nحمّل التطبيق الآن وكن دائمًا على اطلاع بكل ما يخص دراستك.';
+var SHARE_ALL=SHARE_MSG+'\n\n'+'🔗 '+SITE;
 function fbCopy(txt,okMsg){var a=document.createElement('textarea');a.value=txt;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,txt.length);var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(a);toast.textContent=ok?okMsg:txt;}
 function doCopy(txt,okMsg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast.textContent=okMsg;}).catch(function(){fbCopy(txt,okMsg);});}else{fbCopy(txt,okMsg);}}
 var shareBtn=document.getElementById('share'),shareTxt=document.getElementById('sharetxt');
