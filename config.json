@@ -1,5 +1,5 @@
 {
-  "configVersion": 39,
+  "configVersion": 40,
   "announcement": {
     "show": false,
     "text": "",
@@ -15,10 +15,10 @@
     "url": ""
   },
   "update": {
-    "versionCode": 60,
-    "versionName": "5.19",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v5.19/ECU-LMS-v5.19.apk",
-    "notes": "تحسين وصول الإشعارات وعرضها.",
+    "versionCode": 95,
+    "versionName": "5.55",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v5.55/ECU-LMS-v5.55.apk",
+    "notes": "تحسينات في الأداء والاستقرار وإصلاحات.",
     "force": false
   },
   "maintenance": {
