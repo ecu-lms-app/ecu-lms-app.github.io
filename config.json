@@ -1,5 +1,5 @@
 {
-  "configVersion": 38,
+  "configVersion": 39,
   "announcement": {
     "show": false,
     "text": "",
@@ -8,9 +8,9 @@
     "fg": "#ffffff"
   },
   "notification": {
-    "id": 21,
-    "title": "إشعار تجريبي 11",
-    "body": "اختبار 5.19 والتطبيق مقفول بالقفل في التطبيقات المفتوحة.",
+    "id": 22,
+    "title": "ECU LMS App",
+    "body": "أهلا بكم ECU LMS App",
     "image": "",
     "url": ""
   },
