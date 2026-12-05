@@ -229,7 +229,8 @@ body{background:#fff}
 .info .it small{line-height:1.1}
 .info .it b{line-height:1.1}
 </style><style>
-.shots{display:flex;gap:10px;justify-content:center;margin-top:20px}
+.shots{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:16px 14px;margin-top:20px}
+@media(max-width:640px){.shots{display:flex;gap:10px;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to left,transparent,black 26px);mask-image:linear-gradient(to left,transparent,black 26px)}.shots .ph{flex:0 0 31%;scroll-snap-align:center}.shots .phimg{width:100%;height:auto;aspect-ratio:1/2}.shots .phimg img{border-radius:20px}}
 .ph{display:flex;flex-direction:column;align-items:center;gap:8px}
 .ph b{font-size:13px;color:var(--ink)}
 .phimg{width:104px;height:208px;border-radius:24px;border:2px dashed var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#d3a3a3;box-shadow:0 10px 26px -20px rgba(143,0,0,.5)}
@@ -255,7 +256,7 @@ body{background:#fff}
 <button type="button" id="copy" class="cpl"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="copytxt">نسخ رابط التحميل</span></button>
 </section>
 <section id="shots" class="sec"><h2 class="rv">لمحة من التطبيق</h2>
-<div class="shots rv"><div class="ph"><div class="phimg phreal"><img src="shot1.jpg" alt="القائمة الرئيسية"></div><b>القائمة الرئيسية</b></div><div class="ph"><div class="phimg phreal"><img src="shot2.jpg" alt="الرئيسية"></div><b>الرئيسية</b></div><div class="ph"><div class="phimg phreal"><img src="shot3.jpg" alt="التنزيلات"></div><b>التنزيلات</b></div></div>
+<div class="shots rv"><div class="ph"><div class="phimg phreal"><img src="shot1.jpg" alt="شاشة البداية"></div></div><div class="ph"><div class="phimg phreal"><img src="shot2.jpg" alt="الرئيسية"></div></div><div class="ph"><div class="phimg phreal"><img src="shot3.jpg" alt="القائمة الرئيسية"></div></div><div class="ph"><div class="phimg phreal"><img src="shot4.jpg" alt="التنزيلات"></div></div><div class="ph"><div class="phimg phreal"><img src="shot5.jpg" alt="معلومات التطبيق"></div></div><div class="ph"><div class="phimg phreal"><img src="shot6.jpg" alt="المحاضرات"></div></div></div>
 </section>
 
 
