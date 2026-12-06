@@ -15,10 +15,10 @@
     "url": ""
   },
   "update": {
-    "versionCode": 95,
-    "versionName": "5.55",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v5.55/ECU-LMS-v5.55.apk",
-    "notes": "تحسينات في الأداء والاستقرار وإصلاحات.",
+    "versionCode": 121,
+    "versionName": "5.80",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v5.80/ECU-LMS-v5.80.apk",
+    "notes": "تحسينات وإصلاحات: المساعد الذكي، سطر المصادر، ثبات المحادثة بعد لف الشاشة، ومسح تسجيلات المحاضرات من الجهاز.",
     "force": false
   },
   "maintenance": {
