@@ -1,5 +1,5 @@
 {
-  "configVersion": 40,
+  "configVersion": 41,
   "announcement": {
     "show": false,
     "text": "",
@@ -8,11 +8,11 @@
     "fg": "#ffffff"
   },
   "notification": {
-    "id": 22,
-    "title": "ECU LMS App",
-    "body": "أهلا بكم ECU LMS App",
+    "id": 23,
+    "title": "تحديث ECU LMS",
+    "body": "نسخة جديدة من ECU LMS على الموقع: الجلسة بتفضل مسجلة لحد ما تدوس «تسجيل الخروج»، وتقييم التطبيق بنجوم في شاشة المعلومات، وإصلاحات من الفحص الشامل. نزّلها من الموقع.",
     "image": "",
-    "url": ""
+    "url": "https://ecu-lms-app.github.io/"
   },
   "update": {
     "versionCode": 184,
