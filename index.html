@@ -192,7 +192,7 @@ body{background:#fff}
 .btn{padding:9px 22px;border-radius:14px;gap:0}
 .btn .b1 #dl-txt{font-size:16px}
 .btn .b1 svg{width:20px;height:20px}
-.info{display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px}
+.info{display:grid!important;grid-template-columns:repeat(4,1fr);gap:5px}
 .info .it{padding:6px 2px;gap:1px;border-radius:12px;min-width:0}
 .info .gi{width:22px;height:22px;border-radius:8px}
 .info .gi svg{width:13px;height:13px}
@@ -221,7 +221,7 @@ body{background:#fff}
 .info .it small{font-size:8.5px;white-space:normal;overflow-wrap:break-word;text-align:center}
 .info a.it{text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
 #reviews{scroll-margin-top:12px}
-@media(max-width:400px){.info{gap:4px}.info .it{padding:6px 1px}.info .it b{font-size:9.5px}.hrnum{font-size:11px}.hrout{font-size:10px}}
+@media(max-width:400px){.info{gap:4px}.info .it{padding:6px 1px}.info .it b{font-size:9.5px}.hrnum{font-size:11px}.hrlbl{font-size:11px}}
 .info .it b{white-space:normal;overflow-wrap:break-word;line-height:1.15;text-align:center}
 .info a.it:focus-visible{outline:2px solid #cc0000;outline-offset:2px}
 .hrate{display:flex;direction:ltr;align-items:center;justify-content:center;gap:6px;margin-top:1px;position:relative;z-index:1;animation:up .8s .55s both}
@@ -233,7 +233,7 @@ body{background:#fff}
 .hrstars .f{overflow:hidden;width:0}
 .hrstars .f svg{fill:#cc0000}
 .hrnum{font-size:12px;font-weight:800;color:#8f0000;unicode-bidi:isolate}
-.hrout{font-size:11px;color:#a58f8f}
+.hrlbl{font-size:11.5px;font-weight:700;color:#cc0000}
 .info .it b{font-size:10px}
 /* ---- v8 ---- */
 .btn{width:88%;max-width:300px;align-self:center;margin-left:auto;margin-right:auto}
@@ -336,10 +336,9 @@ body{background:#fff}
 <div class="it"><i class="gi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></i><small>الإصدار</small><b id="ver"></b></div>
 <div class="it"><i class="gi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></i><small>الحجم</small><b id="size"></b></div>
 <div class="it"><i class="gi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></i><small>النظام</small><b dir="ltr">Android 7+</b></div>
-<div class="it"><i class="gi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9L12 4 2 9l10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg></i><small>عن التطبيق</small><b>مجاني</b></div><a class="it" href="#reviews" data-go="reviews" aria-label="اذهب إلى التقييمات والمراجعات"><i class="gi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4l2.7 5.5 6 .88-4.35 4.24 1.03 6L12 17.15l-5.38 2.87 1.03-6L3.3 9.78l6-.88z"/></svg></i><small>التقييمات والمراجعات</small><b id="rvTile">—</b></a>
+<div class="it"><i class="gi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9L12 4 2 9l10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg></i><small>عن التطبيق</small><b>مجاني</b></div>
 </div>
-<div class="hrate" id="hRate" hidden><span class="hrstars"><span class="b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg></span><span class="f" id="hFill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg></span></span><span class="hrnum" id="hNum"></span><span class="hrout">من 5</span></div>
-<p class="upd">آخر تحديث: <span id="upd"></span> · مجاني</p>
+<div class="hrate" id="hRate" hidden><span class="hrstars"><span class="b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg></span><span class="f" id="hFill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg></span></span><span class="hrnum" id="hNum"></span><span class="hrlbl">تقييم التطبيق</span></div>
 <button type="button" id="copy" class="cpl"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="copytxt">نسخ رابط التحميل</span></button>
 </section>
 <section id="shots" class="sec"><h2 class="rv">لمحة عن التطبيق</h2>
@@ -456,7 +455,6 @@ var APP_DATE = '٦ ديسمبر ٢٠٢٦';
 document.querySelectorAll('[data-dl]').forEach(function(a){a.href=DOWNLOAD_URL;});
 document.getElementById('ver').textContent=APP_VERSION;
 document.getElementById('size').textContent=APP_SIZE;document.getElementById('size').setAttribute('dir','ltr');document.getElementById('ver').setAttribute('dir','ltr');
-document.getElementById('upd').textContent=APP_DATE;
 
 document.getElementById('ver2').textContent=APP_VERSION;
 document.querySelectorAll('[data-dl]').forEach(function(a){a.addEventListener('click',function(){setTimeout(function(){var o=document.getElementById('dlok');o.hidden=false;o.scrollIntoView({behavior:'smooth',block:'nearest'});},500);});});
