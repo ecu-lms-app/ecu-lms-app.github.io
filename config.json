@@ -15,10 +15,10 @@
     "url": ""
   },
   "update": {
-    "versionCode": 184,
-    "versionName": "6.43",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.43/ECU-LMS-v6.43.apk",
-    "notes": "تحديث 6.43: «Your rating» بيظهر بعد التقييم، والعنوان قريب من النجوم والمسافة تحتهم أوسع شوية، وشارة الاسم في الهيدر مبقتش تتغطى مع أيقونة القبعة.",
+    "versionCode": 200,
+    "versionName": "6.45",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.45/ECU-LMS-v6.45.apk",
+    "notes": "تحديث 6.45: التطبيق بقى أسرع — فتح القائمة والشاشات من غير هنجة، والشات بيفتح أسرع، وبلوك التقييم اتظبط، وإصلاحات من الفحص الشامل.",
     "force": false
   },
   "maintenance": {
