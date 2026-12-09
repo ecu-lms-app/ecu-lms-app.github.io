@@ -30,6 +30,7 @@ body{background:#fff7f7;color:var(--ink);font-family:system-ui,-apple-system,'Se
 h1,h2,h3,p{margin:0}
 .page{max-width:880px;margin:0 auto;padding:38px 14px 28px;background:#fff;overflow-x:clip}
 @media(min-width:768px){.page{padding-top:52px}}
+@media(min-width:641px){#about>.dev{max-width:660px;margin-inline:auto;padding:18px 24px}.dev-top{justify-content:space-between}}
 .hero{position:relative;text-align:center;padding:20px 14px 18px;border-radius:24px;background:radial-gradient(ellipse at center,#ffffff 40%,#fff4f4 70%,#f9d3d3 100%);border:1px solid rgba(204,0,0,.14);overflow:hidden;overflow:clip;display:flex;flex-direction:column;align-items:center;gap:11px;box-shadow:0 14px 34px -14px rgba(143,0,0,.5),0 2px 10px -2px rgba(143,0,0,.22)}
 .orb{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(204,0,0,.22),rgba(204,0,0,0) 70%);pointer-events:none;animation:flt 9s ease-in-out infinite}
 .o1{width:260px;height:260px;top:-90px;inset-inline-start:-80px}
@@ -292,7 +293,8 @@ body{background:#fff}
 .rvmsg{margin-top:10px;font-size:12.5px;color:var(--mut);min-height:18px}
 .rvmsg.ok{color:var(--r);font-weight:700}
 </style><style>
-.shots{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:16px 14px;margin-top:20px}
+.shots{display:flex;gap:16px;justify-content:safe center;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 10px 8px;scroll-padding-inline:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-top:20px}
+.shots .ph{flex:0 0 104px;scroll-snap-align:center;scroll-snap-stop:always}
 @media(max-width:640px){.shots{display:flex;gap:10px;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 10px 8px;scroll-padding-inline:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}.shots::-webkit-scrollbar{display:none;width:0;height:0}.shots .ph{flex:0 0 31%;scroll-snap-align:center;scroll-snap-stop:always}.shots .phimg{width:100%;height:auto;aspect-ratio:1/2}.shots .phimg img{border-radius:20px}}
 .ph{display:flex;flex-direction:column;align-items:center;gap:8px}
 .ph b{font-size:13px;color:var(--ink)}
