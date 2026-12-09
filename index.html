@@ -301,11 +301,11 @@ body{background:#fff}
 #rvRate.thanks .rvthanks{display:block;animation:rvfin .3s ease both}
 #rvRate.back .rvrh,#rvRate.back .rvrsub,#rvRate.back .rvpick,#rvRate.back textarea,#rvRate.back .rvsend,#rvRate.back .rvmsg{animation:rvfin .26s ease both}
 @keyframes rvfin{from{opacity:0;transform:translateY(5px) scale(.985)}to{opacity:1;transform:none}}
-.rvtheart{width:58px;height:58px;margin:2px auto 10px;border-radius:50%;background:linear-gradient(135deg,#ffe9e9,#fff);display:grid;place-items:center}
-.rvtheart svg{width:30px;height:30px;fill:#cc0000;animation:rvtbeat .85s ease-in-out 2}
-.rvtp{font-size:16px;font-weight:800;color:#8f0000}
-.rvts{font-size:12.5px;color:#a58f8f;margin-top:4px}
-.rvspark{position:absolute;left:50%;top:34px;width:7px;height:7px;border-radius:50%;background:#ffcccc;opacity:0;animation:rvtpop .9s ease-out forwards}
+.rvtheart{width:88px;height:88px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(135deg,#ffe9e9,#fff);display:grid;place-items:center}
+.rvtheart svg{width:46px;height:46px;fill:#cc0000;animation:rvtbeat .85s ease-in-out 2}
+.rvtp{font-size:20px;font-weight:800;color:#8f0000}
+.rvts{font-size:14px;color:#a58f8f;margin-top:7px}
+.rvspark{position:absolute;left:50%;top:44px;width:8px;height:8px;border-radius:50%;background:#ffcccc;opacity:0;animation:rvtpop .9s ease-out forwards}
 @keyframes rvtbeat{0%,100%{transform:scale(1)}45%{transform:scale(1.16)}}
 @keyframes rvtpop{0%{opacity:.95;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.rvtheart svg,.rvspark,.rvthanks,#rvRate.back *{animation:none!important}}}
@@ -728,7 +728,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
       var w=document.getElementById('rvThanks');
       for(var i=0;i<4;i++){
         var sp=document.createElement('i'); sp.className='rvspark';
-        var a=(Math.PI*2/4)*i+0.6, r=34;
+        var a=(Math.PI*2/4)*i+0.6, r=46;
         sp.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');
         sp.style.setProperty('--dy',Math.round(Math.sin(a)*r)+'px');
         sp.style.animationDelay=(i*60)+'ms';
