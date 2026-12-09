@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://ecu-lms-api.pages.dev https://ecu-lms-ai.ecu-lms.workers.dev https://ntfy.sh; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><title>تطبيق ECU LMS | ECU LMS APP</title>
 <meta name="description" content="تطبيق ECU LMS يجمع منصة الجامعة في هاتفك: تابِع التنبيهات، وافتح محاضراتك، ونظِّم ملفاتك في مكان واحد. مجاني بالكامل.">
 <link rel="canonical" href="https://ecu-lms-app.github.io/">
@@ -622,115 +622,6 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 </script><script>
 (function(){
   var V="rv5";
-  var HOSTS=["https://ecu-lms-api.pages.dev","https://ecu-lms-ai.ecu-lms.workers.dev"];
-  var PREF=0;
-  var NTFY="https://ntfy.sh/ecu-rv-diag-ae0ab678";
-  var KEY="ecu_rv_dev";
-  var pick=document.getElementById('rvPick'); if(!pick) return;
-  var txt=document.getElementById('rvText'), send=document.getElementById('rvSend'), msg=document.getElementById('rvMsg');
-  var mine=0, rated=false;
-  function dev(){
-    var d=null; try{ d=localStorage.getItem(KEY); }catch(e){}
-    if(!d){ var a=new Uint8Array(12); (window.crypto||window.msCrypto).getRandomValues(a);
-      d='w'+Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
-      try{ localStorage.setItem(KEY,d); }catch(e){} }
-    return d;
-  }
-  var D=dev();
-  var AR=['١','٢','٣','٤','٥'];
-  var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg>';
-  for(var i=1;i<=5;i++){
-    var b=document.createElement('button');
-    b.type='button'; b.setAttribute('data-n',i); b.setAttribute('aria-label','تقييم بـ '+AR[i-1]+' من ٥');
-    b.innerHTML=STAR;
-    b.addEventListener('click',function(ev){ var n=Number(ev.currentTarget.getAttribute('data-n')); setMine(n); });
-    pick.appendChild(b);
-  }
-  function setMine(n){
-    mine=n;
-    var bs=pick.querySelectorAll('button');
-    for(var k=0;k<bs.length;k++){ bs[k].classList.toggle('on', k<n); }
-    msg.className='rvmsg'; msg.textContent='';
-  }
-  function reqAny(path,opt,ms){
-    var i=PREF;
-    return req(HOSTS[i]+path,opt,ms).catch(function(e){
-      var j=1-i;
-      return req(HOSTS[j]+path,opt,ms).then(function(d){ PREF=j; return d; },function(){ throw e; });
-    });
-  }
-  function req(url,opt,ms){
-    var ctl=(window.AbortController)?new AbortController():null;
-    var t=setTimeout(function(){ if(ctl){ try{ ctl.abort(); }catch(e){} } }, ms||7000);
-    var o=opt||{}; o.cache='no-store'; if(ctl) o.signal=ctl.signal;
-    return fetch(url,o).then(function(r){ clearTimeout(t); if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); },
-      function(e){ clearTimeout(t); throw e; });
-  }
-  function beacon(stage,err,probe,ms){
-    var d={stage:stage,err:String(err||"").slice(0,300),probe:probe||"",dur:ms||0,online:navigator.onLine?1:0,ua:navigator.userAgent,host:location.host,ver:V};
-    var body=JSON.stringify(d);
-    function toNtfy(){ try{ fetch(NTFY,{method:"POST",mode:"no-cors",cache:"no-store",body:body}).catch(function(){}); }catch(e){} }
-    function tryHost(i){
-      if(i>=HOSTS.length) return toNtfy();
-      try{
-        fetch(HOSTS[i]+"/diag",{method:"POST",keepalive:true,cache:"no-store",headers:{"content-type":"application/json"},body:body})
-          .then(function(r){ if(!r.ok) tryHost(i+1); },function(){ tryHost(i+1); });
-      }catch(e){ tryHost(i+1); }
-    }
-    tryHost(0);
-  }
-  function loadMine(){
-    reqAny('/rate',{headers:{'x-device-id':D}},6000).then(function(d){
-      if(d&&d.ok&&d.rated&&d.stars>=1){ rated=true; mine=d.stars; setMine(mine);
-        txt.value=d.comment||''; send.textContent='تحديث التقييم';
-        msg.className='rvmsg'; msg.textContent='تقييمك الحالي: '+d.stars+' من 5.';
-      }
-    }).catch(function(){});
-  }
-  function post(n){
-    if(!navigator.onLine){
-      send.disabled=false; msg.className='rvmsg';
-      msg.textContent='لا يوجد اتصال بالإنترنت. اتصل بالشبكة وحاول تاني.';
-      return;
-    }
-    var t0=Date.now();
-    reqAny('/rate',{method:'POST',
-      headers:{'content-type':'application/json','x-client-id':'c-'+D,'x-device-id':D},
-      body:JSON.stringify({stars:mine,comment:txt.value})},7000)
-    .then(function(d){
-      send.disabled=false;
-      if(d&&d.ok){
-        rated=true; send.textContent='تحديث التقييم';
-        msg.className='rvmsg ok'; msg.textContent='تم تسجيل تقييمك، شكرًا لك.';
-        if(window.__rvReload) window.__rvReload();
-      } else {
-        msg.className='rvmsg'; msg.textContent=(d&&d.message)?d.message:'تعذّر إرسال التقييم. حاول تاني.';
-        beacon('send','server: '+JSON.stringify(d||{}).slice(0,200),'net-ok',Date.now()-t0);
-      }
-    }).catch(function(e){
-      var ms=Date.now()-t0;
-      if(n<2){ msg.className='rvmsg'; msg.textContent='الشبكة بطيئة… بنحاول تاني.'; setTimeout(function(){ post(n+1); },1200); return; }
-      send.disabled=false;
-      msg.className='rvmsg'; msg.textContent='تعذّر إرسال التقييم. تحقق من الاتصال وحاول تاني.';
-      var p0=Date.now();
-      var tag=(e&&e.name?e.name:'Error')+': '+(e&&e.message?e.message:'');
-      fetch(HOSTS[0]+'/rate?probe=1',{mode:'no-cors',cache:'no-store'}).then(function(){ beacon('send',tag,'net-ok',ms); },
-        function(){
-          fetch(HOSTS[1]+'/rate?probe=1',{mode:'no-cors',cache:'no-store'}).then(function(){ beacon('send',tag,'net-ok',ms); },
-            function(){ beacon('send',tag,'net-fail',ms); });
-        });
-    });
-  }
-  send.addEventListener('click',function(){
-    if(mine<1){ msg.className='rvmsg'; msg.textContent='يرجى اختيار عدد النجوم أولًا.'; return; }
-    send.disabled=true; msg.className='rvmsg'; msg.textContent='جارٍ الإرسال…';
-    post(1);
-  });
-  loadMine();
-})();
-</script><script>
-(function(){
-  var V="rv4";
   var HOSTS=["https://ecu-lms-api.pages.dev","https://ecu-lms-ai.ecu-lms.workers.dev"];
   var PREF=0;
   var NTFY="https://ntfy.sh/ecu-rv-diag-ae0ab678";
