@@ -225,6 +225,40 @@ body{background:#fff}
 .info .it{gap:4px}
 .info .it small{line-height:1.1}
 .info .it b{line-height:1.1}
+/* ===== قسم التقييمات: أرقام حقيقية من داخل التطبيق ===== */
+#reviews .rvgrid{display:grid;grid-template-columns:minmax(240px,300px) 1fr;gap:16px;margin-top:18px;align-items:start}
+#reviews .rvgrid.isempty{grid-template-columns:1fr}
+#reviews .rvgrid.isempty .rvsum{display:none}
+.rvempty .rvostars{display:flex;gap:6px;justify-content:center;direction:ltr;margin-bottom:10px}
+.rvempty .rvostars svg{width:20px;height:20px;fill:#f2dede}
+@media(max-width:760px){#reviews .rvgrid{grid-template-columns:1fr}}
+.rvcard{background:#fff;border:1px solid #f0dede;border-radius:20px;box-shadow:0 16px 34px -24px rgba(140,0,0,.45);padding:18px 18px 16px}
+.rvsum{text-align:center}
+.rvavg{font-size:44px;font-weight:800;color:var(--r);line-height:1;letter-spacing:.5px}
+.rvof{font-size:12.5px;color:var(--mut);margin-top:6px}
+.rvstars{position:relative;display:inline-block;margin:12px auto 0;height:22px;width:132px;direction:ltr}
+.rvstars .rvlayer{position:absolute;inset:0;display:flex;gap:4px;justify-content:center}
+.rvstars .rvfill{position:absolute;top:0;right:0;bottom:0;overflow:hidden;display:flex;justify-content:flex-end}
+.rvstars svg{width:22px;height:22px;flex:0 0 22px}
+.rvcount{font-size:13.5px;color:var(--ink);font-weight:700;margin-top:10px}
+.rvcount b{color:var(--r);font-size:15px}
+.rvdist{margin-top:14px;border-top:1px solid #f7e6e6;padding-top:12px}
+.rvrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin:5px 0}
+.rvrow span:first-child{width:34px;text-align:left;direction:ltr;color:var(--ink);font-weight:700}
+.rvbar{flex:1;height:7px;border-radius:99px;background:#faeaea;overflow:hidden}
+.rvbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e01010,#8f0000);width:0;transition:width .5s ease}
+.rvrow span:last-child{width:26px;text-align:left;direction:ltr}
+.rvlist{display:flex;flex-direction:column;gap:12px}
+.rvitem{padding:14px 16px 13px}
+.rvitem .rvtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rvitem .rvminis{display:flex;gap:3px;direction:ltr}
+.rvitem .rvminis svg{width:15px;height:15px}
+.rvitem .rvdate{font-size:11.5px;color:#a58f8f;direction:ltr;letter-spacing:.3px}
+.rvitem p{margin:9px 0 0;font-size:14px;line-height:1.85;color:var(--ink)}
+.rvempty{text-align:center;color:var(--mut);font-size:13.5px;line-height:1.9;padding:26px 18px}
+.rvskel{height:74px;border-radius:20px;background:linear-gradient(90deg,#fdf1f1,#fbe6e6,#fdf1f1);background-size:200% 100%;animation:rvsh 1.3s linear infinite}
+@keyframes rvsh{0%{background-position:0 0}100%{background-position:-200% 0}}
+.rvnote{font-size:12px;color:#a58f8f;margin-top:10px;text-align:center}
 </style><style>
 .shots{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:16px 14px;margin-top:20px}
 @media(max-width:640px){.shots{display:flex;gap:10px;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 10px 8px;scroll-padding-inline:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}.shots::-webkit-scrollbar{display:none;width:0;height:0}.shots .ph{flex:0 0 31%;scroll-snap-align:center;scroll-snap-stop:always}.shots .phimg{width:100%;height:auto;aspect-ratio:1/2}.shots .phimg img{border-radius:20px}}
@@ -256,6 +290,23 @@ body{background:#fff}
 </section>
 <section id="shots" class="sec"><h2 class="rv">لمحة عن التطبيق</h2>
 <div class="shots rv"><div class="ph"><div class="phimg phreal"><img src="shot1.jpg?v=2" alt="شاشة البداية"></div></div><div class="ph"><div class="phimg phreal"><img src="shot2.jpg?v=3" alt="الرئيسية"></div></div><div class="ph"><div class="phimg phreal"><img src="shot3.jpg?v=2" alt="القائمة الرئيسية"></div></div><div class="ph"><div class="phimg phreal"><img src="shot4.jpg" alt="التنزيلات"></div></div><div class="ph"><div class="phimg phreal"><img src="shot6.jpg" alt="المحاضرات"></div></div><div class="ph"><div class="phimg phreal"><img src="shot5.jpg?v=2" alt="معلومات التطبيق"></div></div></div>
+</section>
+<section id="reviews" class="sec"><h2 class="rv">تقييمات من داخل التطبيق</h2>
+<p class="lead rv">هذه الأرقام والتعليقات تأتي من تقييمات يتركها الطلاب داخل التطبيق نفسه، وتُحدَّث هنا تلقائيًا كلما أضاف أحد تقييمًا.</p>
+<div class="rvgrid rv">
+<div class="rvcard rvsum">
+<div class="rvavg" id="rvAvg">-</div>
+<div class="rvof">متوسط التقييم من 5</div>
+<div class="rvstars" aria-hidden="true">
+<div class="rvlayer" id="rvLayerBack"></div>
+<div class="rvfill" id="rvFill"><div class="rvlayer" id="rvLayerFront"></div></div>
+</div>
+<div class="rvcount" id="rvCount">جارٍ التحميل</div>
+<div class="rvdist" id="rvDist"></div>
+</div>
+<div class="rvlist" id="rvList"><div class="rvskel"></div><div class="rvskel"></div></div>
+</div>
+<div class="rvnote" id="rvNote">التقييمات حقيقية ولا تُعدَّل أرقامها. تُترك من داخل التطبيق فقط.</div>
 </section>
 
 
@@ -380,4 +431,82 @@ function legacyCopy(){var a=document.createElement('textarea');a.value=DOWNLOAD_
 cp.addEventListener('click',function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(DOWNLOAD_URL).then(copyDone).catch(legacyCopy);}else{legacyCopy();}});
 var nodes=[].slice.call(document.querySelectorAll('.rv'));
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.1});nodes.forEach(function(n){n.classList.add('pre');io.observe(n);});}
+</script><script>
+(function(){
+  var URL_RV="https://ecu-lms-ai.ecu-lms.workers.dev/reviews";
+  var avgEl=document.getElementById('rvAvg'), cntEl=document.getElementById('rvCount');
+  var listEl=document.getElementById('rvList'), distEl=document.getElementById('rvDist');
+  var backEl=document.getElementById('rvLayerBack'), frontEl=document.getElementById('rvLayerFront');
+  var fillEl=document.getElementById('rvFill'), noteEl=document.getElementById('rvNote');
+  if(!avgEl) return;
+  var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg>';
+  function starsRow(n,total,color){
+    var h='';
+    for(var i=0;i<total;i++){
+      var on=i<n;
+      h+='<svg viewBox="0 0 24 24" style="fill:'+(on?color:'#f2dede')+'" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg>';
+    }
+    return h;
+  }
+  function paintStars(avg){
+    var five='';
+    for(var i=0;i<5;i++) five+='<svg viewBox="0 0 24 24" style="fill:#f2dede"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg>';
+    backEl.innerHTML=five; frontEl.innerHTML=five;
+    frontEl.querySelectorAll('svg').forEach(function(s){s.style.fill='#cc0000';});
+    fillEl.style.width=Math.max(0,Math.min(100,(avg/5)*100))+'%';
+  }
+  function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
+  function render(d){
+    var n=Number(d.count)||0, avg=Number(d.avg)||0;
+    var grid=document.querySelector('#reviews .rvgrid');
+    if(n<1){
+      if(grid) grid.classList.add('isempty');
+      avgEl.textContent=''; cntEl.innerHTML='';
+      backEl.innerHTML=''; frontEl.innerHTML=''; fillEl.style.width='0%';
+      distEl.innerHTML='';
+      var os=''; for(var z=0;z<5;z++) os+='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg>';
+      listEl.innerHTML='<div class="rvcard rvempty"><div class="rvostars">'+os+'</div>لا توجد تقييمات بعد. أول تقييم يُترك داخل التطبيق سيظهر هنا مباشرة، بالعدد والمتوسط والتعليق.</div>';
+      noteEl.textContent='لا تُعرض أي أرقام قبل وصول تقييمات حقيقية.';
+      return;
+    }
+    if(grid) grid.classList.remove('isempty');
+    avgEl.textContent=avg.toFixed(1);
+    paintStars(avg);
+    cntEl.innerHTML='عدد التقييمات: <b>'+n+'</b>';
+    var dist=d.dist||{}, max=1, i;
+    for(i=1;i<=5;i++){ if((Number(dist[i])||0)>max) max=Number(dist[i])||0; }
+    var dh='';
+    for(i=5;i>=1;i--){
+      var c=Number(dist[i])||0;
+      dh+='<div class="rvrow"><span>'+i+'</span><div class="rvbar"><i style="width:'+Math.round(c/max*100)+'%"></i></div><span>'+c+'</span></div>';
+    }
+    distEl.innerHTML=dh;
+    var rs=(d.reviews||[]);
+    if(!rs.length){
+      listEl.innerHTML='<div class="rvcard rvempty">لا توجد تعليقات مكتوبة بعد. التقييمات بالنجوم فقط.</div>';
+    } else {
+      var h='';
+      rs.forEach(function(r){
+        var st=Number(r.stars)||0;
+        h+='<div class="rvcard rvitem"><div class="rvtop"><div class="rvminis">'+starsRow(st,5,'#cc0000')+'</div>'+
+           (r.date?'<div class="rvdate">'+esc(r.date)+'</div>':'')+'</div>'+
+           '<p>'+esc(r.text)+'</p></div>';
+      });
+      listEl.innerHTML=h;
+    }
+    noteEl.textContent='تُحدَّث تلقائيًا كل دقيقة من تقييمات التطبيق.';
+  }
+  function load(){
+    fetch(URL_RV,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+      if(!d||d.ok!==true) throw new Error('bad');
+      render(d);
+    }).catch(function(){
+      cntEl.textContent='تعذّر تحميل التقييمات الآن';
+      avgEl.textContent='-';
+      listEl.innerHTML='<div class="rvcard rvempty">تعذّر تحميل التقييمات الآن. أعد تحميل الصفحة بعد قليل.</div>';
+    });
+  }
+  load();
+  setInterval(load,60000);
+})();
 </script></body></html>
