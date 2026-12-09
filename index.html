@@ -294,10 +294,13 @@ body{background:#fff}
 .rvpick button:focus-visible{outline:2px solid #cc0000;outline-offset:3px;border-radius:10px}
 .rvnote{font-size:12px;color:#cc0000;font-weight:600;margin-top:14px;text-align:center;opacity:.92}
 .rvlist:empty{display:none}
-#rvRate{transition:min-height .18s ease}
+#rvRate{transition:height .2s ease,min-height .2s ease}
 .rvthanks{display:none;position:relative;text-align:center;padding:4px 0 2px}
 #rvRate.thanks .rvrh,#rvRate.thanks .rvrsub,#rvRate.thanks .rvpick,#rvRate.thanks textarea,#rvRate.thanks .rvsend,#rvRate.thanks .rvmsg{display:none!important}
-#rvRate.thanks .rvthanks{display:block}
+#rvRate.thanks{overflow:hidden}
+#rvRate.thanks .rvthanks{display:block;animation:rvfin .3s ease both}
+#rvRate.back .rvrh,#rvRate.back .rvrsub,#rvRate.back .rvpick,#rvRate.back textarea,#rvRate.back .rvsend,#rvRate.back .rvmsg{animation:rvfin .26s ease both}
+@keyframes rvfin{from{opacity:0;transform:translateY(5px) scale(.985)}to{opacity:1;transform:none}}
 .rvtheart{width:58px;height:58px;margin:2px auto 10px;border-radius:50%;background:linear-gradient(135deg,#ffe9e9,#fff);display:grid;place-items:center}
 .rvtheart svg{width:30px;height:30px;fill:#cc0000;animation:rvtbeat .85s ease-in-out 2}
 .rvtp{font-size:16px;font-weight:800;color:#8f0000}
@@ -305,7 +308,7 @@ body{background:#fff}
 .rvspark{position:absolute;left:50%;top:34px;width:7px;height:7px;border-radius:50%;background:#ffcccc;opacity:0;animation:rvtpop .9s ease-out forwards}
 @keyframes rvtbeat{0%,100%{transform:scale(1)}45%{transform:scale(1.16)}}
 @keyframes rvtpop{0%{opacity:.95;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.05)}}
-@media(prefers-reduced-motion:reduce){.rvtheart svg,.rvspark{animation:none!important}}}
+@media(prefers-reduced-motion:reduce){.rvtheart svg,.rvspark,.rvthanks,#rvRate.back *{animation:none!important}}}
 </style><meta name="robots" content="index,follow,max-image-preview:large"><meta name="application-name" content="ECU LMS"><meta property="og:site_name" content="ECU LMS"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"تطبيق ECU LMS","alternateName":["ECU LMS APP","ECU LMS"],"description":"تطبيق ECU LMS يجمع منصة الجامعة في هاتفك: تابِع التنبيهات، وافتح محاضراتك، ونظِّم ملفاتك في مكان واحد. مجاني بالكامل.","url":"https://ecu-lms-app.github.io/","downloadUrl":"https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v5.80/ECU-LMS-v5.80.apk","installUrl":"https://ecu-lms-app.github.io/","operatingSystem":"Android 7.0+","applicationCategory":"EducationalApplication","applicationSubCategory":"Learning Management System","softwareVersion":"5.80","fileSize":"15.36MB","inLanguage":"ar","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP","availability":"https://schema.org/InStock"},"image":"https://ecu-lms-app.github.io/og-share.png","screenshot":["https://ecu-lms-app.github.io/shot1.jpg","https://ecu-lms-app.github.io/shot2.jpg","https://ecu-lms-app.github.io/shot3.jpg"],"author":{"@type":"Person","name":"Amjad Yousef"},"datePublished":"2026-12-05","dateModified":"2026-12-05"}</script></head><body><main class="page">
 
 <section class="hero">
@@ -719,7 +722,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
   function thanks(){
     var card=document.getElementById('rvRate'); if(!card) return;
     var h=Math.round(card.getBoundingClientRect().height);
-    card.style.minHeight=h+'px';
+    card.style.height=h+'px'; card.style.minHeight=h+'px';
     card.classList.add('thanks');
     try{
       var w=document.getElementById('rvThanks');
@@ -735,7 +738,9 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
     }catch(e){}
     setTimeout(function(){
       card.classList.remove('thanks');
-      card.style.minHeight='';
+      card.classList.add('back');
+      card.style.height=''; card.style.minHeight='';
+      setTimeout(function(){ card.classList.remove('back'); },300);
       var sec=document.getElementById('reviews');
       if(sec){ try{ sec.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
       if(window.__rvReload) window.__rvReload();
