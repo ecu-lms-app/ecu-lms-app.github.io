@@ -287,6 +287,25 @@ body{background:#fff}
 #shots>h2,#faq>h2{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;border:0;padding:0;font-size:26px;font-weight:900;color:#b30000;letter-spacing:.2px;margin:6px 0 18px}#shots>h2::before,#faq>h2::before{content:"";height:3px;width:34px;border-radius:3px;background:linear-gradient(90deg,rgba(204,0,0,0),#cc0000)}#shots>h2::after,#faq>h2::after{content:"";height:3px;width:34px;border-radius:3px;background:linear-gradient(90deg,rgba(204,0,0,0),#cc0000);transform:scaleX(-1)}.shact{display:flex;flex-direction:column;gap:8px;width:100%;max-width:244px;margin:16px auto 0}.shact .shbtn{margin-top:0;width:100%;min-width:0;padding:9px 14px;font-size:13.5px;border-radius:11px;gap:8px}.shact .shbtn svg{width:16px;height:16px}.shact .shbtn:not(.shbtn-alt){border:1.5px solid transparent}.shbtn-alt{background:#fff;color:#8f0000;border:1.5px solid #f1cccc;box-shadow:0 8px 18px -12px rgba(143,0,0,.5)}.shapps{display:flex;gap:10px;justify-content:center;align-items:flex-start;margin-top:16px}.shapp{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid rgba(204,0,0,.15);box-shadow:0 6px 16px -12px rgba(143,0,0,.45);transition:transform .15s,box-shadow .18s,border-color .18s;text-decoration:none}.shapp:active{transform:scale(.94)}.shapp svg{width:22px;height:22px}.shapp.wa svg{fill:#25d366}.shapp.ms svg{fill:#0084ff}.shapp.tg svg{fill:#229ed9}.shapp.sms svg{fill:none;stroke:#8f0000}.shapp.sms{color:#cc0000}.shapp-item{display:flex;flex-direction:column;align-items:center;gap:6px}.shlbl{font-size:11px;font-weight:700;letter-spacing:0;color:#8f0000;white-space:nowrap}@media (max-width:379px){.shapps{gap:8px}.shlbl{font-size:10px}}.shapp.qr{color:#8f0000;padding:0;cursor:pointer;font:inherit}.shapp.qr svg{width:22px;height:22px;stroke:#8f0000;fill:none}.shapp{transition:transform .18s ease,box-shadow .18s ease}.shapp:hover{transform:translateY(-2px);border-color:rgba(204,0,0,.3);box-shadow:0 10px 20px -14px rgba(143,0,0,.5)}.shapp:active{transform:scale(.94)}
 
 .qrmodal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}.qrmodal.on{opacity:1;visibility:visible}.qrback{position:absolute;inset:0;background:rgba(0,0,0,.48)}.qrcard{position:relative;width:100%;max-width:330px;background:#fff;border-radius:22px;border:3px solid #cc0000;padding:18px 18px 16px;box-shadow:0 34px 64px -26px rgba(70,0,0,.6);transform:translateY(12px) scale(.955);transition:transform .26s cubic-bezier(.22,.9,.3,1.15)}.qrmodal.on .qrcard{transform:none}.qrclose{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:50%;border:1px solid #f0d3d3;background:#fff;color:#8f0000;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .15s ease,background .15s ease}.qrclose:active{transform:scale(.92);background:#fff5f5}.qrh{text-align:center;padding:4px 8px 0}.qrico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;background:linear-gradient(135deg,#e01010,#8f0000);color:#fff}.qrico svg{width:22px;height:22px;stroke:#fff;fill:none}.qrh h3{font-size:17px;font-weight:800;color:#cc0000;margin:0}.qrh p{font-size:12.5px;color:#7a5a5a;margin:4px 0 0;line-height:1.6}.qrimgwrap{margin:14px auto 0;width:100%;max-width:262px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #f0dede}.qrimgwrap img{display:block;width:100%;height:auto}.qrurl{text-align:center;font-size:12px;color:#8f0000;font-weight:700;margin-top:10px;letter-spacing:.2px}@media(prefers-reduced-motion:reduce){.qrmodal,.qrcard,.shapp,.qrclose{transition:none!important}}#reviews .rvretry{margin-top:12px;display:inline-block;padding:10px 22px;border-radius:14px;border:1px solid #f0c9c9;background:#fff;color:#cc0000;font:600 14px/1 inherit;cursor:pointer}#reviews .rvretry:active{background:#fdf3f3}
+
+/* تقييم الموقع: تحسينات */
+.rvpick button{-webkit-tap-highlight-color:transparent}
+.rvpick button:focus{outline:none}
+.rvpick button:focus-visible{outline:2px solid #cc0000;outline-offset:3px;border-radius:10px}
+.rvnote{font-size:12px;color:#cc0000;font-weight:600;margin-top:14px;text-align:center;opacity:.92}
+.rvlist:empty{display:none}
+#rvThanks{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;pointer-events:none}
+#rvThanks.on{display:flex}
+#rvThanks .rvtcard{position:relative;background:#fff;border:2px solid #f7dada;border-radius:26px;padding:20px 28px 18px;text-align:center;box-shadow:0 30px 60px -26px rgba(140,0,0,.45);animation:rvtin .4s cubic-bezier(.2,.9,.3,1.15)}
+#rvThanks .rvtheart{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,#ffe9e9,#fff);display:grid;place-items:center}
+#rvThanks .rvtheart svg{width:30px;height:30px;fill:#cc0000;animation:rvtbeat .85s ease-in-out 2}
+#rvThanks .rvtp{font-size:15.5px;font-weight:800;color:#8f0000}
+#rvThanks .rvts{font-size:12px;color:#a58f8f;margin-top:3px}
+#rvThanks .rvtspark{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffcccc;left:50%;top:50%;opacity:0;animation:rvtpop .95s ease-out forwards}
+@keyframes rvtin{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes rvtbeat{0%,100%{transform:scale(1)}45%{transform:scale(1.16)}}
+@keyframes rvtpop{0%{opacity:.95;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){#rvThanks .rvtcard,#rvThanks .rvtheart svg,.rvtspark{animation:none!important}}
 </style><meta name="robots" content="index,follow,max-image-preview:large"><meta name="application-name" content="ECU LMS"><meta property="og:site_name" content="ECU LMS"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"تطبيق ECU LMS","alternateName":["ECU LMS APP","ECU LMS"],"description":"تطبيق ECU LMS يجمع منصة الجامعة في هاتفك: تابِع التنبيهات، وافتح محاضراتك، ونظِّم ملفاتك في مكان واحد. مجاني بالكامل.","url":"https://ecu-lms-app.github.io/","downloadUrl":"https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v5.80/ECU-LMS-v5.80.apk","installUrl":"https://ecu-lms-app.github.io/","operatingSystem":"Android 7.0+","applicationCategory":"EducationalApplication","applicationSubCategory":"Learning Management System","softwareVersion":"5.80","fileSize":"15.36MB","inLanguage":"ar","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP","availability":"https://schema.org/InStock"},"image":"https://ecu-lms-app.github.io/og-share.png","screenshot":["https://ecu-lms-app.github.io/shot1.jpg","https://ecu-lms-app.github.io/shot2.jpg","https://ecu-lms-app.github.io/shot3.jpg"],"author":{"@type":"Person","name":"Amjad Yousef"},"datePublished":"2026-12-05","dateModified":"2026-12-05"}</script></head><body><main class="page">
 
 <section class="hero">
@@ -335,6 +354,7 @@ body{background:#fff}
 <button class="rvsend" id="rvSend" type="button">إرسال التقييم</button>
 <div class="rvmsg" id="rvMsg"></div>
 </div>
+<div id="rvThanks" aria-hidden="true"><div class="rvtcard"><div class="rvtheart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div><div class="rvtp">شكرًا لك</div><div class="rvts">تم تسجيل تقييمك</div></div></div>
 <div class="rvgrid rv">
 <div class="rvcard rvsum">
 <div class="rvavg" id="rvAvg">-</div>
@@ -343,10 +363,10 @@ body{background:#fff}
 <div class="rvlayer" id="rvLayerBack"></div>
 <div class="rvfill" id="rvFill"><div class="rvlayer" id="rvLayerFront"></div></div>
 </div>
-<div class="rvcount" id="rvCount">جارٍ التحميل</div>
+<div class="rvcount" id="rvCount"></div>
 <div class="rvdist" id="rvDist"></div>
 </div>
-<div class="rvlist" id="rvList"><div class="rvskel"></div><div class="rvskel"></div></div>
+<div class="rvlist" id="rvList"></div>
 </div>
 <div class="rvnote" id="rvNote">التقييمات حقيقية ولا تُعدَّل أرقامها. تُترك من داخل التطبيق فقط.</div>
 </section>
@@ -464,6 +484,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
   var fillEl=document.getElementById('rvFill'), noteEl=document.getElementById('rvNote');
   if(!avgEl) return;
   var LS="ecu_rv_cache", degraded=false, sent=false, liveDone=false, snapDone=false;
+  try{ var __c=cached(); if(__c){ render(__c); } }catch(e){}
   function beacon(stage,err,probe,ms){
     var d={stage:stage,err:String(err||"").slice(0,300),probe:probe||"",dur:ms||0,online:navigator.onLine?1:0,ua:navigator.userAgent,host:location.host,ver:V};
     var body=JSON.stringify(d);
@@ -513,6 +534,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
       backEl.innerHTML=''; frontEl.innerHTML=''; fillEl.style.width='0%';
       distEl.innerHTML='';
       var os=''; for(var z=0;z<5;z++) os+='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg>';
+      listEl.hidden=false;
       listEl.innerHTML='<div class="rvcard rvempty"><div class="rvostars">'+os+'</div>لا توجد تقييمات بعد. أول تقييم يُترك داخل التطبيق سيظهر هنا مباشرة، بالعدد والمتوسط والتعليق.</div>';
       noteEl.textContent='لا تُعرض أي أرقام قبل وصول تقييمات حقيقية.';
       return;
@@ -531,8 +553,9 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
     distEl.innerHTML=dh;
     var rs=(d.reviews||[]);
     if(!rs.length){
-      listEl.innerHTML='<div class="rvcard rvempty">لا توجد تعليقات مكتوبة بعد. التقييمات بالنجوم فقط.</div>';
+      listEl.innerHTML=''; listEl.hidden=true;
     } else {
+      listEl.hidden=false;
       var h='';
       rs.forEach(function(r){
         var st=Number(r.stars)||0;
@@ -687,9 +710,31 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
       }
     }).catch(function(){});
   }
+  var sending=false;
+  function thanks(){
+    var o=document.getElementById('rvThanks'); if(!o) return;
+    o.classList.add('on');
+    try{
+      for(var i=0;i<6;i++){
+        var sp=document.createElement('i'); sp.className='rvtspark';
+        var a=(Math.PI*2/6)*i, r=46+(i%3)*10;
+        sp.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');
+        sp.style.setProperty('--dy',Math.round(Math.sin(a)*r)+'px');
+        sp.style.animationDelay=(i*45)+'ms';
+        o.appendChild(sp);
+        (function(el){ setTimeout(function(){ try{ el.remove(); }catch(e){} },1500); })(sp);
+      }
+    }catch(e){}
+    setTimeout(function(){
+      o.classList.remove('on');
+      var sec=document.getElementById('reviews');
+      if(sec){ try{ sec.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
+      if(window.__rvReload) window.__rvReload();
+    },1500);
+  }
   function post(n){
     if(!navigator.onLine){
-      send.disabled=false; msg.className='rvmsg';
+      sending=false; msg.className='rvmsg';
       msg.textContent='لا يوجد اتصال بالإنترنت. اتصل بالشبكة وحاول تاني.';
       return;
     }
@@ -698,21 +743,21 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
       headers:{'content-type':'application/json','x-client-id':'c-'+D,'x-device-id':D},
       body:JSON.stringify({stars:mine,comment:txt.value})},7000)
     .then(function(d){
-      send.disabled=false;
+      sending=false;
       if(d&&d.ok){
         rated=true; send.textContent='تحديث التقييم';
-        msg.className='rvmsg ok'; msg.textContent='تم تسجيل تقييمك، شكرًا لك.';
-        if(window.__rvReload) window.__rvReload();
+        msg.className='rvmsg ok'; msg.textContent='';
+        txt.value='';
+        thanks();
       } else {
         msg.className='rvmsg'; msg.textContent=(d&&d.message)?d.message:'تعذّر إرسال التقييم. حاول تاني.';
         beacon('send','server: '+JSON.stringify(d||{}).slice(0,200),'net-ok',Date.now()-t0);
       }
     }).catch(function(e){
       var ms=Date.now()-t0;
-      if(n<2){ msg.className='rvmsg'; msg.textContent='الشبكة بطيئة… بنحاول تاني.'; setTimeout(function(){ post(n+1); },1200); return; }
-      send.disabled=false;
+      if(n<2){ setTimeout(function(){ post(n+1); },1200); return; }
+      sending=false;
       msg.className='rvmsg'; msg.textContent='تعذّر إرسال التقييم. تحقق من الاتصال وحاول تاني.';
-      var p0=Date.now();
       var tag=(e&&e.name?e.name:'Error')+': '+(e&&e.message?e.message:'');
       fetch(HOSTS[0]+'/rate?probe=1',{mode:'no-cors',cache:'no-store'}).then(function(){ beacon('send',tag,'net-ok',ms); },
         function(){
@@ -723,7 +768,9 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
   }
   send.addEventListener('click',function(){
     if(mine<1){ msg.className='rvmsg'; msg.textContent='يرجى اختيار عدد النجوم أولًا.'; return; }
-    send.disabled=true; msg.className='rvmsg'; msg.textContent='جارٍ الإرسال…';
+    if(sending) return;
+    sending=true;
+    msg.className='rvmsg'; msg.textContent='';
     post(1);
   });
   loadMine();
