@@ -260,6 +260,20 @@ body{background:#fff}
 @keyframes rvsh{0%{background-position:0 0}100%{background-position:-200% 0}}
 .rvnote{font-size:12px;color:#a58f8f;margin-top:10px;text-align:center}
 .card h3 .aitag{display:inline-block;vertical-align:middle;margin-inline-start:8px;font-size:10.5px;font-weight:700;letter-spacing:.6px;color:var(--r);background:#fdeeee;border:1px solid #f3d4d4;border-radius:99px;padding:2px 8px;line-height:1.5}
+.rvrate{background:#fff;border:1px solid #f0dede;border-radius:20px;box-shadow:0 16px 34px -24px rgba(140,0,0,.45);padding:18px;margin-top:18px;text-align:center}
+.rvrate .rvrh{font-size:16px;font-weight:800;color:var(--r2)}
+.rvrate .rvrsub{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.7}
+.rvpick{display:flex;gap:8px;justify-content:center;direction:rtl;margin:14px 0 4px}
+.rvpick button{background:none;border:0;padding:2px;cursor:pointer;line-height:0;transition:transform .15s ease}
+.rvpick button:active{transform:scale(.92)}
+.rvpick svg{width:32px;height:32px;fill:#f2dede;transition:fill .18s ease}
+.rvpick button.on svg{fill:#cc0000}
+.rvrate textarea{width:100%;min-height:64px;margin-top:12px;resize:vertical;border:1px solid #efd9d9;border-radius:14px;background:#fbf7f7;padding:10px 12px;font-family:inherit;font-size:13.5px;color:var(--ink);outline:none}
+.rvrate textarea::placeholder{color:#a8a8ae}
+.rvrate .rvsend{width:100%;margin-top:12px;height:46px;border:0;border-radius:14px;background:linear-gradient(135deg,#e01010,#8f0000);color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:opacity .18s ease}
+.rvrate .rvsend[disabled]{opacity:.55;cursor:default}
+.rvmsg{margin-top:10px;font-size:12.5px;color:var(--mut);min-height:18px}
+.rvmsg.ok{color:var(--r);font-weight:700}
 </style><style>
 .shots{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:16px 14px;margin-top:20px}
 @media(max-width:640px){.shots{display:flex;gap:10px;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 10px 8px;scroll-padding-inline:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}.shots::-webkit-scrollbar{display:none;width:0;height:0}.shots .ph{flex:0 0 31%;scroll-snap-align:center;scroll-snap-stop:always}.shots .phimg{width:100%;height:auto;aspect-ratio:1/2}.shots .phimg img{border-radius:20px}}
@@ -312,6 +326,14 @@ body{background:#fff}
 
 <section id="reviews" class="sec"><h2 class="rv">التقييمات والمراجعات</h2>
 <p class="lead rv">هذه الأرقام والتعليقات تأتي من تقييمات يتركها الطلاب داخل التطبيق نفسه، وتُحدَّث هنا تلقائيًا كلما أضاف أحد تقييمًا.</p>
+<div class="rvcard rvrate" id="rvRate">
+<div class="rvrh">قيّم التطبيق من هنا</div>
+<div class="rvrsub">اختر عدد النجوم، ويمكنك إضافة ملاحظة قصيرة إن أردت. التقييم يُضاف إلى المجموع نفسه الذي يعرضه التطبيق.</div>
+<div class="rvpick" id="rvPick" role="group" aria-label="عدد النجوم"></div>
+<textarea id="rvText" maxlength="200" placeholder="اكتب ملاحظتك (اختياري)" aria-label="ملاحظة اختيارية"></textarea>
+<button class="rvsend" id="rvSend" type="button">إرسال التقييم</button>
+<div class="rvmsg" id="rvMsg"></div>
+</div>
 <div class="rvgrid rv">
 <div class="rvcard rvsum">
 <div class="rvavg" id="rvAvg">-</div>
@@ -505,6 +527,67 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
     });
   }
   load();
+  window.__rvReload=load;
   setInterval(load,60000);
 })();
-</script></body></html>
+</script><script>
+(function(){
+  var API="https://ecu-lms-ai.ecu-lms.workers.dev";
+  var KEY="ecu_rv_dev";
+  var pick=document.getElementById('rvPick'); if(!pick) return;
+  var txt=document.getElementById('rvText'), send=document.getElementById('rvSend'), msg=document.getElementById('rvMsg');
+  var mine=0, rated=false;
+  function dev(){
+    var d=null; try{ d=localStorage.getItem(KEY); }catch(e){}
+    if(!d){ var a=new Uint8Array(12); (window.crypto||window.msCrypto).getRandomValues(a);
+      d='w'+Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+      try{ localStorage.setItem(KEY,d); }catch(e){} }
+    return d;
+  }
+  var D=dev();
+  var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg>';
+  var AR=['١','٢','٣','٤','٥'];
+  for(var i=1;i<=5;i++){
+    var b=document.createElement('button');
+    b.type='button'; b.setAttribute('data-n',i); b.setAttribute('aria-label','تقييم بـ '+AR[i-1]+' من ٥');
+    b.innerHTML=STAR;
+    b.addEventListener('click',function(ev){ var n=Number(ev.currentTarget.getAttribute('data-n')); setMine(n); });
+    pick.appendChild(b);
+  }
+  function setMine(n){
+    mine=n;
+    var bs=pick.querySelectorAll('button');
+    for(var k=0;k<bs.length;k++){ bs[k].classList.toggle('on', k<n); }
+    msg.className='rvmsg'; msg.textContent='';
+  }
+  function paintMine(){ setMine(mine); }
+  function loadMine(){
+    fetch(API+'/rate',{cache:'no-store',headers:{'x-device-id':D}}).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.ok&&d.rated&&d.stars>=1){ rated=true; mine=d.stars; paintMine();
+        txt.value=d.comment||''; send.textContent='تحديث التقييم';
+        msg.className='rvmsg'; msg.textContent='تقييمك الحالي: '+d.stars+' من 5.';
+      }
+    }).catch(function(){});
+  }
+  send.addEventListener('click',function(){
+    if(mine<1){ msg.className='rvmsg'; msg.textContent='يرجى اختيار عدد النجوم أولًا.'; return; }
+    send.disabled=true; msg.className='rvmsg'; msg.textContent='جارٍ الإرسال…';
+    fetch(API+'/rate',{method:'POST',cache:'no-store',
+      headers:{'content-type':'application/json','x-client-id':'c-'+D,'x-device-id':D},
+      body:JSON.stringify({stars:mine,comment:txt.value})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      send.disabled=false;
+      if(d&&d.ok){
+        rated=true; send.textContent='تحديث التقييم';
+        msg.className='rvmsg ok'; msg.textContent='تم تسجيل تقييمك، شكرًا لك.';
+        if(window.__rvReload) window.__rvReload();
+      } else {
+        msg.className='rvmsg'; msg.textContent=(d&&d.message)?d.message:'تعذّر إرسال التقييم الآن. حاول مرة أخرى.';
+      }
+    }).catch(function(){ send.disabled=false; msg.className='rvmsg'; msg.textContent='تعذّر إرسال التقييم الآن. حاول مرة أخرى.'; });
+  });
+  loadMine();
+})();
+</script>
+</body></html>
