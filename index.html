@@ -812,4 +812,8 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
   loadMine();
 })();
 </script>
+<script>
+/* رابط مباشر لقسم التقييمات: لو الصفحة اتفتحت على #reviews نثبّت القسم في أعلى الشاشة بعد ما الصور والخطوط تخلص تحميل. */
+(function(){if(location.hash!=="#reviews")return;var fix=function(){try{var s=document.getElementById("reviews");if(!s)return;var r=s.getBoundingClientRect();if(Math.abs(r.top-12)>40){var de=document.documentElement;var old=de.style.scrollBehavior;de.style.scrollBehavior="auto";window.scrollTo(0,window.scrollY+r.top-12);de.style.scrollBehavior=old;}}catch(e){}};window.addEventListener("load",fix);setTimeout(fix,700);setTimeout(fix,1600);})();
+</script>
 </body></html>
