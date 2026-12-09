@@ -454,9 +454,9 @@ var nodes=[].slice.call(document.querySelectorAll('.rv'));
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.1});nodes.forEach(function(n){n.classList.add('pre');io.observe(n);});}
 </script><script>
 (function(){
-  var V="rv3";
-  var HOST="https://ecu-lms-ai.ecu-lms.workers.dev";
-  var URL_RV=HOST+"/reviews";
+  var V="rv4";
+  var HOSTS=["https://ecu-lms-api.pages.dev","https://ecu-lms-ai.ecu-lms.workers.dev"];
+  var PREF=0;
   var NTFY="https://ntfy.sh/ecu-rv-diag-ae0ab678";
   var avgEl=document.getElementById('rvAvg'), cntEl=document.getElementById('rvCount');
   var listEl=document.getElementById('rvList'), distEl=document.getElementById('rvDist');
@@ -470,10 +470,14 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
     function toNtfy(){
       try{ fetch(NTFY,{method:"POST",mode:"no-cors",cache:"no-store",body:body}).catch(function(){}); }catch(e){}
     }
-    try{
-      fetch(HOST+"/diag",{method:"POST",keepalive:true,cache:"no-store",headers:{"content-type":"application/json"},body:body})
-        .then(function(r){ if(!r.ok) toNtfy(); },toNtfy);
-    }catch(e){ toNtfy(); }
+    function tryHost(i){
+      if(i>=HOSTS.length) return toNtfy();
+      try{
+        fetch(HOSTS[i]+"/diag",{method:"POST",keepalive:true,cache:"no-store",headers:{"content-type":"application/json"},body:body})
+          .then(function(r){ if(!r.ok) tryHost(i+1); },function(){ tryHost(i+1); });
+      }catch(e){ tryHost(i+1); }
+    }
+    tryHost(0);
   }
   (function boot(){
     try{
@@ -540,6 +544,13 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
     }
     noteEl.textContent='تُحدَّث تلقائيًا كل دقيقة من تقييمات التطبيق.';
   }
+  function reqAny(path,ms){
+    var i=PREF;
+    return req(HOSTS[i]+path,ms).catch(function(e){
+      var j=1-i;
+      return req(HOSTS[j]+path,ms).then(function(d){ PREF=j; return d; },function(){ throw e; });
+    });
+  }
   function req(url,ms){
     var ctl=(window.AbortController)?new AbortController():null;
     var t=setTimeout(function(){ if(ctl){ try{ ctl.abort(); }catch(e){} } }, ms||7000);
@@ -567,13 +578,17 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
   }
   function probe(err,ms){
     if(sent) return; sent=true;
-    fetch(URL_RV+"?probe="+Date.now(),{mode:"no-cors",cache:"no-store"}).then(function(){ beacon("load",err,"net-ok",ms); },
-      function(){ beacon("load",err,"net-fail",ms); });
+    var t=Date.now();
+    fetch(HOSTS[0]+"/reviews?probe="+t,{mode:"no-cors",cache:"no-store"}).then(function(){ beacon("load",err,"net-ok",ms); },
+      function(){
+        fetch(HOSTS[1]+"/reviews?probe="+t,{mode:"no-cors",cache:"no-store"}).then(function(){ beacon("load",err,"net-ok",ms); },
+          function(){ beacon("load",err,"net-fail",ms); });
+      });
   }
   function later(n,err,ms){
     if(n>3) return;
     setTimeout(function(){
-      req(URL_RV,8000).then(function(d){
+      reqAny("/reviews",8000).then(function(d){
         if(!d||d.ok!==true) throw new Error("bad payload");
         render(d); degraded=false;
         try{ localStorage.setItem(LS,JSON.stringify({ok:true,count:d.count,avg:d.avg,dist:d.dist,reviews:d.reviews})); }catch(e){}
@@ -582,7 +597,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
   }
   function load(){
     var t0=Date.now();
-    req(URL_RV,6000).then(function(d){
+    reqAny("/reviews",6000).then(function(d){
       if(!d||d.ok!==true) throw new Error("bad payload");
       render(d); degraded=false;
       try{ localStorage.setItem(LS,JSON.stringify({ok:true,count:d.count,avg:d.avg,dist:d.dist,reviews:d.reviews})); }catch(e){}
@@ -602,8 +617,9 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 })();
 </script><script>
 (function(){
-  var V="rv3";
-  var API="https://ecu-lms-ai.ecu-lms.workers.dev";
+  var V="rv4";
+  var HOSTS=["https://ecu-lms-api.pages.dev","https://ecu-lms-ai.ecu-lms.workers.dev"];
+  var PREF=0;
   var NTFY="https://ntfy.sh/ecu-rv-diag-ae0ab678";
   var KEY="ecu_rv_dev";
   var pick=document.getElementById('rvPick'); if(!pick) return;
@@ -632,6 +648,13 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
     for(var k=0;k<bs.length;k++){ bs[k].classList.toggle('on', k<n); }
     msg.className='rvmsg'; msg.textContent='';
   }
+  function reqAny(path,opt,ms){
+    var i=PREF;
+    return req(HOSTS[i]+path,opt,ms).catch(function(e){
+      var j=1-i;
+      return req(HOSTS[j]+path,opt,ms).then(function(d){ PREF=j; return d; },function(){ throw e; });
+    });
+  }
   function req(url,opt,ms){
     var ctl=(window.AbortController)?new AbortController():null;
     var t=setTimeout(function(){ if(ctl){ try{ ctl.abort(); }catch(e){} } }, ms||7000);
@@ -643,13 +666,17 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
     var d={stage:stage,err:String(err||"").slice(0,300),probe:probe||"",dur:ms||0,online:navigator.onLine?1:0,ua:navigator.userAgent,host:location.host,ver:V};
     var body=JSON.stringify(d);
     function toNtfy(){ try{ fetch(NTFY,{method:"POST",mode:"no-cors",cache:"no-store",body:body}).catch(function(){}); }catch(e){} }
-    try{
-      fetch(API+"/diag",{method:"POST",keepalive:true,cache:"no-store",headers:{"content-type":"application/json"},body:body})
-        .then(function(r){ if(!r.ok) toNtfy(); },toNtfy);
-    }catch(e){ toNtfy(); }
+    function tryHost(i){
+      if(i>=HOSTS.length) return toNtfy();
+      try{
+        fetch(HOSTS[i]+"/diag",{method:"POST",keepalive:true,cache:"no-store",headers:{"content-type":"application/json"},body:body})
+          .then(function(r){ if(!r.ok) tryHost(i+1); },function(){ tryHost(i+1); });
+      }catch(e){ tryHost(i+1); }
+    }
+    tryHost(0);
   }
   function loadMine(){
-    req(API+'/rate',{headers:{'x-device-id':D}},6000).then(function(d){
+    reqAny('/rate',{headers:{'x-device-id':D}},6000).then(function(d){
       if(d&&d.ok&&d.rated&&d.stars>=1){ rated=true; mine=d.stars; setMine(mine);
         txt.value=d.comment||''; send.textContent='تحديث التقييم';
         msg.className='rvmsg'; msg.textContent='تقييمك الحالي: '+d.stars+' من 5.';
@@ -663,7 +690,7 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
       return;
     }
     var t0=Date.now();
-    req(API+'/rate',{method:'POST',
+    reqAny('/rate',{method:'POST',
       headers:{'content-type':'application/json','x-client-id':'c-'+D,'x-device-id':D},
       body:JSON.stringify({stars:mine,comment:txt.value})},7000)
     .then(function(d){
@@ -682,11 +709,12 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
       send.disabled=false;
       msg.className='rvmsg'; msg.textContent='تعذّر إرسال التقييم. تحقق من الاتصال وحاول تاني.';
       var p0=Date.now();
-      fetch(API+'/rate?probe=1',{mode:'no-cors',cache:'no-store'}).then(function(){
-        beacon('send',(e&&e.name?e.name:'Error')+': '+(e&&e.message?e.message:''),'net-ok',ms);
-      },function(){
-        beacon('send',(e&&e.name?e.name:'Error')+': '+(e&&e.message?e.message:''),'net-fail',ms);
-      });
+      var tag=(e&&e.name?e.name:'Error')+': '+(e&&e.message?e.message:'');
+      fetch(HOSTS[0]+'/rate?probe=1',{mode:'no-cors',cache:'no-store'}).then(function(){ beacon('send',tag,'net-ok',ms); },
+        function(){
+          fetch(HOSTS[1]+'/rate?probe=1',{mode:'no-cors',cache:'no-store'}).then(function(){ beacon('send',tag,'net-ok',ms); },
+            function(){ beacon('send',tag,'net-fail',ms); });
+        });
     });
   }
   send.addEventListener('click',function(){
