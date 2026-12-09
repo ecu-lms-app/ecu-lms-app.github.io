@@ -15,10 +15,10 @@
     "url": ""
   },
   "update": {
-    "versionCode": 182,
-    "versionName": "6.41",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.41/ECU-LMS-v6.41.apk",
-    "notes": "تحديث 6.41: الجلسة بتفضل مسجلة لحد «تسجيل الخروج»، تقييم التطبيق بنجوم في شاشة المعلومات («Your rating» بعد التقييم)، إصلاحات من الفحص الشامل، وقائمة معلومات التطبيق من غير سكرول.",
+    "versionCode": 183,
+    "versionName": "6.42",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.42/ECU-LMS-v6.42.apk",
+    "notes": "تحديث 6.42: «Your rating» بيظهر بعد التقييم بدل «Rate the App»، شارة الاسم في الهيدر مبقتش تتغطى مع أيقونة القبعة، والجلسة بتفضل مسجلة لحد «تسجيل الخروج».",
     "force": false
   },
   "maintenance": {
