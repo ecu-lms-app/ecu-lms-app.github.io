@@ -332,7 +332,27 @@ body{background:#fff}
 @keyframes rvtbeat{0%,100%{transform:scale(1)}45%{transform:scale(1.16)}}
 @keyframes rvtpop{0%{opacity:.95;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.rvtheart svg,.rvspark,.rvthanks,#rvRate.back *{animation:none!important}}}
-</style><meta name="robots" content="index,follow,max-image-preview:large"><meta name="application-name" content="ECU LMS"><meta property="og:site_name" content="ECU LMS"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"تطبيق ECU LMS","alternateName":["ECU LMS APP","ECU LMS"],"description":"تطبيق ECU LMS يجمع منصة الجامعة في هاتفك: تابِع التنبيهات، وافتح محاضراتك، ونظِّم ملفاتك في مكان واحد. مجاني بالكامل.","url":"https://ecu-lms-app.github.io/","downloadUrl":"https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.0/ECU-LMS-v6.5.0.apk","installUrl":"https://ecu-lms-app.github.io/","operatingSystem":"Android 7.0+","applicationCategory":"EducationalApplication","applicationSubCategory":"Learning Management System","softwareVersion":"6.5.0","fileSize":"30MB","inLanguage":"ar","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP","availability":"https://schema.org/InStock"},"image":"https://ecu-lms-app.github.io/og-share.png","screenshot":["https://ecu-lms-app.github.io/shot1.jpg","https://ecu-lms-app.github.io/shot2.jpg","https://ecu-lms-app.github.io/shot3.jpg"],"author":{"@type":"Person","name":"Amjad Yousef"},"datePublished":"2026-12-05","dateModified":"2026-12-10"}</script></head><body><main class="page">
+</style><meta name="robots" content="index,follow,max-image-preview:large"><meta name="application-name" content="ECU LMS"><meta property="og:site_name" content="ECU LMS"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"تطبيق ECU LMS","alternateName":["ECU LMS APP","ECU LMS"],"description":"تطبيق ECU LMS يجمع منصة الجامعة في هاتفك: تابِع التنبيهات، وافتح محاضراتك، ونظِّم ملفاتك في مكان واحد. مجاني بالكامل.","url":"https://ecu-lms-app.github.io/","downloadUrl":"https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.0/ECU-LMS-v6.5.0.apk","installUrl":"https://ecu-lms-app.github.io/","operatingSystem":"Android 7.0+","applicationCategory":"EducationalApplication","applicationSubCategory":"Learning Management System","softwareVersion":"6.5.0","fileSize":"30MB","inLanguage":"ar","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP","availability":"https://schema.org/InStock"},"image":"https://ecu-lms-app.github.io/og-share.png","screenshot":["https://ecu-lms-app.github.io/shot1.jpg","https://ecu-lms-app.github.io/shot2.jpg","https://ecu-lms-app.github.io/shot3.jpg"],"author":{"@type":"Person","name":"Amjad Yousef"},"datePublished":"2026-12-05","dateModified":"2026-12-10"}</script><style id="animLayer">
+@keyframes pgIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body{animation:pgIn .55s cubic-bezier(.2,.9,.3,1.1) both}
+.anm .rev{opacity:0;transform:translateY(20px);transition:opacity .6s cubic-bezier(.2,.9,.3,1.1),transform .6s cubic-bezier(.2,.9,.3,1.1)}
+.anm .rev.on{opacity:1;transform:none}
+button,a.btn,.pill,.shbtn,.shapp-item{transition:transform .15s ease,box-shadow .22s ease,opacity .2s ease}
+button:active,.btn:active,.shbtn:active,.pill:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){body,.anm .rev{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}}
+</style>
+<script>
+(function(){try{
+  document.documentElement.classList.add('anm');
+  var els=[].slice.call(document.querySelectorAll('section, .card, details'));
+  els.forEach(function(e,i){e.classList.add('rev');e.style.transitionDelay=(Math.min(i,6)*40)+'ms'});
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('on')});return}
+  var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.06});
+  els.forEach(function(e){io.observe(e)});
+  setTimeout(function(){els.forEach(function(e){e.classList.add('on')})},1600);
+}catch(e){}})();
+</script>
+</head><body><main class="page">
 
 <section class="hero">
 <img class="logo" src="logo.png" width="260" height="148" alt="شعار الجامعة المصرية الصينية ECU"/>
