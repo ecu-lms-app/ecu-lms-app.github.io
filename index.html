@@ -283,9 +283,12 @@ body{background:#fff}
 .rvpick{display:flex;gap:8px;justify-content:center;direction:rtl;margin:14px 0 4px}
 .rvpick button{background:none;border:0;padding:6px;cursor:pointer;line-height:0;transition:transform .15s ease}
 .rvpick button:active{transform:scale(.92)}
+.rvpicksel{min-height:17px;margin:2px 0 2px;font-size:12.5px;font-weight:700;color:#8f0000;text-align:center;line-height:1.5}
 .rvpick svg{width:32px;height:32px;fill:#f7dede;stroke:#dfa8a8;stroke-width:1.1;transition:fill .18s ease,stroke .18s ease}
 .rvpick button.on svg{fill:#cc0000;stroke:#cc0000}
 @media(hover:hover){.rvpick button:hover svg{fill:#f9c9c9;stroke:#d98c8c}}
+/* الاختيار لازم يغلب الـhover: نفس الـspecificity، فالقاعدة دي بعدها */
+.rvpick button.on svg,.rvpick button.on:hover svg,.rvpick button.on:focus svg{fill:#cc0000;stroke:#cc0000}
 .rvrate textarea{width:100%;min-height:64px;margin-top:12px;resize:vertical;border:1px solid #efd9d9;border-radius:14px;background:#fbf7f7;padding:10px 12px;font-family:inherit;font-size:13.5px;color:var(--ink);outline:none}
 .rvrate textarea::placeholder{color:#a8a8ae}
 .rvrate .rvsend{width:100%;margin-top:12px;height:46px;border:0;border-radius:14px;background:linear-gradient(135deg,#e01010,#8f0000);color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:opacity .18s ease}
@@ -372,6 +375,7 @@ body{background:#fff}
 <div class="rvrh">قيّم التطبيق من هنا</div>
 <div class="rvrsub">اختر عدد النجوم، ويمكنك إضافة ملاحظة قصيرة إن أردت. التقييم يُضاف إلى المجموع نفسه الذي يعرضه التطبيق.</div>
 <div class="rvpick" id="rvPick" role="group" aria-label="عدد النجوم"></div>
+<div class="rvpicksel" id="rvPickSel" aria-live="polite"></div>
 <div class="rvthanks" id="rvThanks" aria-live="polite">
 <div class="rvtheart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
 <div class="rvtp">شكرًا لك</div>
@@ -702,9 +706,12 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
     pick.appendChild(b);
   }
   function setMine(n){
+    n=Number(n)||0; if(n<1||n>5) return;
     mine=n;
     var bs=pick.querySelectorAll('button');
     for(var k=0;k<bs.length;k++){ bs[k].classList.toggle('on', k<n); }
+    var sel=document.getElementById('rvPickSel');
+    if(sel){ sel.textContent = (n>=1&&n<=5) ? ('اخترت '+AR[n-1]+' من ٥') : ''; }
     msg.className='rvmsg'; msg.textContent='';
   }
   function reqAny(path,opt,ms){
