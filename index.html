@@ -331,7 +331,7 @@ body{background:#fff}
 @keyframes rvtbeat{0%,100%{transform:scale(1)}45%{transform:scale(1.16)}}
 @keyframes rvtpop{0%{opacity:.95;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.rvtheart svg,.rvspark,.rvthanks,#rvRate.back *{animation:none!important}}}
-</style><meta name="robots" content="index,follow,max-image-preview:large"><meta name="application-name" content="ECU LMS"><meta property="og:site_name" content="ECU LMS"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"تطبيق ECU LMS","alternateName":["ECU LMS APP","ECU LMS"],"description":"تطبيق ECU LMS يجمع منصة الجامعة في هاتفك: تابِع التنبيهات، وافتح محاضراتك، ونظِّم ملفاتك في مكان واحد. مجاني بالكامل.","url":"https://ecu-lms-app.github.io/","downloadUrl":"https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.0/ECU-LMS-v6.5.0.apk","installUrl":"https://ecu-lms-app.github.io/","operatingSystem":"Android 7.0+","applicationCategory":"EducationalApplication","applicationSubCategory":"Learning Management System","softwareVersion":"6.5.0","fileSize":"29.46MB","inLanguage":"ar","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP","availability":"https://schema.org/InStock"},"image":"https://ecu-lms-app.github.io/og-share.png","screenshot":["https://ecu-lms-app.github.io/shot1.jpg","https://ecu-lms-app.github.io/shot2.jpg","https://ecu-lms-app.github.io/shot3.jpg"],"author":{"@type":"Person","name":"Amjad Yousef"},"datePublished":"2026-12-05","dateModified":"2026-12-10"}</script></head><body><main class="page">
+</style><meta name="robots" content="index,follow,max-image-preview:large"><meta name="application-name" content="ECU LMS"><meta property="og:site_name" content="ECU LMS"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"تطبيق ECU LMS","alternateName":["ECU LMS APP","ECU LMS"],"description":"تطبيق ECU LMS يجمع منصة الجامعة في هاتفك: تابِع التنبيهات، وافتح محاضراتك، ونظِّم ملفاتك في مكان واحد. مجاني بالكامل.","url":"https://ecu-lms-app.github.io/","downloadUrl":"https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.0/ECU-LMS-v6.5.0.apk","installUrl":"https://ecu-lms-app.github.io/","operatingSystem":"Android 7.0+","applicationCategory":"EducationalApplication","applicationSubCategory":"Learning Management System","softwareVersion":"6.5.0","fileSize":"30MB","inLanguage":"ar","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP","availability":"https://schema.org/InStock"},"image":"https://ecu-lms-app.github.io/og-share.png","screenshot":["https://ecu-lms-app.github.io/shot1.jpg","https://ecu-lms-app.github.io/shot2.jpg","https://ecu-lms-app.github.io/shot3.jpg"],"author":{"@type":"Person","name":"Amjad Yousef"},"datePublished":"2026-12-05","dateModified":"2026-12-10"}</script></head><body><main class="page">
 
 <section class="hero">
 <img class="logo" src="logo.png" width="260" height="148" alt="شعار الجامعة المصرية الصينية ECU"/>
@@ -458,7 +458,7 @@ body{background:#fff}
 var DOWNLOAD_URL = 'https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.0/ECU-LMS-v6.5.0.apk';
 var SITE_URL = 'https://ecu-lms-app.github.io/';
 var APP_VERSION = '6.5.0';
-var APP_SIZE = '29.46 MB'; // size of the APK above
+var APP_SIZE = '30 MB'; // size of the APK above
 var APP_DATE = '١٠ ديسمبر ٢٠٢٦';
 // -----------------------------------------------------------------------------------
 document.querySelectorAll('[data-dl]').forEach(function(a){a.href=DOWNLOAD_URL;});
@@ -688,11 +688,21 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
   var pick=document.getElementById('rvPick'); if(!pick) return;
   var txt=document.getElementById('rvText'), send=document.getElementById('rvSend'), msg=document.getElementById('rvMsg');
   var mine=0, rated=false;
+  function cookieGet(){
+    try{ var m=document.cookie.match(/(?:^|;\s*)ecu_rv_dev=([A-Za-z0-9_-]{6,80})/); return m?m[1]:null; }catch(e){ return null; }
+  }
+  function cookieSet(v){
+    try{ document.cookie='ecu_rv_dev='+v+'; Path=/; Max-Age=63072000; SameSite=Lax; Secure'; }catch(e){}
+  }
   function dev(){
     var d=null; try{ d=localStorage.getItem(KEY); }catch(e){}
+    // الكوكي بتفضل أطول من localStorage (اللي المتصفحات بتمسحه تحت ضغط التخزين)،
+    // فأي واحدة فيهم موجودة بنستخدمها ونكتب التانية — عشان تقييم نفس الزائر يتحدّث مش يتضاف من جديد.
+    if(!d) d=cookieGet();
     if(!d){ var a=new Uint8Array(12); (window.crypto||window.msCrypto).getRandomValues(a);
-      d='w'+Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
-      try{ localStorage.setItem(KEY,d); }catch(e){} }
+      d='w'+Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join(''); }
+    try{ localStorage.setItem(KEY,d); }catch(e){}
+    if(cookieGet()!==d) cookieSet(d);
     return d;
   }
   var D=dev();
