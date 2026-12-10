@@ -551,6 +551,8 @@ function openSection(id){
   curSec=id;
   $("secTitle").textContent=s2.t;
   const host=$("secHost");
+  const prev=host.querySelector(".card");
+  if(prev)$("store").appendChild(prev);
   host.innerHTML="";
   host.classList.remove("leaving");
   const card=$("store").querySelector("#"+id);
