@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "lms.ecu.app",
+      "sha256_cert_fingerprints": [
+        "F0:B7:3C:54:62:55:11:E4:FD:C2:06:E2:84:44:DA:D8:93:5A:E9:28:78:26:0C:C5:9A:BC:6D:20:A1:18:46:4A"
+      ]
+    }
+  }
+]

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فتح الرابط في تطبيق ECU LMS</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#fff;color:#1F1F1F;
+       display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px}
+  .card{max-width:420px;width:100%;text-align:center;border:1px solid #F3DEDE;border-radius:20px;padding:26px 22px;
+        box-shadow:0 6px 24px rgba(204,0,0,.08)}
+  h1{font-size:19px;margin:0 0 10px}
+  p{font-size:14.5px;line-height:1.7;color:#555;margin:0 0 18px}
+  a.btn{display:block;background:#CC0000;color:#fff;text-decoration:none;border-radius:14px;padding:14px;font-size:15px;font-weight:600}
+  a.plain{display:block;margin-top:12px;color:#CC0000;font-size:13.5px;text-decoration:none}
+  .url{word-break:break-all;font-size:12px;color:#999;margin-top:16px;direction:ltr}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>جاري فتح الرابط في التطبيق…</h1>
+  <p id="msg">لو التطبيق متثبت عندك هيفتح لوحده. لو ما فتحش، اضغط الزرار تحت.</p>
+  <a class="btn" id="go" href="https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/latest">تنزيل تطبيق ECU LMS</a>
+  <a class="plain" id="web" href="#" style="display:none">فتح الرابط في المتصفح</a>
+  <div class="url" id="u"></div>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var target = q.get('u') || '';
+  var ok = /^https:\/\//i.test(target);
+  try {
+    var h = new URL(target).hostname.toLowerCase();
+    ok = ok && (h === 'ecu.edu.eg' || h.slice(-11) === '.ecu.edu.eg');
+  } catch (e) { ok = false; }
+  if (!ok) {
+    document.getElementById('msg').textContent = 'الرابط غير صالح. ارجع لصفحة المادة وافتح الملف من هناك.';
+    return;
+  }
+  document.getElementById('u').textContent = target;
+  var web = document.getElementById('web');
+  web.href = target; web.style.display = 'block';
+  location.href = 'eculms://open?u=' + encodeURIComponent(target);
+  setTimeout(function () {
+    document.getElementById('msg').textContent = 'التطبيق مش متثبت عندك، أو المتصفح منعه. نزّله من الزرار ده وبعدها الرابط هيفتح لوحده.';
+  }, 1200);
+})();
+</script>
+</body>
+</html>
