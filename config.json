@@ -1,5 +1,5 @@
 {
-  "configVersion": 48,
+  "configVersion": 49,
   "announcement": {
     "show": false,
     "text": "",
@@ -25,9 +25,9 @@
     "enabled": false,
     "message": "",
     "block": false,
-    "title": "صيانة مجدولة",
+    "title": "",
     "image": "",
-    "showSupport": true
+    "showSupport": false
   },
   "theme": {
     "primary": "#cc0000",
