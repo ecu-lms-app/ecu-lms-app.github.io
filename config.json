@@ -1,5 +1,5 @@
 {
-  "configVersion": 49,
+  "configVersion": 50,
   "announcement": {
     "show": false,
     "text": "",
@@ -23,7 +23,7 @@
   },
   "maintenance": {
     "enabled": false,
-    "message": "",
+    "message": "سطر اختبار من اللوحة — هيتشال",
     "block": false,
     "title": "",
     "image": "",
