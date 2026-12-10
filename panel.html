@@ -102,7 +102,7 @@ main{max-width:680px;margin:0 auto;padding:6px 14px 110px}
 /* ===== Menu + section screens (build p6) ===== */
 #menuView{padding-top:6px}
 .menuHead{font-size:13px;font-weight:800;color:var(--muted);padding:10px 6px 12px}
-.menuItem{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;box-shadow:var(--shadow);transition:transform .16s,box-shadow .2s,border-color .2s;opacity:0;transform:translateY(10px);animation:rowIn .42s cubic-bezier(.2,.9,.3,1.15) forwards}
+.menuItem{display:flex;align-items:center;gap:12px;width:100%;text-align:start;font-family:inherit;appearance:none;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;box-shadow:var(--shadow);transition:transform .16s,box-shadow .2s,border-color .2s;opacity:0;transform:translateY(10px);animation:rowIn .42s cubic-bezier(.2,.9,.3,1.15) forwards}
 @keyframes rowIn{to{opacity:1;transform:none}}
 .menuItem:active{transform:scale(.985)}
 .menuItem .mi{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#fff0f0,#ffe3e3);display:flex;align-items:center;justify-content:center;color:var(--red);flex:0 0 auto}
@@ -537,12 +537,12 @@ let curSec=null;
 
 function renderMenu(){
   const list=$("menuList"); if(!list)return;
-  list.innerHTML=SECTIONS.map((s2,i)=>`<div class="menuItem" data-id="${s2.id}" style="animation-delay:${i*38}ms">
+  list.innerHTML=SECTIONS.map((s2,i)=>`<button type="button" class="menuItem" data-id="${s2.id}" style="animation-delay:${i*38}ms">
     <div class="mi">${ico(s2.ic)}</div>
     <div class="mt"><b>${esc(s2.t)}</b><span>${esc(s2.d)}</span></div>
     <div id="bd_${s2.id}"></div>
     <div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M15 18l-6-6 6-6"/></svg></div>
-  </div>`).join("");
+  </button>`).join("");
   list.querySelectorAll(".menuItem").forEach(el=>{el.onclick=()=>openSection(el.dataset.id)});
   refreshBadge();
 }
