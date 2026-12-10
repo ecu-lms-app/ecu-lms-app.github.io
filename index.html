@@ -473,7 +473,8 @@ document.querySelectorAll('[data-dl]').forEach(function(a){a.addEventListener('c
 var dlShown=0;
 function setDlCount(n){n=parseInt(n,10);if(!isFinite(n)||n<0)return;if(n<dlShown)return;dlShown=n;var el=document.getElementById('dlcount');if(el)el.textContent=String(n);}
 function loadDlCount(){try{fetch(DOWNLOADS_API,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){if(d&&d.ok)setDlCount(d.count);}).catch(function(){});}catch(e){}}
-function bumpDlCount(){try{fetch(DOWNLOADS_API,{method:'POST',keepalive:true}).then(function(r){return r.json();}).then(function(d){if(d&&d.ok)setDlCount(d.count);}).catch(function(){});}catch(e){}}
+function dlVid(){try{var v=localStorage.getItem('ecu_vid');if(!v||!/^[A-Za-z0-9_-]{8,64}$/.test(v)){v='v'+(Date.now().toString(36))+Math.random().toString(36).slice(2,10);localStorage.setItem('ecu_vid',v);}return v;}catch(e){return 'v'+Date.now().toString(36)+'anon';}}
+function bumpDlCount(){try{fetch(DOWNLOADS_API,{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({vid:dlVid()})}).then(function(r){return r.json();}).then(function(d){if(d&&d.ok)setDlCount(d.count);}).catch(function(){});}catch(e){}}
 loadDlCount();
 
 document.addEventListener('contextmenu',function(e){if(!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')))e.preventDefault();});
