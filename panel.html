@@ -735,7 +735,13 @@ async function sendReply(btn){
     if(!rb){rb=document.createElement("div");rb.className="fbReply";card.querySelector(".fbReplyBox").before(rb)}
     rb.innerHTML="<b>الرد:</b> "+esc(reply);
     ta.value="";
-    toast("تم إرسال الرد ✓",true);
+    if(j && j.push && j.push.ok === false){
+      const pe = String(j.push.error || "");
+      const why = pe === "no_token_for_device" ? "الجهاز مش مسجل إشعارات" : pe.slice(0, 60);
+      toast("الرد اتحفظ ✓ — بس إشعار الموبايل مش اتبعت (" + why + ")", true);
+    } else {
+      toast("تم إرسال الرد ✓ وإشعار الموبايل اتبعت",true);
+    }
   }catch(e){
     toast("فشل إرسال الرد: "+((e==="timeout"||e==="network"||e==="server")?netErr(e):e),false);
   }
