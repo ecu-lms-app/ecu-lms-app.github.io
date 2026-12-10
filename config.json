@@ -1,5 +1,5 @@
 {
-  "configVersion": 51,
+  "configVersion": 52,
   "announcement": {
     "show": false,
     "text": "",
@@ -8,9 +8,9 @@
     "fg": "#ffffff"
   },
   "notification": {
-    "id": 24,
-    "title": "اختبار إشعارات ECU LMS",
-    "body": "ده إشعار تجريبي للتأكد إن الإشعارات شغالة. مفيش أي تحديث مطلوب منك، ولو وصلك يبقى كل حاجة تمام.",
+    "id": 25,
+    "title": "ECU LMS",
+    "body": "إشعار تجريبي",
     "image": "",
     "url": ""
   },
