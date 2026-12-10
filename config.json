@@ -1,5 +1,5 @@
 {
-  "configVersion": 46,
+  "configVersion": 47,
   "announcement": {
     "show": false,
     "text": "",
@@ -23,11 +23,11 @@
   },
   "maintenance": {
     "enabled": false,
-    "message": "",
+    "message": "اختبار دمج الأقسام — سطر مؤقت",
     "block": false,
-    "title": "",
+    "title": "صيانة مجدولة",
     "image": "",
-    "showSupport": false
+    "showSupport": true
   },
   "theme": {
     "primary": "#cc0000",
