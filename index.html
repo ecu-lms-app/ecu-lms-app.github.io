@@ -194,7 +194,7 @@ body{background:#fff}
 .btn{padding:9px 22px;border-radius:14px;gap:0}
 .btn .b1 #dl-txt{font-size:16px}
 .btn .b1 svg{width:20px;height:20px}
-.info{display:grid!important;grid-template-columns:repeat(4,1fr);gap:5px}
+.info{display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px}
 .info .it{padding:6px 2px;gap:1px;border-radius:12px;min-width:0}
 .info .gi{width:22px;height:22px;border-radius:8px}
 .info .gi svg{width:13px;height:13px}
@@ -344,6 +344,7 @@ body{background:#fff}
 <div class="it"><i class="gi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></i><small>الحجم</small><b id="size"></b></div>
 <div class="it"><i class="gi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></i><small>النظام</small><b dir="ltr">Android 7+</b></div>
 <div class="it"><i class="gi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9L12 4 2 9l10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg></i><small>عن التطبيق</small><b>مجاني</b></div>
+<div class="it"><i class="gi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v8.4"/><path d="M8.2 9.6l3.8 3.8 3.8-3.8"/><path d="M5.5 19h13"/></svg></i><small>إجمالي عدد التنزيلات</small><b id="dlcount" dir="ltr">—</b></div>
 </div>
 <div class="hrate" id="hRate" hidden><a class="hrlink" href="#reviews" data-go="reviews" aria-label="اذهب إلى التقييمات والمراجعات"><span class="hrstars"><span class="b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg></span><span class="f" id="hFill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg></span></span><span class="hrnum" id="hNum"></span><span class="hrlbl">تقييم التطبيق</span></a></div>
 <button type="button" id="copy" class="cpl"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="copytxt">نسخ رابط الموقع</span></button>
@@ -460,13 +461,20 @@ var SITE_URL = 'https://ecu-lms-app.github.io/';
 var APP_VERSION = '6.5.0';
 var APP_SIZE = '30 MB'; // size of the APK above
 var APP_DATE = '١٠ ديسمبر ٢٠٢٦';
+var DOWNLOADS_API = 'https://ecu-lms-ai.ecu-lms.workers.dev/downloads';
 // -----------------------------------------------------------------------------------
 document.querySelectorAll('[data-dl]').forEach(function(a){a.href=DOWNLOAD_URL;});
 document.getElementById('ver').textContent=APP_VERSION;
 document.getElementById('size').textContent=APP_SIZE;document.getElementById('size').setAttribute('dir','ltr');document.getElementById('ver').setAttribute('dir','ltr');
 
 document.getElementById('ver2').textContent=APP_VERSION;
-document.querySelectorAll('[data-dl]').forEach(function(a){a.addEventListener('click',function(){setTimeout(function(){var o=document.getElementById('dlok');o.hidden=false;o.scrollIntoView({behavior:'smooth',block:'nearest'});},500);});});
+document.querySelectorAll('[data-dl]').forEach(function(a){a.addEventListener('click',function(){bumpDlCount();setTimeout(function(){var o=document.getElementById('dlok');o.hidden=false;o.scrollIntoView({behavior:'smooth',block:'nearest'});},500);});});
+var dlShown=0;
+function setDlCount(n){n=parseInt(n,10);if(!isFinite(n)||n<0)return;if(n<dlShown)return;dlShown=n;var el=document.getElementById('dlcount');if(el)el.textContent=String(n);}
+function loadDlCount(){try{fetch(DOWNLOADS_API,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){if(d&&d.ok)setDlCount(d.count);}).catch(function(){});}catch(e){}}
+function bumpDlCount(){try{fetch(DOWNLOADS_API,{method:'POST',keepalive:true}).then(function(r){return r.json();}).then(function(d){if(d&&d.ok)setDlCount(d.count);}).catch(function(){});}catch(e){}}
+loadDlCount();
+
 document.addEventListener('contextmenu',function(e){if(!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')))e.preventDefault();});
 document.addEventListener('copy',function(e){if(!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')))e.preventDefault();});
 document.addEventListener('cut',function(e){if(!(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')))e.preventDefault();});
