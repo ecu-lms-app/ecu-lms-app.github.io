@@ -1,5 +1,5 @@
 {
-  "configVersion": 54,
+  "configVersion": 55,
   "announcement": {
     "show": false,
     "text": "",
@@ -8,7 +8,7 @@
     "fg": "#ffffff"
   },
   "notification": {
-    "id": 25,
+    "id": 26,
     "title": "ECU LMS",
     "body": "إشعار تجريبي",
     "image": "",
