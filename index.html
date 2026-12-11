@@ -370,62 +370,6 @@ button:active,.btn:active,.shbtn:active,.pill:active{transform:scale(.97)}
 <div class="hrate" id="hRate" hidden><a class="hrlink" href="#reviews" data-go="reviews" aria-label="اذهب إلى التقييمات والمراجعات"><span class="hrstars"><span class="b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg></span><span class="f" id="hFill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45L2.6 9.45l6.5-.95z"/></svg></span></span><span class="hrnum" id="hNum"></span><span class="hrlbl">تقييم التطبيق</span></a></div>
 <button type="button" id="copy" class="cpl"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="copytxt">نسخ رابط التحميل</span></button>
 </section>
-<style>
-#tryai .trycard{background:#fff;border:1px solid #f0c9c9;border-radius:20px;padding:18px 16px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-#tryai .tryrow{display:flex;gap:8px;align-items:center;margin-top:10px}
-#tryai input{flex:1;min-width:0;border:1px solid #eee;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;background:#fafafa;color:#1f1f1f}
-#tryai input:focus{outline:none;border-color:#CC0000;background:#fff}
-#tryai button{border:0;border-radius:14px;background:#CC0000;color:#fff;font:inherit;font-weight:700;font-size:15px;padding:12px 18px;cursor:pointer}
-#tryai button[disabled]{opacity:.55;cursor:default}
-#tryai .ans{margin-top:12px;background:#f7f8f9;border-radius:16px;padding:14px;font-size:14.5px;line-height:1.7;color:#1f1f1f;white-space:pre-wrap;display:none}
-#tryai .left{margin-top:8px;font-size:12.5px;color:#8A8F95}
-#tryai .more{display:none;margin-top:10px;font-size:13px;color:#CC0000;font-weight:700;text-decoration:none}
-#tryai h2{font-size:20px;margin:0 0 6px}
-#tryai p.sub{color:#8A8F95;font-size:13.5px;margin:0}
-</style>
-<section id="tryai" class="sec" dir="rtl">
-<h2>جرّب المساعد قبل التنزيل</h2>
-<p class="sub">سؤالين مجانيين من غير حساب. الباقي جوه التطبيق.</p>
-<div class="trycard">
-<div class="tryrow">
-<input id="tryq" type="text" maxlength="300" placeholder="اسأل سؤال دراسي… مثال: اشرح الفرق بين الالتهاب الحاد والمزمن">
-<button id="trygo" type="button">اسأل</button>
-</div>
-<div class="left" id="tryleft">عندك سؤالين النهاردة</div>
-<div class="ans" id="tryans"></div>
-<a class="more" id="trymore" href="#install">نزّل التطبيق وكمّل مع المساعد</a>
-</div>
-<script>
-(function(){
-  var q=document.getElementById('tryq'),go=document.getElementById('trygo'),ans=document.getElementById('tryans'),left=document.getElementById('tryleft'),more=document.getElementById('trymore');
-  var used=0,busy=false;
-  function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
-  function ask(){
-    if(busy)return;
-    var t=(q.value||'').trim();
-    if(t.length<3){left.textContent='اكتب سؤالك الأول';return}
-    busy=true;go.disabled=true;go.textContent='…';ans.style.display='none';
-    fetch('https://ecu-lms-ai.ecu-lms.workers.dev/try',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:t})})
-      .then(function(r){return r.json()})
-      .then(function(d){
-        busy=false;go.disabled=false;go.textContent='اسأل';
-        if(d&&d.ok&&d.reply){
-          used++;ans.textContent=d.reply;ans.style.display='block';
-          var rest=2-used;
-          left.textContent=rest>0?('فاضل لك '+ar(rest)+' سؤال مجاني النهاردة'):'خلص السؤالين المجانيين النهاردة';
-          if(rest<=0){more.style.display='inline-block';go.disabled=true}
-        }else{
-          ans.textContent=(d&&d.message)||'مش قادر أجاوب دلوقتي. جرّب بعد شوية.';
-          ans.style.display='block';
-          if(d&&d.error==='limit'){go.disabled=true;more.style.display='inline-block'}
-        }
-      })
-      .catch(function(){busy=false;go.disabled=false;go.textContent='اسأل';ans.textContent='النت قطع. جرّب تاني.';ans.style.display='block'});
-  }
-  go.addEventListener('click',ask);
-  q.addEventListener('keydown',function(e){if(e.key==='Enter')ask()});
-})();
-</script>
 <section id="shots" class="sec"><h2 class="rv">لمحة عن التطبيق</h2>
 <div class="shots rv"><div class="ph"><div class="phimg phreal"><img srcset="shot1-r12-380.jpg 380w, shot1-r12-520.jpg 520w, shot1-r12.jpg 720w" sizes="(max-width:640px) 31vw, 130px" loading="lazy" decoding="async" width="720" height="1600" src="shot1-r12.jpg" alt="شاشة البداية"></div></div><div class="ph"><div class="phimg phreal"><img srcset="shot2-r12-380.jpg 380w, shot2-r12-520.jpg 520w, shot2-r12.jpg 720w" sizes="(max-width:640px) 31vw, 130px" loading="lazy" decoding="async" width="720" height="1600" src="shot2-r12.jpg" alt="كورساتي"></div></div><div class="ph"><div class="phimg phreal"><img srcset="shot7-r12-380.jpg 380w, shot7-r12-520.jpg 520w, shot7-r12.jpg 720w" sizes="(max-width:640px) 31vw, 130px" loading="lazy" decoding="async" width="720" height="1600" src="shot7-r12.jpg" alt="المساعد الذكي"></div></div><div class="ph"><div class="phimg phreal"><img srcset="shot3-r12-380.jpg 380w, shot3-r12-520.jpg 520w, shot3-r12.jpg 720w" sizes="(max-width:640px) 31vw, 130px" loading="lazy" decoding="async" width="720" height="1600" src="shot3-r12.jpg" alt="القائمة الرئيسية"></div></div><div class="ph"><div class="phimg phreal"><img srcset="shot4-r12-380.jpg 380w, shot4-r12-520.jpg 520w, shot4-r12.jpg 972w" sizes="(max-width:640px) 31vw, 130px" loading="lazy" decoding="async" width="972" height="2160" src="shot4-r12.jpg" alt="التنزيلات"></div></div><div class="ph"><div class="phimg phreal"><img srcset="shot6-r12-380.jpg 380w, shot6-r12-520.jpg 520w, shot6-r12.jpg 720w" sizes="(max-width:640px) 31vw, 130px" loading="lazy" decoding="async" width="720" height="1600" src="shot6-r12.jpg" alt="المحاضرات"></div></div><div class="ph"><div class="phimg phreal"><img srcset="shot5-r12-380.jpg 380w, shot5-r12-520.jpg 520w, shot5-r12.jpg 720w" sizes="(max-width:640px) 31vw, 130px" loading="lazy" decoding="async" width="720" height="1600" src="shot5-r12.jpg" alt="معلومات التطبيق"></div></div><div class="ph"><div class="phimg phreal"><img srcset="shot8-r12-380.jpg 380w, shot8-r12-520.jpg 520w, shot8-r12.jpg 720w" sizes="(max-width:640px) 31vw, 130px" loading="lazy" decoding="async" width="720" height="1600" src="shot8-r12.jpg" alt="الدعم الفني"></div></div></div>
 </section>
