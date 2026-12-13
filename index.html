@@ -72,12 +72,12 @@ h1,h2,h3,p{margin:0}
 .qa ul{margin:6px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.9;color:#5a4040}
 .steps{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 @media(min-width:640px){.steps{grid-template-columns:1fr 1fr}}
-.step{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px}
-.step .t{flex:1}
-.step b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#e01010,var(--r2));color:#fff;font-size:14px;margin-bottom:6px}
-.step h3{font-size:15.5px;font-weight:800;margin-bottom:4px}
-.step p{font-size:13.5px;line-height:1.8;color:#5a4040}
-.phone{flex:0 0 86px;height:150px;border-radius:16px;border:3px solid #2a1212;background:#fff7f7;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 6px}
+.step{display:grid;grid-template-columns:1fr 76px;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px}
+.step .t{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;justify-items:start}
+.step b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#e01010,var(--r2));color:#fff;font-size:13px;margin:0}
+.step h3{font-size:15.5px;font-weight:800;margin:0}
+.step p{grid-column:1/-1;font-size:13.5px;line-height:1.8;color:#5a4040;margin-top:4px}
+.phone{width:76px;height:140px;border-radius:16px;border:3px solid #2a1212;background:#fff7f7;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 6px}
 .phone::before{content:"";position:absolute;top:5px;width:22px;height:4px;border-radius:3px;background:#2a1212}
 .phone i{display:block;width:100%;height:9px;border-radius:5px;background:#f0d4d4}
 .phone i.s{width:60%}
@@ -92,7 +92,7 @@ h1,h2,h3,p{margin:0}
 .trb{margin-top:14px;display:flex;flex-direction:column;gap:10px}
 .trb details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 14px}
 .trb summary{cursor:pointer;padding:14px 0;font-weight:800;font-size:15px;color:var(--r2)}
-.trb details p{padding:0 0 14px;font-size:14px;line-height:1.9;color:#5a4040}#faq details,.trb details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 14px}#faq summary,.trb summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;font-weight:800;font-size:15px;line-height:1.6;color:var(--r2);outline:none}#faq summary::-webkit-details-marker,.trb summary::-webkit-details-marker{display:none}#faq summary::after,.trb summary::after{content:"";flex:0 0 auto;width:7px;height:7px;margin-inline-start:4px;border-right:2px solid #cc0000;border-bottom:2px solid #cc0000;transform:rotate(45deg);transition:transform .2s ease}#faq details[open] summary::after,.trb details[open] summary::after{transform:rotate(-135deg)}#faq details p,.trb details p{padding:0 0 14px;font-size:14px;line-height:1.9;color:#5a4040}
+.trb details p{padding:0 0 14px;font-size:14px;line-height:1.9;color:#5a4040}#faq details,.trb details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 14px}#faq summary,.trb summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;font-weight:800;font-size:15px;line-height:1.6;color:var(--r2);outline:none}#faq summary::-webkit-details-marker,.trb summary::-webkit-details-marker{display:none}#faq summary::after,.trb summary::after{content:"\25BE";flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);border:1px solid #f3d4d4;color:var(--r);font-size:12px;line-height:1;transition:transform .2s ease,background .2s ease,color .2s ease,border-color .2s ease}#faq details[open] summary::after,.trb details[open] summary::after{transform:rotate(180deg);background:var(--r);border-color:var(--r);color:#fff}#faq details[open],.trb details[open]{border-color:#f3d4d4}#faq details[open] p,.trb details[open] p{border-top:1px solid var(--line);padding-top:12px;margin-top:0}#faq details p,.trb details p{padding:0 0 14px;font-size:14px;line-height:1.9;color:#5a4040}
 .about{background:linear-gradient(160deg,#fff,#fff4f4);border:1px solid var(--line);border-radius:22px;padding:20px}
 .about p{font-size:14.5px;line-height:1.95;color:#4a2e2e;margin-bottom:10px}
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
@@ -433,48 +433,45 @@ button:active,.btn:active,.shbtn:active,.pill:active{transform:scale(.97)}
 </section>
 
 <section id="privacy" class="sec"><h2 class="rv">الخصوصية وحماية بياناتك</h2>
-<p class="lead rv">تستند الإجابات التالية إلى طريقة عمل التطبيق الفعلية.</p>
+<p class="lead rv">ملخّص موجز لما يبقى على هاتفك، وما يخرج منه، وكيف تحذف بياناتك.</p>
 <div class="qa">
-<div class="card rv"><h3>ما الذي يبقى على هاتفك؟</h3><ul><li>تُحفظ المحادثات والرسائل على جهازك.</li><li>يُقرأ الاسم الذي ينادي به المساعد من صفحة الجامعة بعد تسجيل الدخول، ويُحفظ على جهازك وحده.</li></ul></div>
-<div class="card rv"><h3>السيرفر</h3><ul><li>لكي يرد المساعد، يُرسل سؤالك إلى سيرفر نديره بأنفسنا، ويتواصل السيرفر مع نماذج ذكاء اصطناعي ثم يعيد الرد.</li><li>ومع كل سؤال يُرسل التطبيق إصداره، وأسماء المحاضرات التي رفعتها (وعدد أجزاء كل محاضرة وتاريخ رفعها)، وأسماء كورساتك في المنصة، ليجيب المساعد عن مادتك أنت. ولا تُرسل مع سؤالك أي بيانات تخص طالبًا آخر.</li><li>يُحفظ عدّاد بسيط لكل جهاز بعدد الرسائل المستخدمة يوميًا، لتطبيق الحد اليومي.</li><li>وإذا رفعت محاضرة، يُحفظ نصها على السيرفر ليرجع إليه المساعد، ويُحذف النص تلقائيًا بعد ثلاثين يومًا.</li><li>ويُحفظ كذلك ملخص قصير لكل محادثة (أقل من ٣٥٠٠ حرف)، وملف صغير يحوي حقائق عن دراستك، مثل التخصص والفرقة والمواد وتفضيلات الشرح، ليتذكر المساعد سياقك. وهذه البيانات لا تُحذف تلقائيًا.</li><li>وعند سؤال يُجاب عنه من محاضرة رفعتها، يُرسل الجزء المستخدم من نص المحاضرة إلى نموذج الذكاء الاصطناعي مع سؤالك لإعداد الرد، وينطبق بند المزوّدين أدناه على هذا النص كذلك.</li><li>وإذا رفعت صورة صفحة ممسوحة ضوئيًا، تُرسل الصورة إلى السيرفر لقراءة نصها، ولا نحفظ الصورة.</li><li>يُفرَّغ التسجيل الصوتي إلى نص، ولا نحفظ التسجيل الصوتي نفسه.</li></ul></div>
-<div class="card rv"><h3>تسجيل الدخول</h3><p>يستخدم التطبيق تسجيل دخول مجهول عبر خدمة سحابية موثوقة، أي أن لدينا معرّفًا للجهاز، لا اسمك ولا بريدك الإلكتروني.</p></div>
-<div class="card rv"><h3>مشاركة المحادثة</h3><ul><li>عند إنشاء رابط مشاركة تصبح جميع رسائل المحادثة متاحة لكل من يملك الرابط.</li><li>ويُغلق الرابط تلقائيًا بعد ثلاثين يومًا من إنشائه، ويمكنك إغلاقه في أي وقت.</li></ul></div>
-<div class="card rv"><h3>البحث في الويب</h3><p>إذا كان سؤالك عن أمر عام، يُرسل السؤال نفسه (دون اسمك ودون محادثتك) إلى موسوعات ومصادر أكاديمية مفتوحة للحصول على مصدر.</p></div>
-<div class="card rv"><h3>ما يُرسل إلى نماذج الذكاء الاصطناعي</h3><ul><li>لكي يرد المساعد، يُرسل سؤالك (ومعه نص المحاضرة المُجاب منها، أو الصورة، أو تفريغ التسجيل الصوتي) إلى نموذج ذكاء اصطناعي. ويستخدم السيرفر أكثر من مزوّد خارجي للنماذج، يُقدَّم أحدهم أولًا، وإذا لم يكن متاحًا يُستعمل مزوّد بديل.</li><li>وتنص شروط الخدمة لدى المزوّد الأول على أنه لا يستخدم مدخلات الواجهة البرمجية ومخرجاتها في تدريب أو تحسين أي نموذج دون إذن صريح من العميل.</li><li>أما المزوّد البديل في باقته المجانية فيستخدم ما يُرسل إليه في تحسين خدماته ومنتجاته، وقد يطّلع مراجعون بشريون على المدخلات والمخرجات؛ لذلك لا تُرسل إلى المساعد بيانات سرية أو شخصية.</li><li>ولا نحفظ الصوت ولا الصورة عندنا.</li><li>وقد يحتفظ المزوّد بالسؤال والرد مدة تصل إلى ثلاثين يومًا في حالات محدودة، مثل التحقق من إساءة الاستخدام أو مشكلة في موثوقية الخدمة. ولا تُطلب بيانات مرضى من الطلبة.</li></ul></div>
-<div class="card rv"><h3>تقارير الأعطال</h3><p>إذا توقف التطبيق، يُرسل الخطأ نفسه وطراز الهاتف وإصدار أندرويد لإصلاحه، دون أي نص من المحادثة أو بيانات شخصية.</p></div>
-<div class="card rv"><h3>الإعلانات والتتبع</h3><p>لا إعلانات، ولا بيع بيانات، ولا تتبع.</p></div>
-<div class="card rv"><h3>ما الصلاحيات التي يطلبها التطبيق؟</h3><ul><li><b>الإنترنت وحالة الشبكة:</b> لتحميل المنصة والاتصال بها.</li><li><b>الإشعارات:</b> لعرض الإشعارات والتذكيرات.</li><li><b>الميكروفون:</b> للتسجيل الصوتي في المساعد، سؤال بصوتك. يُطلب الإذن أول مرة تستخدمه فقط، ويتوقف التسجيل عند تركه.</li><li><b>الخدمة الأمامية:</b> لإبقاء الاتصال بخدمة الإشعارات قائمًا، ويظهر لها إشعار دائم «استقبال الإشعارات: متصل».</li><li><b>التشغيل بعد إعادة التشغيل:</b> لتشغيل خدمة الإشعارات تلقائيًا بعد تشغيل الهاتف أو تحديث التطبيق.</li><li><b>منع إيقاف البطارية للتطبيق:</b> يُطلب مرة واحدة لتفادي تأخر الإشعارات، ويمكنك الرفض.</li><li><b>تثبيت التطبيقات:</b> لتحديث التطبيق من داخله، ويطلب أندرويد موافقتك مرة واحدة.</li><li><b>كشف تصوير الشاشة (أندرويد 14 فأحدث):</b> لإظهار تحذير عند محاولة تصوير صفحة امتحان أو اختبار قصير.</li><li><b>الكتابة على التخزين (أندرويد 9 فأقدم فقط):</b> لحفظ التنزيلات.</li><li>وبعض صلاحيات التشغيل الداخلية المؤقتة، مثل منع السكون لحظة وصول إشعار.</li></ul><p style="margin-top:8px">لا يطلب التطبيق الكاميرا ولا الموقع ولا الرسائل ولا جهات الاتصال.</p></div>
-<div class="card rv"><h3>هل يخزِّن التطبيق بيانات تسجيل الدخول؟</h3><p>لا. لا يتضمن التطبيق أي برمجية تقرأ اسم المستخدم أو كلمة المرور أو تحفظهما، وحفظ كلمات المرور في المتصفح الداخلي معطَّل. يتم تسجيل الدخول عبر صفحات الجامعة ومايكروسوفت، ولا يبقى سوى جلسة الدخول التي ينشئها الموقع كما في أي متصفح.</p></div>
-<div class="card rv"><h3>كيف أحذف بياناتي؟</h3><ul><li><b>تسجيل الخروج</b> من قائمة التطبيق: يمسح جلسة الدخول وملفات المتصفح المؤقتة، دون سجل الإشعارات أو التنزيلات أو الإعدادات.</li><li><b>مسح بيانات التطبيق</b> من إعدادات أندرويد (التطبيقات، ECU LMS App، التخزين، مسح البيانات): يمسح جميع بيانات التطبيق الخاصة (الجلسة وسجل الإشعارات والإعدادات).</li><li>تبقى <b>الملفات المنزَّلة</b> في مجلد Download/ECU LMS إلى أن تحذفها من صفحة التنزيلات أو من تطبيق الملفات.</li><li><b>بيانات السيرفر</b> (ملخصات المحادثات والملف التعريفي ونصوص المحاضرات التي رفعتها): تواصل معنا على واتساب من بطاقة المطوّر ونحذفها جميعًا من عندنا.</li><li>لا يحتفظ التطبيق بنسخة احتياطية على السحابة.</li></ul></div>
-<div class="card rv"><h3>من المسؤول عن التطبيق؟</h3><p>طوّر التطبيق Amjad Yousef، طالب التمريض بالجامعة المصرية الصينية. ويمكن التواصل عبر واتساب من بطاقة المطوّر أدناه.</p></div>
+<div class="card rv"><h3>ما يبقى على هاتفك</h3><ul><li>تُحفظ المحادثات والرسائل على جهازك.</li><li>يُقرأ الاسم الذي ينادي به المساعد من صفحة الجامعة بعد تسجيل الدخول، ويُحفظ على جهازك وحده.</li><li>بيانات جلسة الدخول محفوظة على الجهاز بصيغة مشفّرة.</li></ul></div>
+<div class="card rv"><h3>كيف يُجاب سؤالك</h3><ul><li>يُرسل سؤالك إلى سيرفر التطبيق، ويُعالجه نموذج ذكاء اصطناعي خارجي لإعداد الرد.</li><li>ويُرسل مع سؤالك إصدار التطبيق، وأسماء محاضراتك وكورساتك، ليكون الجواب عن مادتك أنت، ولا تُرسل بيانات أي طالب آخر.</li><li>ولا نحفظ تسجيلك الصوتي ولا صورة الصفحة الممسوحة. ولا تُطلب بيانات مرضى من الطلبة.</li></ul></div>
+<div class="card rv"><h3>تسجيل الدخول</h3><p>تسجيل دخول مجهول: معرّف للجهاز، لا اسمك ولا بريدك الإلكتروني. ولا يقرأ التطبيق اسم المستخدم أو كلمة المرور ولا يحفظهما، ولا يبقى إلا جلسة الدخول التي ينشئها موقع الجامعة.</p></div>
+<div class="card rv"><h3>مشاركة المحادثة</h3><p>رابط المشاركة يتيح جميع رسائل المحادثة لكل من يملكه، ويُغلق تلقائيًا بعد ثلاثين يومًا، ويمكنك إغلاقه في أي وقت.</p></div>
+<div class="card rv"><h3>البحث في الويب</h3><p>إذا كان سؤالك عن أمر عام، يُرسل السؤال وحده، دون اسمك ودون محادثتك، إلى مصادر أكاديمية مفتوحة.</p></div>
+<div class="card rv"><h3>تقارير الأعطال والإعلانات</h3><ul><li>إذا توقف التطبيق يُرسل الخطأ نفسه وطراز الهاتف وإصدار أندرويد، دون نص المحادثة أو بيانات شخصية.</li><li>لا إعلانات، ولا بيع بيانات، ولا تتبع.</li></ul></div>
+<div class="card rv"><h3>الصلاحيات التي يطلبها التطبيق</h3><ul><li>الإنترنت والإشعارات، والميكروفون للتسجيل الصوتي في المساعد.</li><li>خدمة الإشعارات والتشغيل بعد إعادة التشغيل ومنع إيقاف البطارية، لتفادي تأخر الإشعارات.</li><li>تثبيت التحديثات من داخل التطبيق، وكشف تصوير الشاشة في أندرويد 14 فأحدث لتحذيرك في صفحات الامتحانات.</li><li>ولا يطلب الكاميرا ولا الموقع ولا الرسائل ولا جهات الاتصال.</li></ul></div>
+<div class="card rv"><h3>كيف تحذف بياناتك</h3><ul><li><b>تسجيل الخروج</b> يمسح جلسة الدخول وملفات المتصفح المؤقتة.</li><li><b>مسح بيانات التطبيق</b> من إعدادات أندرويد يمسح بياناته الخاصة كلها.</li><li>تبقى <b>الملفات المنزَّلة</b> في مجلد Download/ECU LMS حتى تحذفها.</li><li><b>بيانات السيرفر</b> تُحذف بطلبك على واتساب من بطاقة المطوّر. ولا نسخة احتياطية سحابية للتطبيق.</li></ul></div>
+<div class="card rv"><h3>من المسؤول عن التطبيق؟</h3><p>طوّر التطبيق Amjad Yousef، طالب التمريض بالجامعة المصرية الصينية، ويمكن التواصل عبر واتساب من بطاقة المطوّر أدناه.</p></div>
 </div></section>
 
 <section id="install" class="sec"><h2 class="rv">طريقة التثبيت</h2>
-<p class="lead rv">يُثبَّت التطبيق من هذا الموقع مباشرة، <b>وليس من Google Play</b>. لذلك قد يطلب أندرويد السماح بالتثبيت من المصدر الذي نُزِّل منه الملف (وهو إعداد اعتيادي)، وقد يعرض Google Play Protect فحص التطبيق، فاسمح بالفحص. وإذا ظهرت رسالة «تم حظر التطبيق» من Play Protect، فاضغط أولًا على «تفاصيل أكثر» (More details)، ثم على «تثبيت على أي حال». وإذا ظهر تحذير آخر غير مذكور أدناه أو غير مفهوم، فلا تُكمل التثبيت وتواصل معي أولًا.</p>
+<p class="lead rv">يُثبَّت التطبيق من هذا الموقع مباشرة، <b>وليس من Google Play</b>، فيطلب أندرويد السماح بالتثبيت من مصدر الملف مرة واحدة. وإن ظهر تحذير غير مذكور هنا أو غير مفهوم، فلا تُكمل التثبيت وتواصل معي.</p>
 <div class="steps">
-<div class="step rv"><div class="phone"><i></i><i class="s"></i><i class="pill">تحميل</i><i class="s"></i></div><div class="t"><b>1</b><h3>نزّل الملف</h3><p>اضغط «تحميل التطبيق للأندرويد» من متصفح كروم، ووافق على حفظ الملف إذا طُلب ذلك.</p></div></div>
-<div class="step rv"><div class="phone"><div class="ap">ECU</div><i class="s"></i></div><div class="t"><b>2</b><h3>افتح الملف</h3><p>افتح الملف من إشعار التنزيل، أو من تطبيق الملفات في مجلد Download، بالضغط على ECU-LMS.</p></div></div>
-<div class="step rv"><div class="phone"><i class="s"></i><div class="tg on"></div><i></i></div><div class="t"><b>3</b><h3>اسمح بالتثبيت إذا طُلب</h3><p>إذا ظهرت رسالة تطلب السماح بالتثبيت من هذا المصدر (كروم أو الملفات)، فعِّل «السماح من هذا المصدر» ثم ارجع إلى الملف. وهذا إعداد اعتيادي ومختلف عن Play Protect. وإذا ظهرت رسالة «تم حظر التطبيق» من Play Protect، فاضغط أولًا على «تفاصيل أكثر» (More details)، ثم على «تثبيت على أي حال».</p></div></div>
+<div class="step rv"><div class="phone"><i></i><i class="s"></i><i class="pill">تحميل</i><i class="s"></i></div><div class="t"><b>1</b><h3>نزّل الملف</h3><p>اضغط «تحميل التطبيق للأندرويد» من متصفح كروم، ووافق على حفظ الملف.</p></div></div>
+<div class="step rv"><div class="phone"><div class="ap">ECU</div><i class="s"></i></div><div class="t"><b>2</b><h3>افتح الملف</h3><p>افتحه من إشعار التنزيل أو من مجلد Download، بالضغط على ECU-LMS.</p></div></div>
+<div class="step rv"><div class="phone"><i class="s"></i><div class="tg on"></div><i></i></div><div class="t"><b>3</b><h3>اسمح بالتثبيت إذا طُلب</h3><p>فعِّل «السماح من هذا المصدر» إن ظهر طلبه، وهو إعداد اعتيادي. وإن حظر Play Protect التطبيق فاضغط «تفاصيل أكثر» ثم «تثبيت على أي حال».</p></div></div>
 <div class="step rv"><div class="phone"><div class="ap">ECU</div><i class="pill">تثبيت</i></div><div class="t"><b>4</b><h3>ثبّت وافتح</h3><p>اضغط «تثبيت» ثم «فتح»، وسجِّل الدخول بحساب الجامعة.</p></div></div>
 </div>
 <p class="cap rv">الصور رسوم توضيحية للخطوات وليست لقطات شاشة حقيقية، وتختلف الشاشات من هاتف لآخر.</p>
 <h3 class="rv" style="margin:26px 0 4px;font-size:18px;color:var(--r2)">مشكلات شائعة أثناء التثبيت</h3>
 <div class="trb">
-<details class="rv"><summary>تنزيل الملف بامتداد غير apk</summary><p>إذا حُفظ الملف بامتداد آخر (مثل txt)، فغيِّر الامتداد إلى apk ثم افتحه. ينتهي اسم الملف من رابط الموقع بالامتداد apk.</p></details>
-<details class="rv"><summary>«لم يتم تثبيت التطبيق» أو وجود تعارض مع نسخة موجودة</summary><p>يعني ذلك غالبًا وجود نسخة قديمة موقَّعة بتوقيع مختلف، ويمنع أندرويد التحديث فوقها. احذف النسخة القديمة من إعدادات الهاتف ثم ثبّت الجديدة. تنبيه: حذف التطبيق يمسح سجل الإشعارات والإعدادات المحلية، وسيلزم تسجيل الدخول من جديد.</p></details>
-<details class="rv"><summary>لا يوجد خيار «السماح من هذا المصدر»</summary><p>يسمى هذا الخيار في إعدادات أندرويد «تثبيت تطبيقات غير معروفة» أو «Install unknown apps»، ويُفعَّل للتطبيق الذي يُفتح منه الملف (كروم أو الملفات)، ويختلف موضعه حسب نوع الهاتف.</p></details>
-<details class="rv"><summary>ظهور Google Play Protect</summary><p>إذا عرض Play Protect فحص التطبيق، فاسمح بالفحص وأكمل بعد انتهائه. وإذا ظهرت رسالة «تم حظر التطبيق»، فاضغط أولًا على «تفاصيل أكثر» (More details)، ثم على «تثبيت على أي حال». وإذا ظهر أي تحذير آخر مختلف أو غير مفهوم، فتوقّف عن التثبيت وراسلني على واتساب.</p></details>
-<details class="rv"><summary>ظهور تحذير مختلف أو غير مفهوم</summary><p>لا تتجاوز أي تحذير أمني غير مفهوم. أرسل إليّ لقطة من التحذير على واتساب وسأرد عليك.</p></details>
-<details class="rv"><summary>التطبيق لا يعمل على هاتفي</summary><p>يتطلب التطبيق أندرويد 7 أو أحدث. تحقق من إصدار أندرويد من إعدادات الهاتف.</p></details>
+<details class="rv"><summary>تنزيل الملف بامتداد غير apk</summary><p>غيّر الامتداد إلى apk ثم افتح الملف؛ فاسم الملف من رابط الموقع ينتهي بـ apk.</p></details>
+<details class="rv"><summary>«لم يتم تثبيت التطبيق» أو تعارض مع نسخة موجودة</summary><p>غالبًا نسخة قديمة موقَّعة بتوقيع مختلف. احذفها ثم ثبّت الجديدة، مع العلم أن الحذف يمسح سجل الإشعارات والإعدادات ويلزمك تسجيل الدخول من جديد.</p></details>
+<details class="rv"><summary>لا يوجد خيار «السماح من هذا المصدر»</summary><p>اسمه في أندرويد «تثبيت تطبيقات غير معروفة»، ويُفعَّل للتطبيق الذي تُفتح منه الملف، ويختلف موضعه حسب نوع الهاتف.</p></details>
+<details class="rv"><summary>ظهور Google Play Protect</summary><p>اسمح بالفحص وأكمل بعده. وإن ظهرت رسالة «تم حظر التطبيق» فاضغط «تفاصيل أكثر» ثم «تثبيت على أي حال».</p></details>
+<details class="rv"><summary>ظهور تحذير مختلف أو غير مفهوم</summary><p>لا تتجاوز أي تحذير أمني غير مفهوم، وأرسل إليّ لقطة منه على واتساب.</p></details>
+<details class="rv"><summary>التطبيق لا يعمل على هاتفي</summary><p>يتطلب التطبيق أندرويد 7 أو أحدث، ويمكنك التحقق من إصداره في إعدادات الهاتف.</p></details>
 </div>
 </section>
 
 <section id="faq" class="sec"><h2 class="rv">أسئلة شائعة</h2>
-<details class="rv"><summary>هل التطبيق رسمي؟</summary><p>لا، هو تطبيق طلابي غير رسمي، وغير تابع للجامعة.</p></details>
-<details class="rv"><summary>لماذا يطلب جوجل فحص الملف عند التثبيت؟</summary><p>لأن الملف ليس من متجر جوجل. اضغط «فحص التطبيق» مرة واحدة، أو «تثبيت على أي حال».</p></details>
-<details class="rv"><summary>هل يحفظ التطبيق كلمة المرور؟</summary><p>لا، ولا يقرأ كلمة المرور أصلًا.</p></details>
+<details class="rv"><summary>هل التطبيق رسمي؟</summary><p>لا، تطبيق طلابي غير رسمي، وغير تابع للجامعة.</p></details>
+<details class="rv"><summary>لماذا يطلب جوجل فحص الملف عند التثبيت؟</summary><p>لأن الملف ليس من متجر جوجل؛ اضغط «فحص التطبيق»، أو «تثبيت على أي حال».</p></details>
+<details class="rv"><summary>هل يحفظ التطبيق كلمة المرور؟</summary><p>لا، ولا يقرأها أصلًا.</p></details>
 <details class="rv"><summary>ما إصدارات أندرويد المدعومة؟</summary><p>أندرويد 7 وأحدث.</p></details>
-<details class="rv"><summary>هل يحتاج التطبيق اتصالًا بالإنترنت؟</summary><p>تبقى آخر صفحة جرى فتحها متاحة عند انقطاع الاتصال، أما المحتوى والاختبارات فيتطلبان اتصالًا.</p></details>
+<details class="rv"><summary>هل يحتاج التطبيق اتصالًا بالإنترنت؟</summary><p>تبقى آخر صفحة جرى فتحها متاحة دون اتصال، أما المحتوى والاختبارات فيتطلبان اتصالًا.</p></details>
 </section>
 <section id="about" class="sec"><div class="dev rv" dir="rtl"><span class="ring a" aria-hidden="true"></span><span class="ring b" aria-hidden="true"></span><div class="dev-top"><div class="av">AY</div><div class="dev-id"><div class="dev-lbl">DEVELOPER</div><div class="dev-nm">Amjad Yousef</div><div class="dev-rl">Nursing Student<br>Egyptian Chinese University</div></div></div>
 </div></section>
