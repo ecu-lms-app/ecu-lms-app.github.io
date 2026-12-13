@@ -1,5 +1,5 @@
 {
-  "configVersion": 66,
+  "configVersion": 67,
   "announcement": {
     "show": false,
     "text": "",
@@ -15,10 +15,10 @@
     "url": ""
   },
   "update": {
-    "versionCode": 231,
+    "versionCode": 232,
     "versionName": "6.5.5",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-r2/ECU-LMS-v6.5.5-231.apk",
-    "notes": "تحديث 6.5.5 (231): أي ملف بتفتحه في العارض بيتحفظ على الجهاز، فبيفتح فورًا من غير نت في المرة الجاية، وشرائح PowerPoint بتتحول مرة واحدة بس. وملفات العارض بقت تظهر في «التنزيلات».",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-r3/ECU-LMS-v6.5.5-232.apk",
+    "notes": "تحديث 6.5.5 (232): زر مساعد واحد في عارض الملفات والشرائح بنفس مقاس أزرار الشاشة الرئيسية، وبيبعت الصفحة أو الشريحة اللي واقف عليها مع اسم الملف. وشاشة المواعيد بقت بتعرض كل واجب مرة واحدة.",
     "force": false
   },
   "maintenance": {
