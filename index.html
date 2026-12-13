@@ -72,12 +72,13 @@ h1,h2,h3,p{margin:0}
 .qa ul{margin:6px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.9;color:#5a4040}
 .steps{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 @media(min-width:640px){.steps{grid-template-columns:1fr 1fr}}
-.step{display:grid;grid-template-columns:1fr 76px;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px}
-.step .t{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;justify-items:start}
+.step{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px}
+.step .t{flex:1 1 auto;min-width:0}
+.step .hrow{display:flex;align-items:center;gap:8px}
 .step b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#e01010,var(--r2));color:#fff;font-size:13px;margin:0}
 .step h3{font-size:15.5px;font-weight:800;margin:0}
-.step p{grid-column:1/-1;font-size:13.5px;line-height:1.8;color:#5a4040;margin-top:4px}
-.phone{width:76px;height:140px;border-radius:16px;border:3px solid #2a1212;background:#fff7f7;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 6px}
+.step p{font-size:13.5px;line-height:1.8;color:#5a4040;margin-top:6px}
+.phone{flex:0 0 76px;width:76px;height:140px;border-radius:16px;border:3px solid #2a1212;background:#fff7f7;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 6px}
 .phone::before{content:"";position:absolute;top:5px;width:22px;height:4px;border-radius:3px;background:#2a1212}
 .phone i{display:block;width:100%;height:9px;border-radius:5px;background:#f0d4d4}
 .phone i.s{width:60%}
@@ -449,10 +450,10 @@ button:active,.btn:active,.shbtn:active,.pill:active{transform:scale(.97)}
 <section id="install" class="sec"><h2 class="rv">طريقة التثبيت</h2>
 <p class="lead rv">يُثبَّت التطبيق من هذا الموقع مباشرة، <b>وليس من Google Play</b>، فيطلب أندرويد السماح بالتثبيت من مصدر الملف مرة واحدة. وإن ظهر تحذير غير مذكور هنا أو غير مفهوم، فلا تُكمل التثبيت وتواصل معي.</p>
 <div class="steps">
-<div class="step rv"><div class="phone"><i></i><i class="s"></i><i class="pill">تحميل</i><i class="s"></i></div><div class="t"><b>1</b><h3>نزّل الملف</h3><p>اضغط «تحميل التطبيق للأندرويد» من متصفح كروم، ووافق على حفظ الملف.</p></div></div>
-<div class="step rv"><div class="phone"><div class="ap">ECU</div><i class="s"></i></div><div class="t"><b>2</b><h3>افتح الملف</h3><p>افتحه من إشعار التنزيل أو من مجلد Download، بالضغط على ECU-LMS.</p></div></div>
-<div class="step rv"><div class="phone"><i class="s"></i><div class="tg on"></div><i></i></div><div class="t"><b>3</b><h3>اسمح بالتثبيت إذا طُلب</h3><p>فعِّل «السماح من هذا المصدر» إن ظهر طلبه، وهو إعداد اعتيادي. وإن حظر Play Protect التطبيق فاضغط «تفاصيل أكثر» ثم «تثبيت على أي حال».</p></div></div>
-<div class="step rv"><div class="phone"><div class="ap">ECU</div><i class="pill">تثبيت</i></div><div class="t"><b>4</b><h3>ثبّت وافتح</h3><p>اضغط «تثبيت» ثم «فتح»، وسجِّل الدخول بحساب الجامعة.</p></div></div>
+<div class="step rv"><div class="phone"><i></i><i class="s"></i><i class="pill">تحميل</i><i class="s"></i></div><div class="t"><div class="hrow"><b>1</b><h3>نزّل الملف</h3></div><p>اضغط «تحميل التطبيق للأندرويد» من متصفح كروم، ووافق على حفظ الملف.</p></div></div>
+<div class="step rv"><div class="phone"><div class="ap">ECU</div><i class="s"></i></div><div class="t"><div class="hrow"><b>2</b><h3>افتح الملف</h3></div><p>افتحه من إشعار التنزيل أو من مجلد Download، بالضغط على ECU-LMS.</p></div></div>
+<div class="step rv"><div class="phone"><i class="s"></i><div class="tg on"></div><i></i></div><div class="t"><div class="hrow"><b>3</b><h3>اسمح بالتثبيت إذا طُلب</h3></div><p>فعِّل «السماح من هذا المصدر» إن ظهر طلبه، وهو إعداد اعتيادي. وإن حظر Play Protect التطبيق فاضغط «تفاصيل أكثر» ثم «تثبيت على أي حال».</p></div></div>
+<div class="step rv"><div class="phone"><div class="ap">ECU</div><i class="pill">تثبيت</i></div><div class="t"><div class="hrow"><b>4</b><h3>ثبّت وافتح</h3></div><p>اضغط «تثبيت» ثم «فتح»، وسجِّل الدخول بحساب الجامعة.</p></div></div>
 </div>
 <p class="cap rv">الصور رسوم توضيحية للخطوات وليست لقطات شاشة حقيقية، وتختلف الشاشات من هاتف لآخر.</p>
 <h3 class="rv" style="margin:26px 0 4px;font-size:18px;color:var(--r2)">مشكلات شائعة أثناء التثبيت</h3>
