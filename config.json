@@ -1,5 +1,5 @@
 {
-  "configVersion": 64,
+  "configVersion": 65,
   "announcement": {
     "show": false,
     "text": "",
@@ -15,10 +15,10 @@
     "url": ""
   },
   "update": {
-    "versionCode": 230,
+    "versionCode": 231,
     "versionName": "6.5.5",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-r1/ECU-LMS-v6.5.5-230.apk",
-    "notes": "تحديث 6.5.5 (230): التطبيق بقى يتحقق من محتوى أي إشعار قبل عرضه، وبيفتح روابط دومينات الجامعة بس، وموضوع الاختبار المشترك اتشال من النسخ العادية. وخدمة الإشعارات في الخلفية بقت أخف.",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-r2/ECU-LMS-v6.5.5-231.apk",
+    "notes": "تحديث 6.5.5 (231): أي ملف بتفتحه في العارض بيتحفظ على الجهاز، فبيفتح فورًا من غير نت في المرة الجاية، وشرائح PowerPoint بتتحول مرة واحدة بس. وملفات العارض بقت تظهر في «التنزيلات».",
     "force": false
   },
   "maintenance": {
