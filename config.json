@@ -1,5 +1,5 @@
 {
-  "configVersion": 68,
+  "configVersion": 69,
   "announcement": {
     "show": false,
     "text": "",
@@ -15,10 +15,10 @@
     "url": ""
   },
   "update": {
-    "versionCode": 233,
+    "versionCode": 235,
     "versionName": "6.5.5",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-r4/ECU-LMS-v6.5.5-233.apk",
-    "notes": "تحديث 6.5.5: أصبح المساعد الذكي يقرأ ملفات المحاضرات حتى ٥٠ صفحة، ويعرض ترجمة كل خطوة بالعربية أسفلها مباشرة.",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-r5/ECU-LMS-v6.5.5-235.apk",
+    "notes": "تحديث 6.5.5: المساعد بقى يجاوب من المحاضرة اللي رفعتها بس، وبيقولك رقم الصفحة اللي جاب منها المعلومة، ولو السؤال مش في المحاضرة بيقولك إنه مش موجود فيها.",
     "force": false
   },
   "maintenance": {
