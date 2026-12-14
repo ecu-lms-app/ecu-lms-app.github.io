@@ -1,5 +1,5 @@
 {
-  "configVersion": 67,
+  "configVersion": 68,
   "announcement": {
     "show": false,
     "text": "",
@@ -8,17 +8,17 @@
     "fg": "#ffffff"
   },
   "notification": {
-    "id": 33,
+    "id": 34,
     "title": "تحديث ECU LMS",
-    "body": "الإصدار 6.5.5 (231): الملفات اللي فتحتها قبل كده بتفتح فورًا من غير ما تنزّل تاني، وأي ملف بيفتح في العارض بيظهر في التنزيلات. التحديث من داخل التطبيق.",
+    "body": "تحديث 6.5.5: أصبح المساعد الذكي يقرأ ملفات المحاضرات حتى ٥٠ صفحة، ويعرض ترجمة كل خطوة بالعربية أسفلها مباشرة.",
     "image": "",
     "url": ""
   },
   "update": {
-    "versionCode": 232,
+    "versionCode": 233,
     "versionName": "6.5.5",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-r3/ECU-LMS-v6.5.5-232.apk",
-    "notes": "تحديث 6.5.5 (232): زر مساعد واحد في عارض الملفات والشرائح بنفس مقاس أزرار الشاشة الرئيسية، وبيبعت الصفحة أو الشريحة اللي واقف عليها مع اسم الملف. وشاشة المواعيد بقت بتعرض كل واجب مرة واحدة.",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-r4/ECU-LMS-v6.5.5-233.apk",
+    "notes": "تحديث 6.5.5: أصبح المساعد الذكي يقرأ ملفات المحاضرات حتى ٥٠ صفحة، ويعرض ترجمة كل خطوة بالعربية أسفلها مباشرة.",
     "force": false
   },
   "maintenance": {
