@@ -363,7 +363,12 @@ button:active,.btn:active,.shbtn:active,.pill:active{transform:scale(.97)}
   setTimeout(function(){els.forEach(function(e){e.classList.add('on')})},1600);
 }catch(e){}})();
 </script>
-</head><body><main class="page">
+<style>
+html,body{overflow-x:clip}
+@media(max-width:640px){.shots{overscroll-behavior-x:contain}.shots .ph{flex:0 0 31%;max-width:116px}}
+#shots>h2{font-size:clamp(20px,6.2vw,26px);flex-wrap:nowrap;min-width:0;max-width:100%}
+#shots>h2::before,#shots>h2::after{flex:0 1 34px;min-width:0}
+</style></head><body><main class="page">
 
 <section class="hero">
 <img class="logo" src="logo.png" width="260" height="148" alt="شعار الجامعة المصرية الصينية ECU"/>
