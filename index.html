@@ -508,7 +508,7 @@ document.addEventListener('selectstart',function(e){if(!(e.target&&(e.target.tag
 document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){document.getElementById(b.getAttribute('data-go')).scrollIntoView({behavior:'smooth',block:'start'});});});
 var SITE='https://ecu-lms-app.github.io/';
 var toast=document.getElementById('toast');
-var SHARE_MSG='تطبيق ECU LMS، مجاني بالكامل. التحميل من: https://ecu-lms-app.github.io/';
+var SHARE_MSG='ECU LMS App | دراستك أسهل وأسرع\n\nكل محاضراتك وموادك الدراسية في مكان واحد، بتجربة أسرع وأسهل من المتصفح.\n\n- إشعارات فورية للامتحانات والتكليفات.\n- فتح سريع لملفات PDF وPowerPoint.\n- تنظيم محاضراتك وملفاتك في مكان واحد\n- بحث سهل وتسجيل دخول محفوظ.\n- مساعد ذكي مجاني للشرح وتحليل المحاضرات وإنشاء اختبارات للمراجعة.\n\nمجاني بالكامل لجميع طلاب ال ECU.\n\nحمّل التطبيق :\nhttps://ecu-lms-app.github.io/\n\nECU LMS App — دراستك أقرب، وتجربتك أسهل.';
 var SHARE_ALL=SHARE_MSG;
 function fbCopy(txt,okMsg){var a=document.createElement('textarea');a.value=txt;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,txt.length);var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(a);toast.textContent=ok?okMsg:txt;}
 function doCopy(txt,okMsg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast.textContent=okMsg;}).catch(function(){fbCopy(txt,okMsg);});}else{fbCopy(txt,okMsg);}}
