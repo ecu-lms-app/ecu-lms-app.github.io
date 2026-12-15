@@ -1,5 +1,5 @@
 {
-  "configVersion": 69,
+  "configVersion": 70,
   "announcement": {
     "show": false,
     "text": "",
@@ -15,10 +15,10 @@
     "url": ""
   },
   "update": {
-    "versionCode": 235,
+    "versionCode": 238,
     "versionName": "6.5.5",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-r5/ECU-LMS-v6.5.5-235.apk",
-    "notes": "تحديث 6.5.5: أصبح المساعد الذكي يجيب من المحاضرة التي رفعتها فقط، ويذكر رقم الصفحة التي استقى منها المعلومة، وفي حال عدم وجود السؤال في المحاضرة يوضح ذلك.",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-b238/ECU-LMS-v6.5.5-238.apk",
+    "notes": "تحديث 6.5.5 (نسخة 238): المواعيد اللي مالها ساعة بقت تنبّه الساعة ٩ صبح يوم الموعد بنص بيقول إن الساعة مش ظاهرة، وتنبيه مرة واحدة لو الإشعارات مقفولة أو البطارية بتمنع التطبيق، وإصلاح بسيط في عارض الصور.",
     "force": false
   },
   "maintenance": {
