@@ -169,3 +169,17 @@
 .detail > div { display: grid; gap: 2px; }
 .detail dt { font-size: 11.5px; color: var(--muted); }
 .detail dd { margin: 0; font-size: 14px; font-weight: 700; }
+
+/* ---------- one-hour edit window ---------- */
+.editbox { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; display: grid; gap: 14px; }
+.editbox__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.editbox__head b { display: block; font-size: 14.5px; }
+.editbox__head span { display: block; font-size: 12.5px; color: var(--muted); }
+.editbox__head .btn--sm { flex: 0 0 auto; }
+.editform { display: grid; gap: 13px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+.editform__total { font-size: 13px; color: var(--muted); text-align: center; }
+.editform__total b { color: var(--ink); font-size: 15px; }
+.editform__actions { display: grid; gap: 10px; }
+.editbox.is-open .editbox__head { padding-bottom: 2px; }
+.editbox .upload__box { min-height: 88px; }
+.editbox .upload__preview img { max-height: 160px; }
