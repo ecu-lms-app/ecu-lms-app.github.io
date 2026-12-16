@@ -7,6 +7,13 @@ let token = sessionStorage.getItem('mg_admin_token') || '';
 let orders = [];
 let filter = 'all';
 
+const BADGE = {
+  pending: { cls: 'badge--pending', label: 'جاري المراجعة' },
+  paid: { cls: 'badge--paid', label: 'تم التأكد من الدفع' },
+  unpaid: { cls: 'badge--unpaid', label: 'لم يتم استلام النقود' },
+};
+const badgeOf = (o) => BADGE[o && o.status] || BADGE.pending;
+
 let toastTimer;
 function toast(msg) {
   const t = $('#toast');
@@ -97,13 +104,15 @@ async function load() {
 }
 
 function render() {
-  const wait = orders.filter((o) => o.status !== 'paid').length;
+  const wait = orders.filter((o) => !o.status || o.status === 'pending').length;
   const paid = orders.filter((o) => o.status === 'paid').length;
+  const unpaid = orders.filter((o) => o.status === 'unpaid').length;
   $('#stWait').textContent = wait;
   $('#stPaid').textContent = paid;
+  $('#stUnpaid').textContent = unpaid;
   $('#stTotal').textContent = orders.length;
 
-  const list = orders.filter((o) => filter === 'all' || (filter === 'paid' ? o.status === 'paid' : o.status !== 'paid'));
+  const list = orders.filter((o) => filter === 'all' || (o.status || 'pending') === filter);
   const box = $('#orders');
   if (!list.length) {
     box.innerHTML = '<div class="empty">لا توجد طلبات في هذا القسم</div>';
@@ -123,7 +132,7 @@ function render() {
         <span class="order__no">${esc(o.no)}</span>
         <span class="order__price">${Number(o.price).toLocaleString('en-US')} ج.م</span>
       </span>
-      <span class="badge ${o.status === 'paid' ? 'badge--paid' : 'badge--pending'}">${o.status === 'paid' ? 'تم الدفع' : 'قيد المراجعة'}</span>
+      <span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>
     `;
     el.addEventListener('click', () => openSheet(o.no));
     box.appendChild(el);
@@ -166,7 +175,7 @@ async function openSheet(no) {
         <h2>${esc(o.no)}</h2>
         <button class="sheet__close" id="closeSheet" aria-label="إغلاق">✕</button>
       </div>
-      <span class="badge ${paid ? 'badge--paid' : 'badge--pending'}">${paid ? 'تم الدفع' : 'قيد المراجعة'}</span>
+      <span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>
       <img class="sheet__img" src="${o.image || ''}" alt="إثبات التحويل">
       <div class="kv">
         <div><dt>الطالب</dt><dd>${esc(o.name)}</dd></div>
@@ -180,29 +189,35 @@ async function openSheet(no) {
         <div class="wide"><dt>الدفع</dt><dd>${o.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي'} · من <span class="mono" dir="ltr">${esc(o.transfer)}</span></dd></div>
       </div>
       <div class="sheet__actions">
-        <button class="btn" id="togglePaid">${paid ? 'إرجاع إلى قيد المراجعة' : 'تأكيد استلام الدفع'}</button>
+        <button class="btn" id="setPaid"${paid ? ' disabled' : ''}>تأكيد استلام الدفع</button>
+        <button class="btn btn--danger" id="setUnpaid"${o.status === 'unpaid' ? ' disabled' : ''}>لم يتم استلام النقود</button>
+        ${o.status && o.status !== 'pending' ? '<button class="btn btn--ghost" id="setPending">إرجاع إلى جاري المراجعة</button>' : ''}
       </div>
       <p class="sheet__time">${paid ? 'تم التأكيد · ' + fmt(o.paid_at) : 'أُرسل · ' + fmt(o.created_at)}</p>
     `;
     $('#closeSheet').addEventListener('click', closeSheet);
-    $('#togglePaid').addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
-      btn.disabled = true;
-      btn.textContent = 'جارٍ الحفظ…';
+    const setStatus = async (status, okMsg) => {
+      const btn = $('#setPaid') && document.activeElement;
+      document.querySelectorAll('.sheet__actions .btn').forEach((b) => { b.disabled = true; });
       try {
         await api(`/api/admin/orders/${encodeURIComponent(o.no)}/status`, {
           method: 'POST',
-          body: JSON.stringify({ status: paid ? 'pending' : 'paid' }),
+          body: JSON.stringify({ status }),
         });
-        toast(paid ? 'أُعيد الطلب إلى حالة قيد المراجعة' : 'تم تأكيد استلام الدفع');
+        toast(okMsg);
         closeSheet();
         load();
       } catch {
         toast('تعذّر حفظ التغييرات');
-        btn.disabled = false;
-        btn.textContent = paid ? 'إرجاع إلى قيد المراجعة' : 'تأكيد استلام الدفع';
+        document.querySelectorAll('.sheet__actions .btn').forEach((b) => { b.disabled = false; });
       }
-    });
+    };
+    const bPaid = $('#setPaid');
+    const bUnpaid = $('#setUnpaid');
+    const bPending = $('#setPending');
+    if (bPaid) bPaid.addEventListener('click', () => setStatus('paid', 'تم التأكد من استلام الدفع'));
+    if (bUnpaid) bUnpaid.addEventListener('click', () => setStatus('unpaid', 'سُجّل أن النقود لم تُستلم'));
+    if (bPending) bPending.addEventListener('click', () => setStatus('pending', 'أُعيد الطلب إلى جاري المراجعة'));
   } catch {
     sheet.innerHTML = '<div class="sheet__bar"></div><div class="empty">تعذّر تحميل الطلب</div>';
   }
