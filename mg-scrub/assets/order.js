@@ -554,7 +554,7 @@ function readyBanner() {
   box.id = 'readyBanner';
   box.setAttribute('role', 'status');
   box.style.cssText = 'margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#eef6ff;color:#0b4a8f;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
-  box.innerHTML = '<span>📦 طلبك جاهز للاستلام من الكلية. اعرض كود التسليم عند الاستلام.</span>' +
+  box.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="18" height="18" style="color:var(--red);flex:0 0 auto"><path d="M12 3.5l7.5 4.2v8.6L12 20.5 4.5 16.3V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3"/><path d="M12 12v8.5"/></svg> <span>طلبك جاهز للاستلام من الكلية. اعرض كود التسليم عند الاستلام.</span></span>' +
     '<a class="btn btn--ghost btn--sm" href="https://wa.me/201212654956?text=' + encodeURIComponent('طلبي جاهز للاستلام، إمتى أقدر أستلمه؟') + '" target="_blank" rel="noopener">اسأل عن الموعد</a>';
   const card = $('#result');
   if (card) card.insertBefore(box, card.firstChild);
