@@ -170,6 +170,7 @@ async function load(reset = true) {
     total = Number(data.total || 0);
     counters = data.counters || {};
     maybeSound(data.orders || []);
+    if (typeof refreshInboxCounts === 'function') refreshInboxCounts();
     $('#lastSync').textContent = 'آخر تحديث · ' + fmt(new Date().toISOString());
     render();
     const more = $('#more');
@@ -991,6 +992,7 @@ async function openInbox(kind) {
 }
 
 async function refreshInboxCounts() {
+  if (!sessionStorage.getItem('mg_admin_token')) return;
   try {
     const [f, e] = await Promise.all([api('/api/admin/feedback'), api('/api/admin/errors')]);
     const fc = $('#feedbackCount'); const ec = $('#errorsCount');
