@@ -14,6 +14,19 @@ const BADGE = {
 };
 const badgeOf = (o) => BADGE[o && o.status] || BADGE.pending;
 
+const EDIT_LABEL = {
+  year: 'الفرقة', size: 'المقاس', sleeves: 'الأكمام', labcoat: 'نوع الطلب',
+  method: 'طريقة الدفع', transfer: 'رقم التحويل', phone: 'الهاتف', image: 'صورة التحويل',
+};
+const editVal = (field, v) => {
+  if (field === 'image') return 'صورة جديدة';
+  if (field === 'year') return { 1: 'الفرقة الأولى', 2: 'الفرقة الثانية' }[v] || '—';
+  if (field === 'sleeves') return v === 'with' ? 'بأكمام' : 'بدون أكمام';
+  if (field === 'labcoat') return v === true || v === 'true' ? 'سكرب + بالطو' : 'سكرب فقط';
+  if (field === 'method') return v === 'wallet' ? 'محفظة إلكترونية' : v === 'instapay' ? 'إنستاباي' : '—';
+  return v == null || v === '' ? '—' : String(v);
+};
+
 let toastTimer;
 function toast(msg) {
   const t = $('#toast');
@@ -126,7 +139,7 @@ function render() {
     el.innerHTML = `
       <span class="order__main">
         <span class="order__name">${esc(o.name)}</span>
-        <span class="order__meta">${esc(o.size)} · ${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'} · ${fmt(o.created_at)}</span>
+        <span class="order__meta">${esc(o.size)} · ${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'} · ${fmt(o.created_at)}${o.updated_at ? ' · عُدّل' : ''}</span>
       </span>
       <span class="order__side">
         <span class="order__no">${esc(o.no)}</span>
@@ -188,6 +201,13 @@ async function openSheet(no) {
         <div><dt>الإجمالي</dt><dd>${Number(o.price).toLocaleString('en-US')} ج.م</dd></div>
         <div class="wide"><dt>الدفع</dt><dd>${o.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي'} · من <span class="mono" dir="ltr">${esc(o.transfer)}</span></dd></div>
       </div>
+      ${(o.edits && o.edits.length) ? `<div class="edits">
+        <b>تعديلات الطالب (${o.edits.length})</b>
+        ${o.edits.map((e) => `<div class="edits__row">
+          <span>${fmt(e.at)}</span>
+          <ul>${e.changes.map((c) => `<li><i>${EDIT_LABEL[c.field] || c.field}</i> ${esc(editVal(c.field, c.from))} ← ${esc(editVal(c.field, c.to))}</li>`).join('')}</ul>
+        </div>`).join('')}
+      </div>` : ''}
       <div class="sheet__actions">
         <button class="btn" id="setPaid"${paid ? ' disabled' : ''}>تأكيد استلام الدفع</button>
         <button class="btn btn--danger" id="setUnpaid"${o.status === 'unpaid' ? ' disabled' : ''}>لم يتم استلام النقود</button>
