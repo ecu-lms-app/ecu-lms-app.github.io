@@ -13,18 +13,41 @@
 <link rel="stylesheet" href="assets/base.css?v=9">
 <link rel="stylesheet" href="assets/app.css?v=9">
 <style>
-  .doc { max-width: 640px; margin: 0 auto; padding: 22px 18px 60px; }
-  .doc h1 { font-size: 24px; margin: 16px 0 6px; }
-  .doc p.lead { color: #666; font-size: 14.5px; line-height: 1.8; margin: 0 0 18px; }
-  .fbcard { background:#fff; border:1px solid #ececec; border-radius:18px; padding:18px; }
-  .fbcard .field + .field { margin-top: 12px; }
-  .fbcard label { display:block; font-size:13.5px; font-weight:700; margin-bottom:6px; }
-  .seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; background:#f4f4f4; border-radius:12px; padding:4px; }
-  .seg button { border:0; background:none; padding:11px 6px; border-radius:9px; font:inherit; font-weight:700; font-size:14px; cursor:pointer; color:#555; }
-  .seg button.on { background:#cc0000; color:#fff; }
-  .ok { background:#e8f7ee; color:#0a7a3d; border-radius:14px; padding:14px; font-weight:700; margin-top:14px; }
-  .err { color:#c00; font-size:13px; margin-top:8px; }
-  textarea.input { min-height: 120px; resize: vertical; padding: 12px; }
+  .doc { max-width: 640px; margin: 0 auto; padding: 26px 18px 72px; }
+  .doc .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .02em; }
+  .doc h1 { font-size: 26px; line-height: 1.25; letter-spacing: -.2px; margin: 20px 0 8px; }
+  .doc p.lead { color: #5c5c5c; font-size: 15px; line-height: 1.85; margin: 0 0 22px; max-width: 34em; }
+  .fbcard {
+    background: #fff; border: 1px solid #f1eeee; border-radius: 22px;
+    padding: 22px 20px 20px; box-shadow: 0 18px 44px -30px rgba(11, 21, 18, .45);
+  }
+  .fbcard .field + .field { margin-top: 16px; }
+  .fbcard label { display: block; font-size: 13px; font-weight: 700; color: #2b2b2b; margin-bottom: 8px; letter-spacing: .01em; }
+  .fbcard .input {
+    height: 50px; border-radius: 14px; border: 1px solid #e9e6e6; background: #fbfafa;
+    padding: 0 14px; font-size: 15px; transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .fbcard .input::placeholder { color: #a8a3a3; }
+  .fbcard .input:focus {
+    outline: none; border-color: #cc0000; background: #fff;
+    box-shadow: 0 0 0 4px rgba(204, 0, 0, .08);
+  }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: #f6f3f3; border-radius: 14px; padding: 4px; }
+  .seg button {
+    border: 0; background: none; padding: 12px 6px; border-radius: 11px; font: inherit;
+    font-weight: 700; font-size: 14.5px; cursor: pointer; color: #6b6b6b;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .seg button.on { background: #cc0000; color: #fff; box-shadow: 0 8px 18px -10px rgba(204, 0, 0, .8); }
+  .fbcard .btn {
+    width: 100%; height: 52px; border-radius: 14px; font-size: 15.5px; font-weight: 800;
+    box-shadow: 0 16px 30px -18px rgba(204, 0, 0, .75); transition: transform .14s ease, box-shadow .14s ease;
+  }
+  .fbcard .btn:active { transform: translateY(1px); box-shadow: 0 8px 18px -14px rgba(204, 0, 0, .8); }
+  .ok { background: #ecf8f1; color: #0a7a3d; border-radius: 16px; padding: 16px 18px; font-weight: 700; margin-top: 16px; }
+  .err { color: #c00; font-size: 13px; margin-top: 10px; }
+  textarea.input { min-height: 132px; resize: vertical; padding: 14px; line-height: 1.7; }
+  .doc .foot__links { margin-top: 26px; }
 
 /* ---------- text and image protection (deterrence, not prevention) ---------- */
 html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -70,7 +93,10 @@ img { pointer-events: none; }
     <button class="btn" type="submit" id="fbSend" style="margin-top:14px;width:100%">إرسال</button>
   </form>
   <div class="ok" id="fbOk" hidden>وصلت رسالتك، وهنرجعلك في أقرب وقت. شكرًا.</div>
-  <p style="margin-top:18px"><a href="./">رجوع للطلب</a> · <a href="terms.html">الشروط والاسترجاع</a></p>
+  <nav class="foot__links" aria-label="روابط">
+    <a class="foot__link" href="./">رجوع للطلب</a>
+    <a class="foot__link" href="terms.html">الشروط والاسترجاع</a>
+  </nav>
 </main>
 <script src="assets/feedback.js?v=1" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
