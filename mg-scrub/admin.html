@@ -731,6 +731,20 @@ h1, h2 { color: var(--red); }
 .filters--more { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 .input--sm { height:38px; padding:0 10px; font-size:13px; border-radius:10px; }
 .filters__date { display:flex; align-items:center; gap:6px; font-size:12.5px; color:#666; }
+
+/* header actions: one line each, scrollable strip on a phone (no clipping) */
+.dash__head { flex-wrap: wrap; }
+.dash__acts { min-width: 0; max-width: 100%; }
+@media (max-width: 560px) {
+  .dash__head { align-items: flex-start; }
+  .dash__acts {
+    width: 100%; justify-content: flex-start; flex-wrap: nowrap;
+    overflow-x: auto; overflow-y: hidden; padding-bottom: 4px;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .dash__acts::-webkit-scrollbar { display: none; }
+  .dash__acts .btn { flex: 0 0 auto; white-space: nowrap; }
+}
 </style>
 </head>
 <body>
