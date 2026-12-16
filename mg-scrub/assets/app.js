@@ -3,21 +3,6 @@ const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-/* ---------- entrance reveals ---------- */
-const io = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((e, i) => {
-      if (e.isIntersecting) {
-        const el = e.target;
-        setTimeout(() => el.classList.add('is-in'), Math.min(i * 70, 210));
-        io.unobserve(el);
-      }
-    });
-  },
-  { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-);
-$$('.reveal').forEach((el) => io.observe(el));
-
 /* ---------- toast ---------- */
 let toastTimer;
 function toast(msg) {
@@ -58,7 +43,7 @@ $$('[data-copy]').forEach((btn) => {
       await navigator.clipboard.writeText(btn.dataset.copy);
       toast('تم نسخ الرقم');
     } catch {
-      toast('انسخ الرقم يدويًا: ' + btn.dataset.copy);
+      toast('يُرجى نسخ الرقم يدويًا: ' + btn.dataset.copy);
     }
   });
 });
@@ -88,14 +73,14 @@ async function compress(file) {
 fileInput.addEventListener('change', async () => {
   const file = fileInput.files && fileInput.files[0];
   if (!file) return;
-  if (!file.type.startsWith('image/')) return toast('اختر صورة صحيحة');
+  if (!file.type.startsWith('image/')) return toast('يُرجى اختيار ملف صورة صالح');
   try {
     imageData = await compress(file);
     $('#preview').src = imageData;
     upload.classList.add('has-file');
     setError('image', '');
   } catch {
-    toast('تعذر قراءة الصورة، جرّب صورة أخرى');
+    toast('تعذّرت قراءة الصورة، يُرجى اختيار صورة أخرى');
   }
 });
 
@@ -119,28 +104,28 @@ function validate() {
   let ok = true;
   const fail = (f, m) => { setError(f, m); ok = false; };
 
-  if (v('#name').length < 3) fail('name', 'اكتب الاسم بالكامل');
+  if (v('#name').length < 3) fail('name', 'يُرجى كتابة الاسم بالكامل');
   else setError('name', '');
 
-  if (!/^01\d{9}$/.test(v('#phone').replace(/[\s-]/g, ''))) fail('phone', 'رقم مكوّن من 11 رقمًا يبدأ بـ 01');
+  if (!/^01\d{9}$/.test(v('#phone').replace(/[\s-]/g, ''))) fail('phone', 'رقم الهاتف يجب أن يتكوّن من 11 رقمًا ويبدأ بـ 01');
   else setError('phone', '');
 
-  if (!/^\d{4,12}$/.test(v('#code'))) fail('code', 'الكود الجامعي أرقام فقط');
+  if (!/^\d{4,12}$/.test(v('#code'))) fail('code', 'الكود الجامعي يتكوّن من أرقام فقط');
   else setError('code', '');
 
-  if (!v('#year')) fail('year', 'اختر الفرقة الدراسية');
+  if (!v('#year')) fail('year', 'اختيار الفرقة الدراسية');
   else setError('year', '');
 
-  if (!$('input[name="size"]:checked')) fail('size', 'اختر المقاس');
+  if (!$('input[name="size"]:checked')) fail('size', 'يُرجى اختيار المقاس');
   else setError('size', '');
 
   const method = $('input[name="method"]:checked').value;
   const transfer = v('#transfer').replace(/\s/g, '');
-  if (method === 'wallet' && !/^01\d{9}$/.test(transfer)) fail('transfer', 'رقم محفظة مكوّن من 11 رقمًا');
-  else if (method === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transfer)) fail('transfer', 'أدخل رقم أو عنوان إنستاباي');
+  if (method === 'wallet' && !/^01\d{9}$/.test(transfer)) fail('transfer', 'رقم المحفظة يجب أن يتكوّن من 11 رقمًا');
+  else if (method === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transfer)) fail('transfer', 'يُرجى إدخال رقم أو عنوان إنستاباي');
   else setError('transfer', '');
 
-  if (!imageData) fail('image', 'أرفق صورة إثبات التحويل');
+  if (!imageData) fail('image', 'يُرجى إرفاق صورة إثبات التحويل');
   else setError('image', '');
 
   return ok;
@@ -182,11 +167,15 @@ form.addEventListener('submit', async (e) => {
     if (!res.ok || !data.ok) {
       if (data.errors) {
         Object.entries(data.errors).forEach(([k, m]) => setError(k, m));
-        toast('راجع الحقول المطلوبة');
+        toast('يُرجى مراجعة الحقول المطلوبة');
+      } else if (data.error === 'code_used') {
+        setError('code', 'هذا الكود الجامعي مسجَّل بطلب سابق، ولا يُسمح بأكثر من طلب واحد لكل كود');
+        toast('هذا الكود الجامعي مسجَّل بطلب سابق');
+        document.querySelector('[data-field="code"]').scrollIntoView({ block: 'center' });
       } else if (data.error === 'rate_limited') {
-        toast('محاولات كثيرة، انتظر قليلًا ثم أعد المحاولة');
+        toast('تجاوزت عدد المحاولات المسموح به، يُرجى المحاولة لاحقًا');
       } else {
-        toast('تعذر إرسال الطلب، حاول مرة أخرى');
+        toast('تعذّر إرسال الطلب، يُرجى المحاولة مرة أخرى');
       }
       btn.disabled = false;
       btn.textContent = 'إرسال الطلب';
@@ -216,7 +205,7 @@ form.addEventListener('submit', async (e) => {
       }, 120 + i * 80);
     });
   } catch {
-    toast('لا يوجد اتصال، تحقق من الإنترنت');
+    toast('تعذّر الاتصال بالشبكة، يُرجى التحقق من الاتصال');
     btn.disabled = false;
     btn.textContent = 'إرسال الطلب';
   }
