@@ -222,3 +222,6 @@
 .log__ico svg { width: 15px; height: 15px; }
 
 .sheet__close svg { width: 16px; height: 16px; }
+
+.scan__close, .find__close { display: grid; place-items: center; }
+.scan__close svg, .find__close svg { width: 16px; height: 16px; }
