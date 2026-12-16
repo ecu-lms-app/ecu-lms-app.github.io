@@ -115,7 +115,7 @@ function validate() {
   if (!/^\d{4,12}$/.test(v('#code'))) fail('code', 'الكود الجامعي يتكوّن من أرقام فقط');
   else setError('code', '');
 
-  if (!v('#year')) fail('year', 'اختيار الفرقة الدراسية');
+  if (!$('input[name="year"]:checked')) fail('year', 'اختيار الفرقة الدراسية');
   else setError('year', '');
 
   if (!$('input[name="size"]:checked')) fail('size', 'يُرجى اختيار المقاس');
@@ -150,7 +150,7 @@ form.addEventListener('submit', async (e) => {
     name: $('#name').value.trim(),
     phone: $('#phone').value.trim(),
     code: $('#code').value.trim(),
-    year: $('#year').value,
+    year: $('input[name="year"]:checked').value,
     size: $('input[name="size"]:checked').value,
     sleeves: $('input[name="sleeves"]:checked').value,
     labcoat: $('input[name="labcoat"]:checked').value === 'true',
@@ -205,7 +205,7 @@ form.addEventListener('submit', async (e) => {
 });
 
 /* clear a field error as soon as it is edited */
-$$('.input, .select').forEach((el) => {
+$$('.input').forEach((el) => {
   el.addEventListener('input', () => {
     const wrap = el.closest('[data-field]');
     if (wrap && wrap.classList.contains('is-error')) setError(wrap.dataset.field, '');
