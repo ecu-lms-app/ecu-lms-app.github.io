@@ -75,13 +75,13 @@
       const y = off + r * cell;
       const s = 7 * cell;
       g.fillStyle = RED;
-      rr(g, x + cell * 0.12, y + cell * 0.12, s - cell * 0.24, s - cell * 0.24, cell * 1.7);
+      rr(g, x + cell * 0.1, y + cell * 0.1, s - cell * 0.2, s - cell * 0.2, cell * 1.35);
       g.fill();
       g.fillStyle = '#ffffff';
-      rr(g, x + cell, y + cell, s - 2 * cell, s - 2 * cell, cell * 1.15);
+      rr(g, x + cell, y + cell, s - 2 * cell, s - 2 * cell, cell * 0.95);
       g.fill();
       g.fillStyle = RED;
-      rr(g, x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, cell * 0.9);
+      rr(g, x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, cell * 0.75);
       g.fill();
     };
     finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
