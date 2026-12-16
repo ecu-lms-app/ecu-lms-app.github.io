@@ -59,12 +59,14 @@
           </div>
         </div>
         <div class="field" data-field="year">
-          <label for="year">الفرقة الدراسية <span class="req">*</span></label>
-          <select class="select" id="year" name="year" required>
-            <option value="" selected disabled>اختيار الفرقة</option>
-            <option value="1">الفرقة الأولى</option>
-            <option value="2">الفرقة الثانية</option>
-          </select>
+          <label>الفرقة الدراسية <span class="req">*</span></label>
+          <div class="seg" data-seg="year" role="radiogroup" aria-label="الفرقة الدراسية">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <input type="radio" id="year-1" name="year" value="1">
+            <label for="year-1">الفرقة الأولى</label>
+            <input type="radio" id="year-2" name="year" value="2">
+            <label for="year-2">الفرقة الثانية</label>
+          </div>
           <span class="err" data-err></span>
         </div>
       </div>
@@ -217,6 +219,6 @@
 </main>
 
 <div class="toast" id="toast"></div>
-<script src="assets/app.js?v=8" defer></script>
+<script src="assets/app.js?v=9" defer></script>
 </body>
 </html>
