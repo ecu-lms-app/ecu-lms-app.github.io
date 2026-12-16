@@ -1,5 +1,12 @@
 /* MG SCRUB — student order page */
 const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
+const STATUS = {
+  pending: { label: 'جاري المراجعة', tone: 'pending' },
+  paid: { label: 'تم التأكد من الدفع', tone: 'paid' },
+  unpaid: { label: 'لم يتم استلام النقود', tone: 'unpaid' },
+};
+const statusOf = (o) => STATUS[o && o.status] || STATUS.pending;
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -235,7 +242,7 @@ $$('[data-copy]').forEach((btn) => {
 /* ---------- save the QR and the card ---------- */
 $('#saveQr').addEventListener('click', async () => {
   if (!lastQr || !lastOrder) return toast('يُرجى إرسال الطلب أولًا');
-  const paid = lastOrder.status === 'paid';
+  const st = statusOf(lastOrder);
   toast('جارٍ تجهيز الصور…');
-  await MGQr.save(lastQr, lastOrder, paid ? 'تم استلام الدفع' : 'قيد المراجعة', paid ? 'paid' : 'pending', toast);
+  await MGQr.save(lastQr, lastOrder, st.label, st.tone, toast);
 });
