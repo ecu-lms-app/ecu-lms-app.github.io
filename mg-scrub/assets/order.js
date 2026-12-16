@@ -556,11 +556,8 @@ if (notifBtn) {
   });
 }
 
-/* ---------- aggregate counters ---------- */
+
+/* ---------- aggregate counters: page opens and order completions, no cookies, no identifiers ---------- */
 try {
-  const k = 'mg_seen_' + new Date().toISOString().slice(0, 10);
-  if (!sessionStorage.getItem(k)) {
-    sessionStorage.setItem(k, '1');
-    fetch(API + '/api/metrics', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'view' }), keepalive: true }).catch(() => {});
-  }
+  fetch(API + '/api/metrics', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'view' }), keepalive: true }).catch(() => {});
 } catch {}
