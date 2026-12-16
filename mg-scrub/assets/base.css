@@ -113,8 +113,9 @@ h1, h2, h3 { line-height: 1.35; }
 .seg__thumb {
   position: absolute; z-index: 1; top: 4px; bottom: 4px; right: 4px; width: calc(50% - 4px);
   background: var(--red); border-radius: 10px; box-shadow: 0 3px 10px -4px rgba(204, 0, 0, 0.55);
-  transition: transform 0.18s ease;
+  opacity: 0; transition: transform 0.18s ease, opacity 0.12s ease;
 }
+.seg[data-on="1"] .seg__thumb { opacity: 1; }
 .seg[data-active="1"] .seg__thumb { transform: translateX(-100%); }
 
 /* ---------- chips (sizes) ---------- */
