@@ -22,6 +22,7 @@ $$('.seg').forEach((seg) => {
   const sync = () => {
     const idx = inputs.findIndex((i) => i.checked);
     seg.dataset.active = String(Math.max(idx, 0));
+    seg.dataset.on = idx >= 0 ? '1' : '0';
   };
   inputs.forEach((i) => i.addEventListener('change', sync));
   sync();
