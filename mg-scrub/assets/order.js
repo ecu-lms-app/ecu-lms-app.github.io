@@ -1,5 +1,12 @@
 /* MG SCRUB — order tracking */
 const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
+const STATUS = {
+  pending: { label: 'جاري المراجعة', tone: 'pending' },
+  paid: { label: 'تم التأكد من الدفع', tone: 'paid' },
+  unpaid: { label: 'لم يتم استلام النقود', tone: 'unpaid' },
+};
+const statusOf = (o) => STATUS[o && o.status] || STATUS.pending;
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const KEY = 'mgscrub_track';
@@ -57,10 +64,12 @@ function render(data) {
   const o = data.order;
   $('#oNo').textContent = o.no;
   $('#oRef').textContent = o.ref;
-  const paid = o.status === 'paid';
+  const st = statusOf(o);
+  const paid = st.tone === 'paid';
   const pill = $('#pill');
-  pill.className = 'status-pill ' + (paid ? 'status-pill--paid' : 'status-pill--pending');
-  $('#pillText').textContent = paid ? 'تم استلام الدفع' : 'قيد المراجعة';
+  pill.className = 'status-pill status-pill--' + st.tone;
+  $('#pillText').textContent = st.label;
+  $('#support').hidden = st.tone !== 'unpaid';
   $('#tlDate').textContent = fmt(o.created_at);
   $('#tl2').classList.toggle('tl--done', paid);
   $('#dItems').textContent = o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط';
@@ -167,7 +176,7 @@ $$('[data-copy]').forEach((btn) => {
 /* save the QR and the card */
 $('#saveQr').addEventListener('click', async () => {
   if (!lastQr || !lastOrder) return toast('لا يوجد طلب لعرضه');
-  const paid = lastOrder.status === 'paid';
+  const st = statusOf(lastOrder);
   toast('جارٍ تجهيز الصور…');
-  await MGQr.save(lastQr, lastOrder, paid ? 'تم استلام الدفع' : 'قيد المراجعة', paid ? 'paid' : 'pending', toast);
+  await MGQr.save(lastQr, lastOrder, st.label, st.tone, toast);
 });
