@@ -218,11 +218,12 @@ img, svg.logo { -webkit-user-drag: none; user-drag: none; }
 img { pointer-events: none; }
 @media print { html, body { -webkit-user-select: text; user-select: text; } }
 
-.foot__links { margin-top: 10px; display: flex; gap: 4px 18px; justify-content: center; flex-wrap: wrap; }
+.foot__links { margin-top: 10px; display: flex; gap: 0 10px; justify-content: center; flex-wrap: nowrap; }
 .foot__link {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 6px 4px; background: none; border: 0;
-  color: var(--red); font: inherit; font-weight: 700; font-size: 14px;
-  text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  min-height: 44px; padding: 6px 2px; background: none; border: 0;
+  color: var(--red); font: inherit; font-weight: 700; font-size: 12.5px;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
 }
 .foot__link:active { opacity: .65; }
