@@ -64,7 +64,6 @@ function render(data) {
   $('#rMethod').textContent = o.method === 'instapay' ? 'إنستاباي' : 'محفظة إلكترونية';
   $('#rDate').textContent = fmt(o.created_at);
   $('#rDelivery').textContent = o.delivered_at ? 'تم التسليم · ' + fmt(o.delivered_at) : 'لم يُسلَّم بعد';
-  $('#rHandover').textContent = o.delivery_code || '—';
   const box = $('#qrBox');
   box.innerHTML = '';
   const cv = MGQr.canvas(data.qr, 520);

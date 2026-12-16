@@ -92,8 +92,15 @@ function render(data) {
   $('#dPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
   const dc = $('#deliveryCode');
   if (dc) {
-    dc.textContent = o.delivery_code || '—';
-    $('#deliveryBox').hidden = !o.delivery_code;
+    dc.textContent = '—';
+    $('#deliveryBox').hidden = true;
+    fetch(API + '/api/orders/handover', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ no: o.no, ref: o.ref, code: o.code }),
+    }).then((r) => r.json()).then((j) => {
+      if (j && j.ok && j.delivery_code) { dc.textContent = j.delivery_code; $('#deliveryBox').hidden = false; }
+    }).catch(() => {});
   }
   const rl = $('#receiptLink');
   if (rl) rl.href = `receipt.html?no=${encodeURIComponent(o.no)}&ref=${encodeURIComponent(o.ref)}&code=${encodeURIComponent(o.code)}`;
