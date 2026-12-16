@@ -387,13 +387,14 @@ async function handleCode(text) {
       return;
     }
     scanHint.textContent = 'تم قراءة الرمز';
+    scanView.classList.add('is-result');
     orderCard(data.order, scanResult);
     const again = document.createElement('button');
     again.type = 'button';
     again.className = 'btn btn--ghost';
     again.style.marginTop = '10px';
     again.textContent = 'مسح طلب آخر';
-    again.addEventListener('click', () => { scanResult.hidden = true; startCamera(); });
+    again.addEventListener('click', () => { scanResult.hidden = true; scanView.classList.remove('is-result'); startCamera(); });
     scanResult.appendChild(again);
   } catch {
     scanHint.textContent = 'تعذّر التحقق، يُرجى المحاولة مرة أخرى';
@@ -427,6 +428,7 @@ async function scanLoop() {
 
 async function startCamera() {
   scanResult.hidden = true;
+  scanView.classList.remove('is-result');
   scanHint.textContent = 'جارٍ تشغيل الكاميرا…';
   const tries = [
     { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
