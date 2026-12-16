@@ -88,3 +88,13 @@
 /* ---------- skeleton ---------- */
 .sk { border-radius: var(--r-lg); height: 84px; background: linear-gradient(100deg, #efece2 30%, #f7f4ec 50%, #efece2 70%); background-size: 220% 100%; animation: shimmer 1.3s infinite linear; }
 @keyframes shimmer { to { background-position: -120% 0; } }
+
+/* ---------- student edits ---------- */
+.edits { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; margin: 0 0 14px; background: #fffdf7; }
+.edits > b { display: block; font-size: 13px; margin-bottom: 8px; color: var(--ink-2); }
+.edits__row { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line-2); }
+.edits__row:first-of-type { border-top: 0; }
+.edits__row > span { font-size: 11.5px; color: var(--muted); }
+.edits__row ul { margin: 0; padding-inline-start: 16px; display: grid; gap: 3px; }
+.edits__row li { font-size: 13px; }
+.edits__row i { font-style: normal; color: var(--muted); }
