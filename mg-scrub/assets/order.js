@@ -3,6 +3,8 @@ const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const KEY = 'mgscrub_track';
+let lastQr = null;
+let lastOrder = null;
 
 let toastTimer;
 function toast(msg) {
@@ -65,7 +67,14 @@ function render(data) {
   $('#dSize').textContent = o.size;
   $('#dSleeves').textContent = o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
   $('#dPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
-  $('#qrBox').innerHTML = data.qr_svg;
+  lastQr = data.qr;
+  lastOrder = data.order;
+  const box = $('#qrBox');
+  const cv = MGQr.canvas(data.qr, 720);
+  cv.className = 'qr__canvas';
+  cv.setAttribute('aria-label', 'رمز التحقق');
+  box.innerHTML = '';
+  box.appendChild(cv);
 
   $('#lookupForm').hidden = true;
   $('#result').hidden = false;
@@ -144,3 +153,21 @@ if (saved) {
   $('#ref').value = pRef;
   lookup(pNo, pRef, pCode, true).then((ok) => { if (!ok) showForm(); });
 }
+
+/* copy the codes */
+$$('[data-copy]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const v = $('#' + btn.dataset.copy).textContent.trim();
+    if (!v || v === '—') return;
+    const msg = await MGQr.copyText(v, btn.dataset.copy === 'oNo' ? 'تم نسخ رقم الطلب' : 'تم نسخ الرقم المرجعي');
+    toast(msg);
+  });
+});
+
+/* save the QR and the card */
+$('#saveQr').addEventListener('click', async () => {
+  if (!lastQr || !lastOrder) return toast('لا يوجد طلب لعرضه');
+  const paid = lastOrder.status === 'paid';
+  toast('جارٍ تجهيز الصور…');
+  await MGQr.save(lastQr, lastOrder, paid ? 'تم استلام الدفع' : 'قيد المراجعة', paid ? 'paid' : 'pending', toast);
+});
