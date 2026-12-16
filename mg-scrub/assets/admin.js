@@ -1008,6 +1008,35 @@ async function refreshInboxCounts() {
   } catch {}
 }
 
+/* ---------- admin action log ---------- */
+const AUDIT_LABEL = {
+  login: 'دخول', login_failed: 'محاولة دخول فاشلة', logout_all: 'خروج من كل الأجهزة',
+  status: 'تغيير حالة', deliver: 'تسجيل تسليم', undeliver: 'إلغاء تسليم',
+  delete_order: 'حذف طلب', purge_image: 'حذف صورة تحويل', export_csv: 'تصدير ملف الطلبات',
+  wipe: 'محو المتجر', backup: 'نسخة احتياطية', restore: 'استعادة نسخة'
+};
+async function openAudit() {
+  sheet.innerHTML = '<div class="sheet__bar"></div><div class="sk" style="height:200px"></div>';
+  sheetWrap.classList.add('is-on');
+  document.body.style.overflow = 'hidden';
+  try {
+    const data = await api('/api/admin/audit?limit=150');
+    const items = data.entries || [];
+    sheet.innerHTML = `<div class="sheet__bar"></div>
+      <div class="sheet__head"><h2>سجل الإجراءات</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+      ${items.length ? items.map((it) => `<div class="edits__row" style="margin-bottom:8px">
+          <b>${esc(AUDIT_LABEL[it.action] || it.action)}${it.no ? ' · <span class="mono" dir="ltr">' + esc(it.no) + '</span>' : ''}</b>
+          <span>${fmt(it.at)} · ${esc(it.by || '')}${it.status ? ' · ' + esc(it.status) : ''}${it.count != null ? ' · ' + it.count : ''}${it.deleted != null ? ' · ' + it.deleted : ''}</span>
+        </div>`).join('') : '<div class="empty">لا يوجد سجل بعد</div>'}`;
+    $('#closeSheet').addEventListener('click', closeSheet);
+  } catch {
+    toast('تعذّر تحميل السجل');
+    closeSheet();
+  }
+}
+const auditBtn = $('#auditBtn');
+if (auditBtn) auditBtn.addEventListener('click', openAudit);
+
 const fbBtn = $('#feedbackBtn');
 if (fbBtn) fbBtn.addEventListener('click', () => openInbox('feedback'));
 const errBtn = $('#errorsBtn');
