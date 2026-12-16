@@ -139,7 +139,7 @@ function render() {
     el.innerHTML = `
       <span class="order__main">
         <span class="order__name">${esc(o.name)}</span>
-        <span class="order__meta">${esc(o.size)} · ${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'} · ${fmt(o.created_at)}${o.updated_at ? ' · عُدّل' : ''}</span>
+        <span class="order__meta">${esc(o.size)} · ${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'} · ${fmt(o.created_at)}${o.updated_at ? ' · عُدّل' : ''}${o.delivered_at ? ' · سُلّم' : ''}</span>
       </span>
       <span class="order__side">
         <span class="order__no">${esc(o.no)}</span>
@@ -189,6 +189,7 @@ async function openSheet(no) {
         <button class="sheet__close" id="closeSheet" aria-label="إغلاق">✕</button>
       </div>
       <span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>
+      ${o.delivered_at ? '<span class="badge badge--delivered">تم التسليم</span>' : ''}
       <img class="sheet__img" src="${o.image || ''}" alt="إثبات التحويل">
       <div class="kv">
         <div><dt>الطالب</dt><dd>${esc(o.name)}</dd></div>
@@ -212,6 +213,9 @@ async function openSheet(no) {
         <button class="btn" id="setPaid"${paid ? ' disabled' : ''}>تأكيد استلام الدفع</button>
         <button class="btn btn--danger" id="setUnpaid"${o.status === 'unpaid' ? ' disabled' : ''}>لم يتم استلام النقود</button>
         ${o.status && o.status !== 'pending' ? '<button class="btn btn--ghost" id="setPending">إرجاع إلى جاري المراجعة</button>' : ''}
+        ${o.delivered_at
+          ? '<button class="btn btn--ghost" id="toggleDeliver">إلغاء تسجيل التسليم</button>'
+          : '<button class="btn btn--ghost" id="toggleDeliver">تم التسليم</button>'}
       </div>
       <p class="sheet__time">${paid ? 'تم التأكيد · ' + fmt(o.paid_at) : 'أُرسل · ' + fmt(o.created_at)}</p>
     `;
@@ -237,6 +241,26 @@ async function openSheet(no) {
     if (bPaid) bPaid.addEventListener('click', () => setStatus('paid', 'تم التأكد من استلام الدفع'));
     if (bUnpaid) bUnpaid.addEventListener('click', () => setStatus('unpaid', 'سُجّل أن النقود لم تُستلم'));
     if (bPending) bPending.addEventListener('click', () => setStatus('pending', 'أُعيد الطلب إلى جاري المراجعة'));
+    const bDeliver = $('#toggleDeliver');
+    if (bDeliver) bDeliver.addEventListener('click', async () => {
+      const wantDelivered = !o.delivered_at;
+      bDeliver.disabled = true;
+      bDeliver.textContent = 'جارٍ الحفظ…';
+      try {
+        const res = await api(`/api/admin/orders/${encodeURIComponent(o.no)}/deliver`, {
+          method: 'POST',
+          body: JSON.stringify({ delivered: wantDelivered }),
+        });
+        if (!res.ok) throw new Error('failed');
+        toast(wantDelivered ? 'تم تسجيل تسليم الطلب' : 'أُلغي تسجيل التسليم');
+        closeSheet();
+        load();
+      } catch {
+        toast('تعذّر حفظ التسليم');
+        bDeliver.disabled = false;
+        bDeliver.textContent = wantDelivered ? 'تم التسليم' : 'إلغاء تسجيل التسليم';
+      }
+    });
   } catch {
     sheet.innerHTML = '<div class="sheet__bar"></div><div class="empty">تعذّر تحميل الطلب</div>';
   }
@@ -245,3 +269,258 @@ async function openSheet(no) {
 
 /* ---------- boot ---------- */
 if (token) { showDash(); load(); } else { showAuth(); }
+
+/* ---------- scan & find ---------- */
+const scanView = $('#scanView');
+const findView = $('#findView');
+const video = $('#scanVideo');
+const scanHint = $('#scanHint');
+const scanResult = $('#scanResult');
+const findResult = $('#findResult');
+
+let stream = null;
+let scanTimer = null;
+let detector = null;
+let jsqrPromise = null;
+let scanning = false;
+let cardTimer = null;
+
+const loadJsQr = () => {
+  if (window.jsQR) return Promise.resolve(window.jsQR);
+  if (jsqrPromise) return jsqrPromise;
+  jsqrPromise = new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = 'assets/jsqr.min.js';
+    el.onload = () => resolve(window.jsQR);
+    el.onerror = () => reject(new Error('jsqr'));
+    document.head.appendChild(el);
+  });
+  return jsqrPromise;
+};
+
+const stopCamera = () => {
+  scanning = false;
+  clearTimeout(scanTimer);
+  scanTimer = null;
+  if (stream) {
+    stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+  }
+  if (video) video.srcObject = null;
+};
+
+const deliverBadge = (o) => (o && o.delivered_at
+  ? '<span class="badge badge--delivered">تم التسليم</span>'
+  : '<span class="badge badge--pending">لم يُسلَّم</span>');
+
+function orderCard(o, host) {
+  const paid = o.status === 'paid';
+  const delivered = !!o.delivered_at;
+  host.hidden = false;
+  host.innerHTML = `
+    <div class="deliver-card">
+      <h3>
+        <span>${esc(o.name)}</span>
+        <span class="badges">${badgeOf(o).cls ? `<span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>` : ''}${deliverBadge(o)}</span>
+      </h3>
+      <dl class="rows">
+        <div><dt>رقم الطلب</dt><dd class="mono">${esc(o.no)}</dd></div>
+        <div><dt>الرقم المرجعي</dt><dd class="mono">${esc(o.ref)}</dd></div>
+        <div><dt>الكود الجامعي</dt><dd class="mono">${esc(o.code)}</dd></div>
+        <div><dt>الهاتف</dt><dd class="mono"><a href="tel:${esc(o.phone)}" dir="ltr">${esc(o.phone)}</a></dd></div>
+        <div><dt>الفرقة</dt><dd>${esc(editVal('year', o.year))}</dd></div>
+        <div><dt>المقاس</dt><dd>${esc(o.size)}</dd></div>
+        <div><dt>الأكمام</dt><dd>${esc(editVal('sleeves', o.sleeves))}</dd></div>
+        <div><dt>نوع الطلب</dt><dd>${esc(editVal('labcoat', o.labcoat))}</dd></div>
+        <div><dt>الإجمالي</dt><dd>${Number(o.price).toLocaleString('en-US')} ج.م</dd></div>
+        <div><dt>طريقة الدفع</dt><dd>${esc(editVal('method', o.method))}</dd></div>
+      </dl>
+      ${!paid ? '<p class="warn">هذا الطلب لم يُؤكَّد استلام دفعه بعد. يُرجى التحقق قبل التسليم.</p>' : ''}
+      ${delivered ? `<p class="ok">تم تسجيل التسليم في ${fmt(o.delivered_at)}</p>` : ''}
+      <div class="actions">
+        ${delivered
+          ? '<button class="btn btn--ghost" type="button" data-undo>إلغاء تسجيل التسليم</button>'
+          : '<button class="btn" type="button" data-deliver>تم التسليم</button>'}
+      </div>
+    </div>
+  `;
+  const deliver = host.querySelector('[data-deliver]');
+  const undo = host.querySelector('[data-undo]');
+  if (deliver) deliver.addEventListener('click', () => markDelivered(o, true, deliver));
+  if (undo) undo.addEventListener('click', () => markDelivered(o, false, undo));
+}
+
+async function markDelivered(o, delivered, btn) {
+  btn.disabled = true;
+  btn.textContent = 'جارٍ الحفظ…';
+  try {
+    const data = await api(`/api/admin/orders/${encodeURIComponent(o.no)}/deliver`, {
+      method: 'POST',
+      body: JSON.stringify({ delivered }),
+    });
+    if (!data.ok) throw new Error('failed');
+    toast(delivered ? 'تم تسجيل تسليم الطلب' : 'أُلغي تسجيل التسليم');
+    o.delivered_at = data.order.delivered_at;
+    const host = (scanResult.hidden ? findResult : scanResult);
+    orderCard(o, host);
+    load();
+  } catch {
+    toast('تعذّر حفظ التسليم');
+    btn.disabled = false;
+    btn.textContent = delivered ? 'تم التسليم' : 'إلغاء تسجيل التسليم';
+  }
+}
+
+async function handleCode(text) {
+  if (!text) return;
+  stopCamera();
+  scanHint.textContent = 'جارٍ التحقق من الرمز…';
+  try {
+    const data = await api('/api/admin/scan', { method: 'POST', body: JSON.stringify({ url: text }) });
+    if (!data.ok) {
+      const msg = data.error === 'not_our_code' ? 'هذا الرمز ليس رمز طلب من المتجر'
+        : data.error === 'bad_signature' ? 'الرمز غير صالح أو تم التلاعب به'
+        : 'لا يوجد طلب مطابق لهذا الرمز';
+      scanHint.textContent = msg;
+      scanResult.hidden = true;
+      return;
+    }
+    scanHint.textContent = 'تم قراءة الرمز';
+    orderCard(data.order, scanResult);
+  } catch {
+    scanHint.textContent = 'تعذّر التحقق، يُرجى المحاولة مرة أخرى';
+  }
+}
+
+async function scanLoop() {
+  if (!scanning) return;
+  try {
+    if (detector) {
+      const codes = await detector.detect(video);
+      if (codes && codes.length && codes[0].rawValue) return handleCode(codes[0].rawValue);
+    } else if (window.jsQR && video.readyState >= 2 && video.videoWidth) {
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(video, 0, 0, c.width, c.height);
+      const img = g.getImageData(0, 0, c.width, c.height);
+      const res = window.jsQR(img.data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+      if (res && res.data) return handleCode(res.data);
+    }
+  } catch {}
+  scanTimer = setTimeout(scanLoop, 240);
+}
+
+async function startCamera() {
+  scanResult.hidden = true;
+  scanHint.textContent = 'جارٍ تشغيل الكاميرا…';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    video.srcObject = stream;
+    await video.play();
+    scanHint.textContent = 'وجّه الكاميرا نحو رمز الـ QR في كارت الطلب';
+    if ('BarcodeDetector' in window) {
+      try { detector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch { detector = null; }
+    }
+    if (!detector) {
+      scanHint.textContent = 'جارٍ تجهيز الماسح…';
+      try { await loadJsQr(); } catch {}
+      scanHint.textContent = 'وجّه الكاميرا نحو رمز الـ QR في كارت الطلب';
+    }
+    scanning = true;
+    scanLoop();
+  } catch {
+    scanHint.textContent = 'تعذّر تشغيل الكاميرا. يمكنك التقاط صورة للرمز من الزر أدناه.';
+  }
+}
+
+function openScan() {
+  findView.hidden = true;
+  scanView.hidden = false;
+  scanResult.hidden = true;
+  document.body.style.overflow = 'hidden';
+  startCamera();
+}
+
+function closeScan() {
+  stopCamera();
+  scanView.hidden = true;
+  scanResult.hidden = true;
+  document.body.style.overflow = '';
+}
+
+$('#openScan').addEventListener('click', openScan);
+$('#closeScan').addEventListener('click', closeScan);
+
+$('#scanPhoto').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  scanHint.textContent = 'جارٍ قراءة الصورة…';
+  try {
+    const jsQR = await loadJsQr();
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    const data = g.getImageData(0, 0, c.width, c.height);
+    const res = jsQR(data.data, c.width, c.height);
+    if (res && res.data) handleCode(res.data);
+    else scanHint.textContent = 'لم يُقرأ رمز في هذه الصورة، جرّب صورة أوضح';
+  } catch {
+    scanHint.textContent = 'تعذّر قراءة الصورة';
+  }
+});
+
+/* manual lookup */
+function openFind() {
+  scanView.hidden = true;
+  stopCamera();
+  findView.hidden = false;
+  document.body.style.overflow = 'hidden';
+  findResult.hidden = true;
+  setTimeout(() => $('#fCode').focus(), 60);
+}
+function closeFind() {
+  findView.hidden = true;
+  findResult.hidden = true;
+  document.body.style.overflow = '';
+}
+$('#openFind').addEventListener('click', openFind);
+$('#closeFind').addEventListener('click', closeFind);
+
+$('#findForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#findBtn');
+  btn.disabled = true;
+  btn.textContent = 'جارٍ البحث…';
+  try {
+    const data = await api('/api/admin/find', {
+      method: 'POST',
+      body: JSON.stringify({
+        code: $('#fCode').value.trim(),
+        no: $('#fNo').value.trim(),
+        ref: $('#fRef').value.trim(),
+      }),
+    });
+    if (!data.ok) {
+      findResult.hidden = true;
+      toast('لا يوجد طلب مطابق للبيانات المدخلة');
+    } else {
+      orderCard(data.order, findResult);
+    }
+  } catch {
+    toast('تعذّر البحث، يُرجى المحاولة مرة أخرى');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'بحث';
+  }
+});
+
