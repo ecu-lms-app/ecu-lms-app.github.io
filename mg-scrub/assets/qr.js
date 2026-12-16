@@ -155,10 +155,15 @@
     let y = headEnd + 44;
     g.font = font(700, 30);
     const pw = g.measureText(pillText).width + 84;
-    g.fillStyle = pillTone === 'paid' ? '#eaf6ef' : '#fdecec';
+    const tone = pillTone === 'paid'
+      ? { bg: '#eaf6ef', fg: '#1c6b4a' }
+      : pillTone === 'unpaid'
+        ? { bg: '#fdecec', fg: '#b3261e' }
+        : { bg: '#fff4e6', fg: '#b4560b' };
+    g.fillStyle = tone.bg;
     rr(g, W - P - pw, y - 44, pw, 66, 33);
     g.fill();
-    g.fillStyle = pillTone === 'paid' ? '#1c6b4a' : RED;
+    g.fillStyle = tone.fg;
     g.beginPath(); g.arc(W - P - 34, y - 11, 7, 0, Math.PI * 2); g.fill();
     g.textAlign = 'center';
     g.fillText(pillText, W - P - pw / 2 - 10, y + 4);
