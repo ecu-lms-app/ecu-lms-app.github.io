@@ -118,7 +118,7 @@
     const qrBox = 360;
     const top = 70;
     const headEnd = top + 132 + 54;
-    const qrTop = headEnd + 40;
+    const qrTop = headEnd + 150;
     const rowsTop = qrTop + qrBox + 108;
     const rowH = 84;
     const H = rowsTop + rows.length * rowH + 210;
@@ -202,10 +202,11 @@
     g.lineWidth = 2;
     g.beginPath(); g.moveTo(P, H - 196); g.lineTo(W - P, H - 196); g.stroke();
     g.textAlign = 'center';
-    g.direction = 'rtl';
+    g.direction = 'ltr';
     g.fillStyle = '#111111';
     g.font = font(800, 34);
     g.fillText('0121 265 4956', W / 2, H - 128);
+    g.direction = 'rtl';
     g.fillStyle = '#777777';
     g.font = font(500, 25);
     g.fillText('خدمة طلابية مستقلة لكلية التمريض · الاستلام من الكلية', W / 2, H - 82);
