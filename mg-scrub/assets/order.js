@@ -303,6 +303,28 @@ $('#editForm').addEventListener('submit', async (ev) => {
   btn.disabled = true;
   btn.textContent = 'جارٍ الحفظ…';
 
+  const phoneV = $('#ePhone').value.trim().replace(/[\s-]/g, '');
+  const transferV = $('#eTransfer').value.trim().replace(/\s/g, '');
+  const methodV = val('e-method');
+  if (!/^01\d{9}$/.test(phoneV)) {
+    toast('رقم الهاتف يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا');
+    btn.disabled = false;
+    btn.textContent = 'حفظ التعديل';
+    return;
+  }
+  if (methodV === 'wallet' && !/^01\d{9}$/.test(transferV)) {
+    toast('رقم المحفظة يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا');
+    btn.disabled = false;
+    btn.textContent = 'حفظ التعديل';
+    return;
+  }
+  if (methodV === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transferV)) {
+    toast('يُرجى إدخال رقم أو عنوان إنستاباي صحيح');
+    btn.disabled = false;
+    btn.textContent = 'حفظ التعديل';
+    return;
+  }
+
   const payload = {
     no: saved.no,
     ref: saved.ref,
