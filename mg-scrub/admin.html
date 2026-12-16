@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css?v=10">
 <link rel="stylesheet" href="assets/app.css?v=8">
-<link rel="stylesheet" href="assets/admin.css?v=8">
+<link rel="stylesheet" href="assets/admin.css?v=9">
 </head>
 <body>
 
@@ -48,15 +48,17 @@
     </div>
 
     <div class="stats">
-      <div class="stat stat--wait"><div class="k">قيد المراجعة</div><div class="v" id="stWait">0</div></div>
-      <div class="stat stat--paid"><div class="k">تم الدفع</div><div class="v" id="stPaid">0</div></div>
+      <div class="stat stat--wait"><div class="k">جاري المراجعة</div><div class="v" id="stWait">0</div></div>
+      <div class="stat stat--paid"><div class="k">تم التأكد من الدفع</div><div class="v" id="stPaid">0</div></div>
+      <div class="stat stat--unpaid"><div class="k">لم يتم استلام النقود</div><div class="v" id="stUnpaid">0</div></div>
       <div class="stat"><div class="k">الإجمالي</div><div class="v" id="stTotal">0</div></div>
     </div>
 
     <div class="filters">
       <button class="filter is-on" data-filter="all">الكل</button>
-      <button class="filter" data-filter="pending">قيد المراجعة</button>
-      <button class="filter" data-filter="paid">تم الدفع</button>
+      <button class="filter" data-filter="pending">جاري المراجعة</button>
+      <button class="filter" data-filter="paid">تم التأكد من الدفع</button>
+      <button class="filter" data-filter="unpaid">لم يتم استلام النقود</button>
       <button class="filter" id="refresh" style="margin-inline-start:auto">تحديث</button>
     </div>
 
@@ -69,6 +71,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="assets/admin.js?v=7" defer></script>
+<script src="assets/admin.js?v=8" defer></script>
 </body>
 </html>
