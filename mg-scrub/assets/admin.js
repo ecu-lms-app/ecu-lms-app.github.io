@@ -197,7 +197,6 @@ async function openSheet(no) {
     `;
     $('#closeSheet').addEventListener('click', closeSheet);
     const setStatus = async (status, okMsg) => {
-      const btn = $('#setPaid') && document.activeElement;
       document.querySelectorAll('.sheet__actions .btn').forEach((b) => { b.disabled = true; });
       try {
         await api(`/api/admin/orders/${encodeURIComponent(o.no)}/status`, {
