@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://ecu-scrubs-api.ecu-lms.workers.dev; frame-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>شكوى أو استفسار — MG SCRUB</title>
+<link rel="icon" href="assets/logo.svg?v=9" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/logo-180.png?v=9">
+<link rel="stylesheet" href="assets/base.css?v=9">
+<link rel="stylesheet" href="assets/app.css?v=9">
+<style>
+  .doc { max-width: 640px; margin: 0 auto; padding: 22px 18px 60px; }
+  .doc h1 { font-size: 24px; margin: 16px 0 6px; }
+  .doc p.lead { color: #666; font-size: 14.5px; line-height: 1.8; margin: 0 0 18px; }
+  .fbcard { background:#fff; border:1px solid #ececec; border-radius:18px; padding:18px; }
+  .fbcard .field + .field { margin-top: 12px; }
+  .fbcard label { display:block; font-size:13.5px; font-weight:700; margin-bottom:6px; }
+  .seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; background:#f4f4f4; border-radius:12px; padding:4px; }
+  .seg button { border:0; background:none; padding:11px 6px; border-radius:9px; font:inherit; font-weight:700; font-size:14px; cursor:pointer; color:#555; }
+  .seg button.on { background:#cc0000; color:#fff; }
+  .ok { background:#e8f7ee; color:#0a7a3d; border-radius:14px; padding:14px; font-weight:700; margin-top:14px; }
+  .err { color:#c00; font-size:13px; margin-top:8px; }
+  textarea.input { min-height: 120px; resize: vertical; padding: 12px; }
+</style>
+</head>
+<body>
+<main class="doc">
+  <a class="brand" href="./" aria-label="MG SCRUB">
+    <img src="assets/logo-mark.svg" alt="" width="30" height="30"><span>MG SCRUB</span>
+  </a>
+  <h1>شكوى أو استفسار</h1>
+  <p class="lead">اكتب لنا مشكلتك أو سؤالك، ويوصل للإدارة مباشرة. لو عندك رقم طلب اكتبه عشان نراجعه بسرعة.</p>
+
+  <form class="fbcard" id="fbForm" novalidate>
+    <div class="field">
+      <label>نوع الرسالة</label>
+      <div class="seg" id="kindSeg">
+        <button type="button" data-kind="question" class="on">استفسار</button>
+        <button type="button" data-kind="complaint">شكوى</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fbName">الاسم</label>
+      <input class="input" id="fbName" maxlength="70" placeholder="اسمك (اختياري)" autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="fbPhone">رقم الموبايل</label>
+      <input class="input mono" id="fbPhone" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx (اختياري)" autocomplete="tel">
+    </div>
+    <div class="field">
+      <label for="fbNo">رقم الطلب</label>
+      <input class="input mono" id="fbNo" maxlength="20" placeholder="SC-2026-0001 (اختياري)">
+    </div>
+    <div class="field">
+      <label for="fbMsg">الرسالة</label>
+      <textarea class="input" id="fbMsg" maxlength="1000" placeholder="اكتب تفاصيل المشكلة أو السؤال" required></textarea>
+    </div>
+    <p class="err" id="fbErr" hidden></p>
+    <button class="btn" type="submit" id="fbSend" style="margin-top:14px;width:100%">إرسال</button>
+  </form>
+  <div class="ok" id="fbOk" hidden>وصلت رسالتك، وهنرجعلك في أقرب وقت. شكرًا.</div>
+  <p style="margin-top:18px"><a href="./">رجوع للطلب</a> · <a href="terms.html">الشروط والاسترجاع</a></p>
+</main>
+<script>
+const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
+let kind = 'question';
+document.querySelectorAll('#kindSeg button').forEach((b) => {
+  b.addEventListener('click', () => {
+    kind = b.dataset.kind;
+    document.querySelectorAll('#kindSeg button').forEach((x) => x.classList.toggle('on', x === b));
+  });
+});
+document.getElementById('fbForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('fbSend');
+  const err = document.getElementById('fbErr');
+  const msg = document.getElementById('fbMsg').value.trim();
+  err.hidden = true;
+  if (msg.length < 5) { err.textContent = 'اكتب رسالتك بتفصيل أكبر شوية'; err.hidden = false; return; }
+  btn.disabled = true;
+  btn.textContent = 'جارٍ الإرسال…';
+  try {
+    const res = await fetch(API + '/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        kind,
+        name: document.getElementById('fbName').value.trim(),
+        phone: document.getElementById('fbPhone').value.trim(),
+        order_no: document.getElementById('fbNo').value.trim(),
+        message: msg,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      err.textContent = res.status === 429 ? 'بعتها كتير، جرّب بعد شوية' : 'تعذّر الإرسال، جرّب تاني';
+      err.hidden = false;
+      btn.disabled = false;
+      btn.textContent = 'إرسال';
+      return;
+    }
+    document.getElementById('fbForm').hidden = true;
+    document.getElementById('fbOk').hidden = false;
+  } catch {
+    err.textContent = 'تعذّر الاتصال، جرّب تاني';
+    err.hidden = false;
+    btn.disabled = false;
+    btn.textContent = 'إرسال';
+  }
+});
+</script>
+</body>
+</html>
