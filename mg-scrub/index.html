@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f4ec">
+<meta name="theme-color" content="#ffffff">
 <title>MG SCRUB — طلب الزي التمريضي</title>
 <meta name="description" content="طلب الزي التمريضي لطلبة كلية التمريض، الجامعة المصرية الصينية. سكرب أسود وبالطو أبيض، مقاسات من S إلى 3XL.">
 <meta property="og:title" content="MG SCRUB — الزي التمريضي">
@@ -13,214 +13,203 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/base.css?v=6">
-<link rel="stylesheet" href="assets/app.css?v=6">
+<link rel="stylesheet" href="assets/base.css?v=7">
+<link rel="stylesheet" href="assets/app.css?v=7">
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="./" aria-label="MG SCRUB">
-    <img class="brand__mark" src="assets/logo-mark.svg" alt="" width="38" height="38">
+    <img class="brand__mark" src="assets/logo-mark.svg" alt="" width="34" height="34">
     <span class="brand__txt"><b>MG SCRUB</b><i>الزي التمريضي</i></span>
   </a>
   <a class="topbar__link" href="order.html">تتبّع طلب</a>
 </header>
 
 <main class="wrap">
-  <div class="layout">
-    <div>
-      <section class="hero reveal">
-        <p class="eyebrow">كلية التمريض · الجامعة المصرية الصينية</p>
-        <h1>الزي التمريضي<br><span>بمعايير الكلية</span></h1>
-        <p class="lede">سكرب أسود وبالطو أبيض، بمقاسات من S إلى 3XL، وسعر واحد لكل المقاسات. الطلب إلكترونيًا والاستلام من الكلية.</p>
-        <div class="pricetag"><span class="dot"></span> يبدأ من <b>1,000 ج.م</b></div>
-      </section>
+  <section class="intro">
+    <p class="eyebrow">كلية التمريض · الجامعة المصرية الصينية</p>
+    <h1>طلب الزي التمريضي</h1>
+    <p>سكرب أسود وبالطو أبيض، مقاسات من S إلى 3XL، وسعر واحد لكل المقاسات. الاستلام من الكلية.</p>
+    <div class="pricebar">سكرب فقط <b>1,000</b> · سكرب + بالطو <b>1,300</b></div>
+  </section>
 
-      <figure class="product reveal">
-        <div class="product__stage">
-          <span class="swatch"><i></i> BLACK</span>
-          <img class="product__img" src="assets/scrub-black.svg" alt="سكرب تمريضي أسود" width="420" height="520">
+  <form class="form" id="orderForm" novalidate autocomplete="on">
+    <section class="card">
+      <header class="card__head">
+        <span class="step">01</span>
+        <div><h2>بيانات الطالب</h2><p>تُستخدم لسجل الطلب والتواصل فقط</p></div>
+      </header>
+      <div class="grid">
+        <div class="field" data-field="name">
+          <label for="name">الاسم بالكامل <span class="req">*</span></label>
+          <input class="input" id="name" name="name" type="text" placeholder="الاسم كما هو في الكلية" autocomplete="name" required>
+          <span class="err" data-err></span>
         </div>
-        <figcaption>سكرب أسود · ياقة V · جيب صدر · أكمام قصيرة</figcaption>
-      </figure>
+        <div class="grid grid--2">
+          <div class="field" data-field="phone">
+            <label for="phone">رقم الهاتف <span class="req">*</span></label>
+            <input class="input" id="phone" name="phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel" required>
+            <span class="err" data-err></span>
+          </div>
+          <div class="field" data-field="code">
+            <label for="code">الكود الجامعي <span class="req">*</span></label>
+            <input class="input" id="code" name="code" type="text" inputmode="numeric" placeholder="رقم الطالب" required>
+            <span class="err" data-err></span>
+          </div>
+        </div>
+        <div class="field" data-field="year">
+          <label for="year">الفرقة الدراسية <span class="req">*</span></label>
+          <select class="select" id="year" name="year" required>
+            <option value="" selected disabled>اختيار الفرقة</option>
+            <option value="1">الفرقة الأولى</option>
+            <option value="2">الفرقة الثانية</option>
+            <option value="3">الفرقة الثالثة</option>
+            <option value="4">الفرقة الرابعة</option>
+          </select>
+          <span class="err" data-err></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <header class="card__head">
+        <span class="step">02</span>
+        <div><h2>تفاصيل الزي</h2><p>كل المقاسات بسعر واحد</p></div>
+      </header>
+      <div class="grid">
+        <div class="field" data-field="size">
+          <label>المقاس <span class="req">*</span></label>
+          <div class="chips" role="radiogroup" aria-label="المقاس">
+            <label class="chip"><input type="radio" name="size" value="S" required><span>S</span></label>
+            <label class="chip"><input type="radio" name="size" value="M"><span>M</span></label>
+            <label class="chip"><input type="radio" name="size" value="L"><span>L</span></label>
+            <label class="chip"><input type="radio" name="size" value="XL"><span>XL</span></label>
+            <label class="chip"><input type="radio" name="size" value="2XL"><span>2XL</span></label>
+            <label class="chip"><input type="radio" name="size" value="3XL"><span>3XL</span></label>
+          </div>
+          <span class="err" data-err></span>
+        </div>
+
+        <div class="field" data-field="sleeves">
+          <label>الأكمام <span class="req">*</span></label>
+          <div class="seg" data-seg="sleeves">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <input type="radio" id="sleeves-with" name="sleeves" value="with">
+            <label for="sleeves-with">بأكمام</label>
+            <input type="radio" id="sleeves-without" name="sleeves" value="without">
+            <label for="sleeves-without">بدون أكمام</label>
+          </div>
+          <span class="err" data-err></span>
+        </div>
+
+        <div class="field" data-field="labcoat">
+          <label>الطلب <span class="req">*</span></label>
+          <div class="seg" data-seg="labcoat">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <input type="radio" id="coat-yes" name="labcoat" value="true">
+            <label for="coat-yes">سكرب + بالطو · 1,300</label>
+            <input type="radio" id="coat-no" name="labcoat" value="false">
+            <label for="coat-no">سكرب فقط · 1,000</label>
+          </div>
+          <span class="hint">البالطو لا يُطلب منفردًا.</span>
+          <span class="err" data-err></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <header class="card__head">
+        <span class="step">03</span>
+        <div><h2>الدفع</h2><p>حوّل المبلغ ثم أرفق صورة التحويل</p></div>
+      </header>
+      <div class="grid">
+        <div class="field" data-field="method">
+          <label>وسيلة الدفع <span class="req">*</span></label>
+          <div class="seg" data-seg="method">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <input type="radio" id="m-wallet" name="method" value="wallet">
+            <label for="m-wallet">محفظة إلكترونية</label>
+            <input type="radio" id="m-instapay" name="method" value="instapay">
+            <label for="m-instapay">إنستاباي</label>
+          </div>
+          <span class="err" data-err></span>
+        </div>
+
+        <div class="paybox">
+          <div>
+            <div class="label">رقم التحويل</div>
+            <div class="num mono" dir="ltr">0121 265 4956</div>
+          </div>
+          <button class="copy" type="button" data-copy="01212654956">نسخ الرقم</button>
+        </div>
+
+        <div class="field" data-field="transfer">
+          <label for="transfer">الرقم المحوّل منه <span class="req">*</span></label>
+          <input class="input" id="transfer" name="transfer" type="text" inputmode="numeric" placeholder="رقم المحفظة أو حساب إنستاباي" required>
+          <span class="err" data-err></span>
+        </div>
+
+        <div class="field" data-field="image">
+          <label for="image">صورة إثبات التحويل <span class="req">*</span></label>
+          <div class="upload" id="upload">
+            <input type="file" id="image" name="image" accept="image/*" required>
+            <div class="upload__box">
+              <svg class="upload__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <b>إرفاق صورة إثبات التحويل</b>
+              <small>JPG أو PNG · تُضغط تلقائيًا</small>
+            </div>
+            <div class="upload__preview">
+              <img id="preview" alt="معاينة إثبات التحويل">
+              <button type="button" id="clearImage">إزالة</button>
+            </div>
+          </div>
+          <span class="err" data-err></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="checkout">
+      <div class="checkout__row">
+        <div>
+          <div class="checkout__label">الإجمالي</div>
+          <div class="checkout__total" id="total">— <small>ج.م</small></div>
+        </div>
+        <div style="flex:1;max-width:220px">
+          <button class="btn" type="submit" id="submitBtn">إرسال الطلب</button>
+        </div>
+      </div>
+      <p class="checkout__note">كل الحقول مطلوبة · الاستلام من الكلية</p>
     </div>
+  </form>
 
-    <div>
-      <form class="form" id="orderForm" novalidate autocomplete="on">
-        <section class="card reveal">
-          <header class="card__head">
-            <span class="step">01</span>
-            <div><h2>بيانات الطالب</h2><p>تُستخدم لسجل الطلب والتواصل فقط</p></div>
-          </header>
-          <div class="grid">
-            <div class="field" data-field="name">
-              <label for="name">الاسم بالكامل</label>
-              <input class="input" id="name" name="name" type="text" placeholder="الاسم كما هو في الكلية" autocomplete="name" required>
-              <span class="err" data-err></span>
-            </div>
-            <div class="grid grid--2">
-              <div class="field" data-field="phone">
-                <label for="phone">رقم الهاتف</label>
-                <input class="input" id="phone" name="phone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel" required>
-                <span class="err" data-err></span>
-              </div>
-              <div class="field" data-field="code">
-                <label for="code">الكود الجامعي</label>
-                <input class="input" id="code" name="code" type="text" inputmode="numeric" placeholder="رقم الطالب" required>
-                <span class="err" data-err></span>
-              </div>
-            </div>
-            <div class="field" data-field="year">
-              <label for="year">الفرقة الدراسية</label>
-              <select class="select" id="year" name="year" required>
-                <option value="" selected disabled>اختر الفرقة</option>
-                <option value="1">الفرقة الأولى</option>
-                <option value="2">الفرقة الثانية</option>
-                <option value="3">الفرقة الثالثة</option>
-                <option value="4">الفرقة الرابعة</option>
-              </select>
-              <span class="err" data-err></span>
-            </div>
-          </div>
-        </section>
-
-        <section class="card reveal">
-          <header class="card__head">
-            <span class="step">02</span>
-            <div><h2>تفاصيل الزي</h2><p>كل المقاسات بسعر واحد</p></div>
-          </header>
-          <div class="grid">
-            <div class="field" data-field="size">
-              <label>المقاس</label>
-              <div class="chips" role="radiogroup" aria-label="المقاس">
-                <label class="chip"><input type="radio" name="size" value="S"><span>S</span></label>
-                <label class="chip"><input type="radio" name="size" value="M"><span>M</span></label>
-                <label class="chip"><input type="radio" name="size" value="L"><span>L</span></label>
-                <label class="chip"><input type="radio" name="size" value="XL"><span>XL</span></label>
-                <label class="chip"><input type="radio" name="size" value="2XL"><span>2XL</span></label>
-                <label class="chip"><input type="radio" name="size" value="3XL"><span>3XL</span></label>
-              </div>
-              <span class="err" data-err></span>
-            </div>
-
-            <div class="field" data-field="sleeves">
-              <label>الأكمام</label>
-              <div class="seg" data-seg="sleeves">
-                <span class="seg__thumb" aria-hidden="true"></span>
-                <input type="radio" id="sleeves-with" name="sleeves" value="with" checked>
-                <label for="sleeves-with">بأكمام</label>
-                <input type="radio" id="sleeves-without" name="sleeves" value="without">
-                <label for="sleeves-without">بدون أكمام</label>
-              </div>
-            </div>
-
-            <div class="field" data-field="labcoat">
-              <label>الطلب</label>
-              <div class="seg" data-seg="labcoat">
-                <span class="seg__thumb" aria-hidden="true"></span>
-                <input type="radio" id="coat-yes" name="labcoat" value="true" checked>
-                <label for="coat-yes">سكرب + بالطو · 1,300</label>
-                <input type="radio" id="coat-no" name="labcoat" value="false">
-                <label for="coat-no">سكرب فقط · 1,000</label>
-              </div>
-              <span class="hint">البالطو لا يُطلب منفردًا.</span>
-            </div>
-          </div>
-        </section>
-
-        <section class="card reveal">
-          <header class="card__head">
-            <span class="step">03</span>
-            <div><h2>الدفع</h2><p>حوّل المبلغ ثم أرفق صورة التحويل</p></div>
-          </header>
-          <div class="grid">
-            <div class="field" data-field="method">
-              <label>وسيلة الدفع</label>
-              <div class="seg" data-seg="method">
-                <span class="seg__thumb" aria-hidden="true"></span>
-                <input type="radio" id="m-wallet" name="method" value="wallet" checked>
-                <label for="m-wallet">محفظة إلكترونية</label>
-                <input type="radio" id="m-instapay" name="method" value="instapay">
-                <label for="m-instapay">إنستاباي</label>
-              </div>
-            </div>
-
-            <div class="paybox">
-              <div>
-                <div class="label">رقم التحويل</div>
-                <div class="num mono" dir="ltr">0121 265 4956</div>
-              </div>
-              <button class="copy" type="button" data-copy="01212654956">نسخ الرقم</button>
-            </div>
-
-            <div class="field" data-field="transfer">
-              <label for="transfer">الرقم المحوّل منه</label>
-              <input class="input" id="transfer" name="transfer" type="text" inputmode="numeric" placeholder="رقم المحفظة أو حساب إنستاباي" required>
-              <span class="err" data-err></span>
-            </div>
-
-            <div class="field" data-field="image">
-              <label for="image">صورة إثبات التحويل</label>
-              <div class="upload" id="upload">
-                <input type="file" id="image" name="image" accept="image/*" required>
-                <div class="upload__box">
-                  <svg class="upload__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-                  <b>ارفع صورة التحويل</b>
-                  <small>JPG أو PNG · تُضغط تلقائيًا</small>
-                </div>
-                <div class="upload__preview">
-                  <img id="preview" alt="معاينة إثبات التحويل">
-                  <button type="button" id="clearImage">إزالة</button>
-                </div>
-              </div>
-              <span class="err" data-err></span>
-            </div>
-          </div>
-        </section>
-
-        <div class="checkout">
-          <div class="checkout__row">
-            <div>
-              <div class="checkout__label">الإجمالي</div>
-              <div class="checkout__total" id="total">1,300 <small>ج.م</small></div>
-            </div>
-            <div style="flex:1;max-width:220px">
-              <button class="btn" type="submit" id="submitBtn">إرسال الطلب</button>
-            </div>
-          </div>
-          <p class="checkout__note">الاستلام من الكلية · لا يوجد توصيل</p>
-        </div>
-      </form>
-
-      <section class="success" id="success" hidden>
-        <div class="seal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
-        </div>
-        <h2>تم إرسال طلبك</h2>
-        <p>احتفظ برقم الطلب والرقم المرجعي لمتابعة الحالة.</p>
-        <span class="status-pill status-pill--pending" style="justify-self:center"><i></i> قيد المراجعة</span>
-        <div class="codes">
-          <div class="code"><div class="k">رقم الطلب</div><div class="v mono" id="oNo">—</div></div>
-          <div class="code"><div class="k">الرقم المرجعي</div><div class="v mono" id="oRef">—</div></div>
-        </div>
-        <div class="qr">
-          <div class="qr__box" id="qrBox"></div>
-          <h3>رمز التحقق</h3>
-          <p>امسح الرمز للتأكد من أن الطلب صادر عن المتجر.</p>
-        </div>
-        <div class="contact">
-          <a href="tel:01212654956">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.6 3h3l1.5 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2L21 14.4v3A2.6 2.6 0 0 1 18.4 20 15.4 15.4 0 0 1 4 5.6 2.6 2.6 0 0 1 6.6 3Z"/></svg>
-            اتصال
-          </a>
-          <a href="https://wa.me/201212654956" target="_blank" rel="noopener">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"/><path d="M8.8 9.2c.3 2.2 2 3.9 4.2 4.2.5.1 1-.3 1.1-.8l.1-.6-1.6-.7-.6.6a4.4 4.4 0 0 1-1.7-1.7l.6-.6-.7-1.6-.6.1c-.5.1-.9.6-.8 1.1Z"/></svg>
-            واتساب
-          </a>
-        </div>
-        <a class="btn btn--ghost" href="order.html" id="trackLink">تتبّع الطلب لاحقًا</a>
-      </section>
+  <section class="success" id="success" hidden>
+    <div class="seal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
     </div>
-  </div>
+    <h2>تم إرسال طلبك</h2>
+    <p>يُرجى الاحتفاظ برقم الطلب والرقم المرجعي لمتابعة الحالة.</p>
+    <span class="status-pill status-pill--pending" style="justify-self:center"><i></i> قيد المراجعة</span>
+    <div class="codes">
+      <div class="code"><div class="k">رقم الطلب</div><div class="v mono" id="oNo">—</div></div>
+      <div class="code"><div class="k">الرقم المرجعي</div><div class="v mono" id="oRef">—</div></div>
+    </div>
+    <div class="qr">
+      <div class="qr__box" id="qrBox"></div>
+      <h3>رمز التحقق</h3>
+      <p>يُمكن مسح الرمز للتحقق من صدور الطلب عن المتجر.</p>
+    </div>
+    <div class="contact">
+      <a href="tel:01212654956">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.6 3h3l1.5 4.2-2 1.4a12 12 0 0 0 6.3 6.3l1.4-2L21 14.4v3A2.6 2.6 0 0 1 18.4 20 15.4 15.4 0 0 1 4 5.6 2.6 2.6 0 0 1 6.6 3Z"/></svg>
+        اتصال
+      </a>
+      <a href="https://wa.me/201212654956" target="_blank" rel="noopener">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"/><path d="M8.8 9.2c.3 2.2 2 3.9 4.2 4.2.5.1 1-.3 1.1-.8l.1-.6-1.6-.7-.6.6a4.4 4.4 0 0 1-1.7-1.7l.6-.6-.7-1.6-.6.1c-.5.1-.9.6-.8 1.1Z"/></svg>
+        واتساب
+      </a>
+    </div>
+    <a class="btn btn--ghost" href="order.html" id="trackLink">تتبّع الطلب لاحقًا</a>
+  </section>
 
   <footer class="foot">
     <b>MG SCRUB</b><br>
@@ -229,6 +218,6 @@
 </main>
 
 <div class="toast" id="toast"></div>
-<script src="assets/app.js?v=6" defer></script>
+<script src="assets/app.js?v=7" defer></script>
 </body>
 </html>
