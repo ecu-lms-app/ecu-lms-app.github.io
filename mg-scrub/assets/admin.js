@@ -19,7 +19,17 @@ const BADGE = {
   paid: { cls: 'badge--paid', label: 'تم التأكد من الدفع' },
   unpaid: { cls: 'badge--unpaid', label: 'لم يتم استلام النقود' },
 };
-const badgeOf = (o) => BADGE[o && o.status] || BADGE.pending;
+const badgeOf = (o) => BADGE[o && o.status] || (o && o.status === 'ready' ? { cls: 'badge--paid', label: 'جاهز للاستلام' } : BADGE.pending);
+
+const HIST_LABEL = {
+  pending: 'جاري المراجعة',
+  paid: 'تم التأكد من الدفع',
+  unpaid: 'لم يتم استلام النقود',
+  ready: 'جاهز للاستلام',
+  delivered: 'تم التسليم',
+  undelivered: 'أُلغي تسجيل التسليم',
+};
+const HIST_ICON = { pending: '⏳', paid: '✓', unpaid: '!', ready: '📦', delivered: '✅', undelivered: '↺' };
 
 const EDIT_LABEL = {
   year: 'الفرقة', size: 'المقاس', sleeves: 'الأكمام', labcoat: 'نوع الطلب',
@@ -133,12 +143,19 @@ async function load(reset = true) {
   }
   try {
     const qs = new URLSearchParams({ limit: String(PAGE), offset: String(offset), status: filter, q: query });
+  if (typeof flt !== 'undefined') {
+    if (flt.size) qs.set('size', flt.size);
+    if (flt.year) qs.set('year', flt.year);
+    if (flt.from) qs.set('from', flt.from);
+    if (flt.to) qs.set('to', flt.to);
+  }
     const data = await api('/api/admin/orders?' + qs.toString());
     const got = data.orders || [];
     orders = reset ? got : orders.concat(got);
     offset = orders.length;
     total = Number(data.total || 0);
     counters = data.counters || {};
+    maybeSound(data.orders || []);
     $('#lastSync').textContent = 'آخر تحديث · ' + fmt(new Date().toISOString());
     render();
     const more = $('#more');
@@ -222,6 +239,65 @@ $$('.filter[data-filter]').forEach((b) => {
     load(true);
   });
 });
+/* filters: size, year, date range, overdue */
+const flt = { size: '', year: '', from: '', to: '', overdue: false };
+const applyFilters = () => load(true);
+['fSize', 'fYear', 'fFrom', 'fTo'].forEach((id) => {
+  const el = $('#' + id);
+  if (!el) return;
+  el.addEventListener('change', () => {
+    flt.size = $('#fSize').value;
+    flt.year = $('#fYear').value;
+    flt.from = $('#fFrom').value;
+    flt.to = $('#fTo').value;
+    applyFilters();
+  });
+});
+const ovBtn = $('#fOverdue');
+if (ovBtn) ovBtn.addEventListener('click', () => {
+  flt.overdue = !flt.overdue;
+  ovBtn.classList.toggle('is-on', flt.overdue);
+  applyFilters();
+});
+
+/* optional sound when a new order arrives */
+let lastPendingSound = null;
+let audioCtx = null;
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.value = 880;
+    g.gain.value = 0.12;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start();
+    setTimeout(() => { o.stop(); }, 220);
+    setTimeout(() => { const o2 = audioCtx.createOscillator(); const g2 = audioCtx.createGain(); o2.type = 'sine'; o2.frequency.value = 1180; g2.gain.value = 0.12; o2.connect(g2); g2.connect(audioCtx.destination); o2.start(); setTimeout(() => o2.stop(), 200); }, 260);
+  } catch {}
+}
+const soundBtn = $('#soundBtn');
+if (soundBtn) {
+  const on = () => localStorage.getItem('mg_sound') === '1';
+  const paint = () => { soundBtn.textContent = on() ? '🔔 التنبيه الصوتي مفعّل' : '🔕 تنبيه صوتي'; soundBtn.classList.toggle('is-on', on()); };
+  paint();
+  soundBtn.addEventListener('click', () => {
+    localStorage.setItem('mg_sound', on() ? '0' : '1');
+    paint();
+    if (on()) { beep(); toast('التنبيه الصوتي اتفعّل'); }
+  });
+}
+function maybeSound(list) {
+  const pendingNow = (list || []).filter((o) => (o.status || 'pending') === 'pending').length;
+  const isTest = (o) => /اختبار/.test(String(o.name || ''));
+  const fresh = (list || []).filter((o) => (o.status || 'pending') === 'pending' && !isTest(o)).length;
+  if (lastPendingSound !== null && pendingNow > lastPendingSound && localStorage.getItem('mg_sound') === '1' && fresh > 0) {
+    beep();
+  }
+  lastPendingSound = pendingNow;
+}
+
 $('#refresh').addEventListener('click', () => load(true));
 $('#more').addEventListener('click', () => load(false));
 $('#search').addEventListener('input', (e) => {
@@ -424,9 +500,21 @@ async function openSheet(no) {
             : `<li><i>${EDIT_LABEL[c.field] || c.field}</i> ${esc(editVal(c.field, c.from))} ← ${esc(editVal(c.field, c.to))}</li>`).join('')}</ul>
         </div>`).join('')}
       </div>` : ''}
+      <div class="log">
+        <b>سجل الطلب</b>
+        ${(o.status_history && o.status_history.length)
+          ? o.status_history.slice().reverse().map((h) => `<div class="log__row">
+              <span class="log__ico">${HIST_ICON[h.status] || '•'}</span>
+              <span class="log__what">${esc(HIST_LABEL[h.status] || h.status)}</span>
+              <span class="log__when">${fmt(h.at)}</span>
+              <span class="log__who mono" dir="ltr">${esc(h.by || '—')}</span>
+            </div>`).join('')
+          : '<div class="log__row"><span class="log__ico">•</span><span class="log__what">لا يوجد سجل مسجَّل لهذا الطلب قبل تفعيل السجل</span></div>'}
+      </div>
       <div class="sheet__actions">
         <button class="btn" id="setPaid"${paid ? ' disabled' : ''}>تأكيد استلام الدفع</button>
         <button class="btn btn--danger" id="setUnpaid"${o.status === 'unpaid' ? ' disabled' : ''}>لم يتم استلام النقود</button>
+        ${o.status === 'paid' ? '<button class="btn" id="setReady">جاهز للاستلام</button>' : ''}
         ${o.status && o.status !== 'pending' ? '<button class="btn btn--ghost" id="setPending">إرجاع إلى جاري المراجعة</button>' : ''}
         ${o.delivered_at
           ? '<button class="btn btn--ghost" id="toggleDeliver">إلغاء تسجيل التسليم</button>'
@@ -452,6 +540,8 @@ async function openSheet(no) {
     const bPaid = $('#setPaid');
     const bUnpaid = $('#setUnpaid');
     const bPending = $('#setPending');
+    const bReady = $('#setReady');
+    if (bReady) bReady.addEventListener('click', () => setStatus('ready', 'أُعلن أن الطلب جاهز للاستلام'));
     if (bPaid) bPaid.addEventListener('click', () => setStatus('paid', 'تم التأكد من استلام الدفع'));
     if (bUnpaid) bUnpaid.addEventListener('click', () => setStatus('unpaid', 'سُجّل أن النقود لم تُستلم'));
     if (bPending) bPending.addEventListener('click', () => setStatus('pending', 'أُعيد الطلب إلى جاري المراجعة'));
@@ -823,3 +913,20 @@ async function loadFunnel() {
 }
 loadFunnel();
 setInterval(loadFunnel, 120000);
+
+/* ---------- sign out after a period with no activity ---------- */
+(() => {
+  const IDLE_MS = 20 * 60 * 1000;
+  let timer = null;
+  const reset = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (sessionStorage.getItem('mg_admin_token')) {
+        try { toast('تم تسجيل الخروج لعدم النشاط'); } catch {}
+        logout(true);
+      }
+    }, IDLE_MS);
+  };
+  ['click', 'keydown', 'touchstart', 'scroll'].forEach((ev) => document.addEventListener(ev, reset, { passive: true }));
+  reset();
+})();

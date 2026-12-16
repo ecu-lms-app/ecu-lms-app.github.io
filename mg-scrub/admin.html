@@ -718,6 +718,19 @@ h1, h2 { color: var(--red); }
 .sheet__prev { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .sheet__prev img { width: 92px; height: 92px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
 
+
+/* ---------- order log, extra filters ---------- */
+.log { margin:14px 0 4px; border:1px solid #eee; border-radius:14px; padding:12px 14px; background:#fff; }
+.log > b { display:block; font-size:13.5px; margin-bottom:8px; }
+.log__row { display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid #f3f3f3; font-size:13px; }
+.log__row:first-of-type { border-top:0; }
+.log__ico { width:18px; text-align:center; }
+.log__what { flex:1; font-weight:600; }
+.log__when { color:#777; font-size:12px; }
+.log__who { color:#999; font-size:11.5px; }
+.filters--more { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.input--sm { height:38px; padding:0 10px; font-size:13px; border-radius:10px; }
+.filters__date { display:flex; align-items:center; gap:6px; font-size:12.5px; color:#666; }
 </style>
 </head>
 <body>
@@ -754,6 +767,7 @@ h1, h2 { color: var(--red); }
         <button class="btn btn--ghost btn--icon" id="refresh" type="button" aria-label="تحديث" title="تحديث">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg>
         </button>
+        <button class="btn btn--ghost btn--sm" id="soundBtn" type="button">🔕 تنبيه صوتي</button>
         <button class="btn btn--ghost btn--sm" id="reportsBtn" type="button">بلاغات <span id="reportsCount"></span></button>
         <button class="btn btn--ghost btn--sm" id="sheetBtn" type="button">كشف التسليم</button>
         <button class="btn btn--ghost btn--sm" id="exportCsv" type="button">تصدير CSV</button>
@@ -793,6 +807,20 @@ h1, h2 { color: var(--red); }
       <button class="filter" data-filter="unpaid">لم يتم استلام النقود</button>
       <button class="filter" data-filter="delivered">تم التسليم</button>
       <button class="filter" data-filter="undelivered">لم يُسلَّم</button>
+      <button class="filter" id="fOverdue" type="button">متأخرة (٪+24 ساعة)</button>
+    </div>
+    <div class="filters filters--more">
+      <select class="input input--sm" id="fSize" aria-label="المقاس">
+        <option value="">كل المقاسات</option>
+        <option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option>
+      </select>
+      <select class="input input--sm" id="fYear" aria-label="الفرقة">
+        <option value="">كل الفرق</option>
+        <option value="1">الفرقة الأولى</option>
+        <option value="2">الفرقة الثانية</option>
+      </select>
+      <label class="filters__date">من <input class="input input--sm" type="date" id="fFrom"></label>
+      <label class="filters__date">إلى <input class="input input--sm" type="date" id="fTo"></label>
     </div>
 
     <div class="summary" id="summary" hidden></div>
@@ -848,7 +876,7 @@ h1, h2 { color: var(--red); }
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/admin.js?v=21" defer></script>
+<script src="assets/admin.js?v=23" defer></script>
 <script src="assets/motion.js?v=1" defer></script>
 </body>
 </html>
