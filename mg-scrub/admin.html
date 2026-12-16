@@ -737,12 +737,7 @@ h1, h2 { color: var(--red); }
 .dash__acts { min-width: 0; max-width: 100%; }
 @media (max-width: 560px) {
   .dash__head { align-items: flex-start; }
-  .dash__acts {
-    width: 100%; justify-content: flex-start; flex-wrap: nowrap;
-    overflow-x: auto; overflow-y: hidden; padding-bottom: 4px;
-    scrollbar-width: none; -ms-overflow-style: none;
-  }
-  .dash__acts::-webkit-scrollbar { display: none; }
+  .dash__acts { width: 100%; justify-content: flex-end; flex-wrap: wrap; overflow: visible; }
   .dash__acts .btn { flex: 0 0 auto; white-space: nowrap; }
 }
 </style>
