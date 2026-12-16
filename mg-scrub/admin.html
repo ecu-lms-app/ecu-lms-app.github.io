@@ -740,6 +740,8 @@ h1, h2 { color: var(--red); }
   .dash__acts { width: 100%; justify-content: flex-end; flex-wrap: wrap; overflow: visible; }
   .dash__acts .btn { flex: 0 0 auto; white-space: nowrap; }
 }
+#soundBtn { display: inline-flex; align-items: center; gap: 6px; }
+#soundBtn svg { width: 15px; height: 15px; flex: 0 0 auto; }
 </style>
 </head>
 <body>
@@ -776,7 +778,7 @@ h1, h2 { color: var(--red); }
         <button class="btn btn--ghost btn--icon" id="refresh" type="button" aria-label="تحديث" title="تحديث">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg>
         </button>
-        <button class="btn btn--ghost btn--sm" id="soundBtn" type="button">🔕 تنبيه صوتي</button>
+        <button class="btn btn--ghost btn--sm" id="soundBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg> تنبيه صوتي</button>
         <button class="btn btn--ghost btn--sm" id="feedbackBtn" type="button">رسائل <span id="feedbackCount"></span></button>
         <button class="btn btn--ghost btn--sm" id="errorsBtn" type="button">أخطاء <span id="errorsCount"></span></button>
         <button class="btn btn--ghost btn--sm" id="reportsBtn" type="button">بلاغات <span id="reportsCount"></span></button>
@@ -887,7 +889,7 @@ h1, h2 { color: var(--red); }
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/admin.js?v=32" defer></script>
+<script src="assets/admin.js?v=33" defer></script>
 <script src="assets/motion.js?v=1" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
 </body>

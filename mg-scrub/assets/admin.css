@@ -214,3 +214,6 @@
   .dash__acts { width: 100%; justify-content: flex-end; flex-wrap: wrap; overflow: visible; }
   .dash__acts .btn { flex: 0 0 auto; white-space: nowrap; }
 }
+
+#soundBtn { display: inline-flex; align-items: center; gap: 6px; }
+#soundBtn svg { width: 15px; height: 15px; flex: 0 0 auto; }
