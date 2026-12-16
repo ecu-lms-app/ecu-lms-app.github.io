@@ -48,6 +48,12 @@
   .err { color: #c00; font-size: 13px; margin-top: 10px; }
   textarea.input { min-height: 132px; resize: vertical; padding: 14px; line-height: 1.7; }
   .doc .foot__links { margin-top: 26px; }
+  .fbcard .req { color: #cc0000; font-weight: 800; }
+  .fbcard .err { display: block; color: #c00; font-size: 12.5px; margin-top: 7px; min-height: 0; }
+  .fbcard .err:empty { display: none; }
+  .fbcard .field.is-error .input { border-color: #e0a2a2; background: #fffafa; box-shadow: 0 0 0 4px rgba(204, 0, 0, .06); }
+  .fbcard .field.is-error label { color: #b3261e; }
+
 
 /* ---------- text and image protection (deterrence, not prevention) ---------- */
 html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -73,21 +79,25 @@ img { pointer-events: none; }
         <button type="button" data-kind="complaint">شكوى</button>
       </div>
     </div>
-    <div class="field">
-      <label for="fbName">الاسم</label>
-      <input class="input" id="fbName" maxlength="70" placeholder="اسمك (اختياري)" autocomplete="name">
+    <div class="field" data-field="fbName">
+      <label for="fbName">الاسم <span class="req">*</span></label>
+      <input class="input" id="fbName" maxlength="70" placeholder="اكتب اسمك بالكامل" autocomplete="name" required>
+      <span class="err" data-err role="alert"></span>
     </div>
-    <div class="field">
-      <label for="fbPhone">رقم الموبايل</label>
-      <input class="input mono" id="fbPhone" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx (اختياري)" autocomplete="tel">
+    <div class="field" data-field="fbPhone">
+      <label for="fbPhone">رقم الموبايل <span class="req">*</span></label>
+      <input class="input mono" id="fbPhone" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel" required>
+      <span class="err" data-err role="alert"></span>
     </div>
-    <div class="field">
-      <label for="fbNo">رقم الطلب</label>
-      <input class="input mono" id="fbNo" maxlength="20" placeholder="SC-2026-0001 (اختياري)">
+    <div class="field" data-field="fbNo">
+      <label for="fbNo">رقم الطلب <span class="req">*</span></label>
+      <input class="input mono" id="fbNo" maxlength="20" placeholder="SC-2026-0001" required>
+      <span class="err" data-err role="alert"></span>
     </div>
-    <div class="field">
-      <label for="fbMsg">الرسالة</label>
+    <div class="field" data-field="fbMsg">
+      <label for="fbMsg">الرسالة <span class="req">*</span></label>
       <textarea class="input" id="fbMsg" maxlength="1000" placeholder="اكتب تفاصيل المشكلة أو السؤال" required></textarea>
+      <span class="err" data-err role="alert"></span>
     </div>
     <p class="err" id="fbErr" hidden></p>
     <button class="btn" type="submit" id="fbSend" style="margin-top:14px;width:100%">إرسال</button>
@@ -98,7 +108,7 @@ img { pointer-events: none; }
     <a class="foot__link" href="terms.html">الشروط والاسترجاع</a>
   </nav>
 </main>
-<script src="assets/feedback.js?v=1" defer></script>
+<script src="assets/feedback.js?v=2" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>
 </body>
