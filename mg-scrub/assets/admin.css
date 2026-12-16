@@ -33,6 +33,9 @@
 .filter.is-on { background: var(--forest); border-color: var(--forest); color: #fff; box-shadow: 0 10px 22px -16px rgba(18, 62, 52, 0.9); }
 
 .orders { display: grid; gap: 10px; }
+.order__main { display: grid; gap: 3px; text-align: right; }
+.order__side { display: grid; gap: 3px; justify-items: start; text-align: left; }
+.order .badge { grid-column: 1 / -1; justify-self: start; margin-top: 2px; }
 .order {
   width: 100%; text-align: right; background: #fff; border: 1px solid var(--line-2); border-radius: var(--r-lg);
   padding: 15px 16px; box-shadow: var(--shadow-1); cursor: pointer; font: inherit; color: inherit;
