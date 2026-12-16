@@ -445,6 +445,27 @@ function printDeliverySheet(rows) {
   setTimeout(() => { try { w.focus(); w.print(); } catch {} }, 500);
 }
 
+const backupBtn = $('#backupBtn');
+if (backupBtn) backupBtn.addEventListener('click', async () => {
+  backupBtn.disabled = true;
+  try {
+    const res = await fetch(`${API}/api/admin/backup?images=1`, { headers: { Authorization: 'Bearer ' + token, 'X-Device': DEVICE } });
+    if (!res.ok) throw new Error('failed');
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mg-scrub-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('تم تنزيل النسخة الاحتياطية');
+  } catch {
+    toast('تعذّر إنشاء النسخة الاحتياطية');
+  } finally {
+    backupBtn.disabled = false;
+  }
+});
 $('#exportCsv').addEventListener('click', async () => {
   try {
     const res = await fetch(API + '/api/admin/orders.csv', { headers: { Authorization: 'Bearer ' + token, 'X-Device': DEVICE } });
