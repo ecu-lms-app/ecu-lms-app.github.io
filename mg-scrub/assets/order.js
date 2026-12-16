@@ -87,6 +87,7 @@ function render(data) {
 
   $('#lookupForm').hidden = true;
   $('#result').hidden = false;
+  setupEdit(o);
 }
 
 function showForm() {
@@ -180,3 +181,171 @@ $('#saveQr').addEventListener('click', async () => {
   toast('جارٍ تجهيز الصور…');
   await MGQr.save(lastQr, lastOrder, st.label, st.tone, toast);
 });
+
+/* ---------- one-hour edit window ---------- */
+const val = (name) => {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '';
+};
+const syncSegs = () => {
+  $$('.seg').forEach((seg) => {
+    const inputs = $$('input', seg);
+    const idx = inputs.findIndex((i) => i.checked);
+    seg.dataset.active = String(Math.max(idx, 0));
+    seg.dataset.on = idx >= 0 ? '1' : '0';
+  });
+};
+$$('.seg').forEach((seg) => {
+  $$('input', seg).forEach((i) => i.addEventListener('change', syncSegs));
+});
+
+let editImage = null;
+let editTimer = null;
+let lastEditable = false;
+
+const PRICES = { scrub: 1000, coat: 1300 };
+const updateETotal = () => {
+  const v = val('e-labcoat');
+  $('#eTotal').textContent = v === '' ? '—' : `${(v === 'true' ? PRICES.coat : PRICES.scrub).toLocaleString('en-US')} ج.م`;
+};
+
+const closeEdit = () => {
+  $('#editForm').hidden = true;
+  $('#editBox').classList.remove('is-open');
+  $('#editOpen').hidden = false;
+  editImage = null;
+  const up = $('#eUpload');
+  if (up) {
+    up.classList.remove('has-file');
+    $('#eImage').value = '';
+  }
+};
+
+const setupEdit = (o) => {
+  const box = $('#editBox');
+  clearInterval(editTimer);
+  const until = Date.parse(o.edit_until || 0);
+  const left = until - Date.now();
+  lastEditable = Boolean(o.editable) && left > 0 && o.status === 'pending';
+  box.hidden = !lastEditable;
+  if (!lastEditable) { closeEdit(); return; }
+
+  const tick = () => {
+    const ms = until - Date.now();
+    if (ms <= 0) {
+      clearInterval(editTimer);
+      box.hidden = true;
+      closeEdit();
+      return;
+    }
+    const mins = Math.max(1, Math.ceil(ms / 60000));
+    $('#editLeft').textContent = `يمكنك تعديل الطلب خلال ساعة من الإرسال · متبقٍ ${mins} دقيقة`;
+  };
+  tick();
+  editTimer = setInterval(tick, 20000);
+
+  $('#editOpen').hidden = false;
+  $('#editForm').hidden = true;
+  $('#editBox').classList.remove('is-open');
+};
+
+$('#editOpen').addEventListener('click', () => {
+  const o = lastOrder;
+  if (!o) return;
+  const pick = (name, v) => {
+    const el = document.querySelector(`input[name="${name}"][value="${v}"]`);
+    if (el) el.checked = true;
+  };
+  pick('e-year', String(o.year || '1'));
+  pick('e-size', String(o.size || 'M'));
+  pick('e-sleeves', o.sleeves === 'without' ? 'without' : 'with');
+  pick('e-labcoat', o.labcoat ? 'true' : 'false');
+  pick('e-method', o.method === 'instapay' ? 'instapay' : 'wallet');
+  $('#ePhone').value = o.phone || '';
+  $('#eTransfer').value = o.transfer || '';
+  syncSegs();
+  updateETotal();
+  $('#editForm').hidden = false;
+  $('#editBox').classList.add('is-open');
+  $('#editOpen').hidden = true;
+  $('#editForm').scrollIntoView({ block: 'start' });
+});
+
+$('#editCancel').addEventListener('click', closeEdit);
+
+$$('input[name="e-labcoat"]').forEach((i) => i.addEventListener('change', updateETotal));
+
+$('#eImage').addEventListener('change', () => {
+  const file = $('#eImage').files && $('#eImage').files[0];
+  const up = $('#eUpload');
+  if (!file) { editImage = null; up.classList.remove('has-file'); return; }
+  if (file.size > 4 * 1024 * 1024) { toast('حجم الصورة كبير، اختر صورة أصغر'); $('#eImage').value = ''; return; }
+  const r = new FileReader();
+  r.onload = () => {
+    editImage = r.result;
+    up.querySelector('img').src = editImage;
+    up.classList.add('has-file');
+  };
+  r.readAsDataURL(file);
+});
+
+$('#eImageClear').addEventListener('click', () => {
+  editImage = null;
+  $('#eImage').value = '';
+  $('#eUpload').classList.remove('has-file');
+});
+
+$('#editForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const saved = readSaved();
+  if (!saved) return toast('تعذّر تحديد الطلب، يُرجى فتح الطلب من جديد');
+  const btn = $('#editSave');
+  btn.disabled = true;
+  btn.textContent = 'جارٍ الحفظ…';
+
+  const payload = {
+    no: saved.no,
+    ref: saved.ref,
+    code: saved.code,
+    year: val('e-year'),
+    size: val('e-size'),
+    sleeves: val('e-sleeves'),
+    labcoat: val('e-labcoat') === 'true',
+    method: val('e-method'),
+    phone: $('#ePhone').value.trim(),
+    transfer: $('#eTransfer').value.trim(),
+  };
+  if (editImage) payload.image = editImage;
+
+  try {
+    const res = await fetch(`${API}/api/orders/edit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      const msg = data.errors
+        ? Object.values(data.errors)[0]
+        : data.error === 'edit_window_closed'
+          ? 'انتهت مدة التعديل المسموح بها'
+          : data.error === 'locked'
+            ? 'لا يمكن تعديل الطلب بعد تأكيد الدفع'
+            : 'تعذّر حفظ التعديل، يُرجى المحاولة مرة أخرى';
+      toast(msg);
+      btn.disabled = false;
+      btn.textContent = 'حفظ التعديل';
+      return;
+    }
+    closeEdit();
+    render(data);
+    toast('تم تحديث الطلب');
+  } catch {
+    toast('تعذّر الاتصال، يُرجى المحاولة مرة أخرى');
+    btn.disabled = false;
+    btn.textContent = 'حفظ التعديل';
+  }
+});
+
+/* boot the segmented controls once */
+syncSegs();
