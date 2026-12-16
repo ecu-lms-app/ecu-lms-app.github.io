@@ -120,7 +120,7 @@
     const top = 70;
     const headEnd = top + 132 + 54;
     const qrTop = headEnd + 150;
-    const rowsTop = qrTop + qrBox + 108;
+    const rowsTop = qrTop + qrBox + 150;
     const rowH = 84;
     const H = rowsTop + rows.length * rowH + 210;
 
