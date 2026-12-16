@@ -4,6 +4,13 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 let token = sessionStorage.getItem('mg_admin_token') || '';
+const DEVICE = (() => {
+  try {
+    let d = localStorage.getItem('mg_device');
+    if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('mg_device', d); }
+    return d;
+  } catch { return 'admin'; }
+})();
 let orders = [];
 let filter = 'all';
 
@@ -45,9 +52,10 @@ const fmt = (iso) => {
 async function api(path, opts = {}) {
   const res = await fetch(API + path, {
     ...opts,
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(opts.headers || {}) },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, 'X-Device': DEVICE, ...(opts.headers || {}) },
   });
   if (res.status === 401) { logout(true); throw new Error('unauthorized'); }
+  if (res.status === 429) throw new Error('rate_limited');
   return res.json();
 }
 
@@ -89,6 +97,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
     }
     token = data.token;
     sessionStorage.setItem('mg_admin_token', token);
+    try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
     $('#password').value = '';
     showDash();
     load();
@@ -103,36 +112,83 @@ $('#loginForm').addEventListener('submit', async (e) => {
 $('#logout').addEventListener('click', () => logout(false));
 
 /* ---------- data ---------- */
-async function load() {
+const PAGE = 40;
+let offset = 0;
+let total = 0;
+let counters = {};
+let query = '';
+let lastPending = null;
+let searchTimer = null;
+
+async function load(reset = true) {
   const box = $('#orders');
-  box.innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  if (reset) {
+    offset = 0;
+    orders = [];
+    box.innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  }
   try {
-    const data = await api('/api/admin/orders');
-    orders = data.orders || [];
+    const qs = new URLSearchParams({ limit: String(PAGE), offset: String(offset), status: filter, q: query });
+    const data = await api('/api/admin/orders?' + qs.toString());
+    const got = data.orders || [];
+    orders = reset ? got : orders.concat(got);
+    offset = orders.length;
+    total = Number(data.total || 0);
+    counters = data.counters || {};
     $('#lastSync').textContent = 'آخر تحديث · ' + fmt(new Date().toISOString());
     render();
-  } catch {
+    const more = $('#more');
+    if (more) more.hidden = orders.length >= total;
+    notifyIfNew();
+    loadStats();
+  } catch (err) {
+    if (String(err && err.message) === 'unauthorized') return;
     box.innerHTML = '<div class="empty">تعذّر تحميل الطلبات</div>';
   }
 }
 
-function render() {
-  const wait = orders.filter((o) => !o.status || o.status === 'pending').length;
-  const paid = orders.filter((o) => o.status === 'paid').length;
-  const unpaid = orders.filter((o) => o.status === 'unpaid').length;
-  $('#stWait').textContent = wait;
-  $('#stPaid').textContent = paid;
-  $('#stUnpaid').textContent = unpaid;
-  $('#stTotal').textContent = orders.length;
+async function loadStats() {
+  try {
+    const d = await api('/api/admin/stats');
+    const box = $('#summary');
+    if (!box) return;
+    const pill = (k, v) => `<span class="pill">${esc(k)} · ${v}</span>`;
+    const sizes = Object.entries(d.bySize || {}).map(([k, v]) => pill(k, v)).join('');
+    const sleeves = pill('بأكمام', d.bySleeves.with || 0) + pill('بدون أكمام', d.bySleeves.without || 0);
+    const items = pill('سكرب + بالطو', d.byItem.coat || 0) + pill('سكرب فقط', d.byItem.scrub || 0);
+    box.innerHTML = `<div><h3>ملخص المقاسات</h3><div class="row">${sizes || '<span class="pill">—</span>'}</div></div>
+      <div><h3>الأكمام</h3><div class="row">${sleeves}</div></div>
+      <div><h3>نوع الطلب</h3><div class="row">${items}</div></div>
+      <div><h3>المحصّل المؤكد</h3><div class="row"><span class="pill">${Number(d.revenue || 0).toLocaleString('en-US')} ج.م</span></div></div>`;
+    box.hidden = false;
+  } catch {}
+}
 
-  const list = orders.filter((o) => filter === 'all' || (o.status || 'pending') === filter);
+function notifyIfNew() {
+  const p = counters.pending || 0;
+  if (lastPending !== null && p > lastPending) {
+    toast('وصل طلب جديد');
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') new Notification('MG SCRUB', { body: 'وصل طلب جديد' });
+    } catch {}
+  }
+  lastPending = p;
+}
+
+function render() {
+  $('#stWait').textContent = counters.pending || 0;
+  $('#stPaid').textContent = counters.paid || 0;
+  $('#stUnpaid').textContent = counters.unpaid || 0;
+  $('#stTotal').textContent = counters.all || 0;
+
   const box = $('#orders');
+  const list = orders;
   if (!list.length) {
-    box.innerHTML = '<div class="empty">لا توجد طلبات في هذا القسم</div>';
+    box.innerHTML = `<div class="empty">${query ? 'لا توجد نتائج مطابقة' : 'لا توجد طلبات في هذا القسم'}</div>`;
     return;
   }
   box.innerHTML = '';
-  list.forEach((o, i) => {
+  list.forEach((o) => {
     const el = document.createElement('button');
     el.className = 'order';
     el.type = 'button';
@@ -158,10 +214,54 @@ $$('.filter[data-filter]').forEach((b) => {
   b.addEventListener('click', () => {
     $$('.filter[data-filter]').forEach((x) => x.classList.toggle('is-on', x === b));
     filter = b.dataset.filter;
-    render();
+    load(true);
   });
 });
-$('#refresh').addEventListener('click', load);
+$('#refresh').addEventListener('click', () => load(true));
+$('#more').addEventListener('click', () => load(false));
+$('#search').addEventListener('input', (e) => {
+  clearTimeout(searchTimer);
+  const v = e.target.value.trim();
+  searchTimer = setTimeout(() => { query = v; load(true); }, 400);
+});
+$('#clearSearch').addEventListener('click', () => {
+  $('#search').value = '';
+  query = '';
+  load(true);
+});
+$('#exportCsv').addEventListener('click', async () => {
+  try {
+    const res = await fetch(API + '/api/admin/orders.csv', { headers: { Authorization: 'Bearer ' + token, 'X-Device': DEVICE } });
+    if (!res.ok) throw new Error('failed');
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mg-scrub-orders.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('تم تصدير الطلبات');
+  } catch {
+    toast('تعذّر تصدير الطلبات');
+  }
+});
+$('#logoutAll').addEventListener('click', async () => {
+  try {
+    await api('/api/admin/logout-all', { method: 'POST', body: '{}' });
+    logout(true);
+    toast('تم إنهاء كل الجلسات');
+  } catch {
+    toast('تعذّر إنهاء الجلسات');
+  }
+});
+
+/* refresh the list while the panel is open, and tell him when a new order lands */
+setInterval(() => {
+  if (document.hidden || !token || $('#dashView').hidden) return;
+  if (document.activeElement && document.activeElement.id === 'search') return;
+  load(true);
+}, 45000);
 
 /* ---------- detail sheet ---------- */
 const sheetWrap = $('#sheetWrap');
@@ -182,6 +282,7 @@ async function openSheet(no) {
     const data = await api('/api/admin/orders/' + encodeURIComponent(no));
     const o = data.order;
     const paid = o.status === 'paid';
+    const prev = o.previous_images || [];
     sheet.innerHTML = `
       <div class="sheet__bar"></div>
       <div class="sheet__head">
@@ -190,7 +291,12 @@ async function openSheet(no) {
       </div>
       <span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>
       ${o.delivered_at ? '<span class="badge badge--delivered">تم التسليم</span>' : ''}
+      <div class="delivery" style="margin:12px 0 2px">
+        <div><b>كود التسليم</b><small>اطلبه من الطالب عند التسليم وقارنه</small></div>
+        <span class="delivery__code">${esc(o.delivery_code || '—')}</span>
+      </div>
       <img class="sheet__img" src="${o.image || ''}" alt="إثبات التحويل">
+      ${prev.length ? `<p class="sheet__time">صور سابقة (${prev.length}):</p><div class="sheet__prev">${prev.map((x) => `<img src="${x.image}" alt="صورة تحويل سابقة">`).join('')}</div>` : ''}
       <div class="kv">
         <div><dt>الطالب</dt><dd>${esc(o.name)}</dd></div>
         <div><dt>الكود الجامعي</dt><dd class="mono">${esc(o.code)}</dd></div>
@@ -206,7 +312,9 @@ async function openSheet(no) {
         <b>تعديلات الطالب (${o.edits.length})</b>
         ${o.edits.map((e) => `<div class="edits__row">
           <span>${fmt(e.at)}</span>
-          <ul>${e.changes.map((c) => `<li><i>${EDIT_LABEL[c.field] || c.field}</i> ${esc(editVal(c.field, c.from))} ← ${esc(editVal(c.field, c.to))}</li>`).join('')}</ul>
+          <ul>${e.changes.map((c) => c.field === 'image'
+            ? '<li><i>صورة التحويل</i> استُبدلت</li>'
+            : `<li><i>${EDIT_LABEL[c.field] || c.field}</i> ${esc(editVal(c.field, c.from))} ← ${esc(editVal(c.field, c.to))}</li>`).join('')}</ul>
         </div>`).join('')}
       </div>` : ''}
       <div class="sheet__actions">
@@ -216,6 +324,8 @@ async function openSheet(no) {
         ${o.delivered_at
           ? '<button class="btn btn--ghost" id="toggleDeliver">إلغاء تسجيل التسليم</button>'
           : '<button class="btn btn--ghost" id="toggleDeliver">تم التسليم</button>'}
+        <button class="btn btn--ghost" id="purgeImg"${o.image ? '' : ' disabled'}>حذف صورة التحويل</button>
+        <button class="btn btn--danger" id="deleteOrder">حذف الطلب</button>
       </div>
       <p class="sheet__time">${paid ? 'تم التأكيد · ' + fmt(o.paid_at) : 'أُرسل · ' + fmt(o.created_at)}</p>
     `;
@@ -223,13 +333,10 @@ async function openSheet(no) {
     const setStatus = async (status, okMsg) => {
       document.querySelectorAll('.sheet__actions .btn').forEach((b) => { b.disabled = true; });
       try {
-        await api(`/api/admin/orders/${encodeURIComponent(o.no)}/status`, {
-          method: 'POST',
-          body: JSON.stringify({ status }),
-        });
+        await api(`/api/admin/orders/${encodeURIComponent(o.no)}/status`, { method: 'POST', body: JSON.stringify({ status }) });
         toast(okMsg);
         closeSheet();
-        load();
+        load(true);
       } catch {
         toast('تعذّر حفظ التغييرات');
         document.querySelectorAll('.sheet__actions .btn').forEach((b) => { b.disabled = false; });
@@ -251,21 +358,56 @@ async function openSheet(no) {
           method: 'POST',
           body: JSON.stringify({ delivered: wantDelivered }),
         });
-        if (!res.ok) throw new Error('failed');
+        if (!res.ok) {
+          if (res.error === 'not_paid') {
+            toast('لا يمكن تسجيل التسليم قبل تأكيد استلام الدفع');
+            bDeliver.disabled = false;
+            bDeliver.textContent = 'تم التسليم';
+            return;
+          }
+          throw new Error('failed');
+        }
         toast(wantDelivered ? 'تم تسجيل تسليم الطلب' : 'أُلغي تسجيل التسليم');
         closeSheet();
-        load();
+        load(true);
       } catch {
         toast('تعذّر حفظ التسليم');
         bDeliver.disabled = false;
         bDeliver.textContent = wantDelivered ? 'تم التسليم' : 'إلغاء تسجيل التسليم';
       }
     });
+    const bPurge = $('#purgeImg');
+    if (bPurge) bPurge.addEventListener('click', async () => {
+      if (!confirm('حذف صورة التحويل لهذا الطلب نهائيًا؟')) return;
+      bPurge.disabled = true;
+      try {
+        await api(`/api/admin/orders/${encodeURIComponent(o.no)}/purge-image`, { method: 'POST', body: '{}' });
+        toast('تم حذف صورة التحويل');
+        openSheet(o.no);
+        load(true);
+      } catch {
+        toast('تعذّر حذف الصورة');
+        bPurge.disabled = false;
+      }
+    });
+    const bDelete = $('#deleteOrder');
+    if (bDelete) bDelete.addEventListener('click', async () => {
+      if (!confirm(`حذف الطلب ${o.no} نهائيًا؟ سيُحرَّر الكود الجامعي ${o.code}.`)) return;
+      bDelete.disabled = true;
+      try {
+        await api(`/api/admin/orders/${encodeURIComponent(o.no)}`, { method: 'DELETE' });
+        toast('تم حذف الطلب وتحرير الكود');
+        closeSheet();
+        load(true);
+      } catch {
+        toast('تعذّر حذف الطلب');
+        bDelete.disabled = false;
+      }
+    });
   } catch {
     sheet.innerHTML = '<div class="sheet__bar"></div><div class="empty">تعذّر تحميل الطلب</div>';
   }
 }
-
 
 /* ---------- boot ---------- */
 if (token) { showDash(); load(); } else { showAuth(); }
@@ -335,6 +477,7 @@ function orderCard(o, host) {
         <div><dt>نوع الطلب</dt><dd>${esc(editVal('labcoat', o.labcoat))}</dd></div>
         <div><dt>الإجمالي</dt><dd>${Number(o.price).toLocaleString('en-US')} ج.م</dd></div>
         <div><dt>طريقة الدفع</dt><dd>${esc(editVal('method', o.method))}</dd></div>
+        <div><dt>كود التسليم</dt><dd class="mono" dir="ltr">${esc(o.delivery_code || '—')}</dd></div>
       </dl>
       ${!paid ? '<p class="warn">هذا الطلب لم يُؤكَّد استلام دفعه بعد. يُرجى التحقق قبل التسليم.</p>' : ''}
       ${delivered ? `<p class="ok">تم تسجيل التسليم في ${fmt(o.delivered_at)}</p>` : ''}
@@ -359,7 +502,15 @@ async function markDelivered(o, delivered, btn) {
       method: 'POST',
       body: JSON.stringify({ delivered }),
     });
-    if (!data.ok) throw new Error('failed');
+    if (!data.ok) {
+      if (data.error === 'not_paid') {
+        toast('لا يمكن تسجيل التسليم قبل تأكيد استلام الدفع');
+        btn.disabled = false;
+        btn.textContent = 'تم التسليم';
+        return;
+      }
+      throw new Error('failed');
+    }
     toast(delivered ? 'تم تسجيل تسليم الطلب' : 'أُلغي تسجيل التسليم');
     o.delivered_at = data.order.delivered_at;
     const host = (scanResult.hidden ? findResult : scanResult);

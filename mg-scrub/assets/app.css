@@ -105,7 +105,7 @@
 .code .k { font-size: 11px; color: var(--muted); }
 .code .v { font-size: 16.5px; font-weight: 800; letter-spacing: 0.05em; direction: ltr; margin-top: 2px; }
 .qr { background: #fff; border: 1px solid var(--line); border-radius: var(--r-xl); padding: 18px; text-align: center; }
-.qr__box { width: 190px; height: 190px; margin: 2px auto 10px; }
+.qr__box { width: 260px; height: 260px; margin: 2px auto 10px; }
 .qr h3 { font-size: 15px; font-weight: 800; color: var(--red); }
 .qr p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
 .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; margin: 0 auto; }
@@ -161,7 +161,7 @@
 .code:active { background: var(--red-tint); border-color: var(--red); }
 .code .copy-hint { font-size: 10.5px; color: var(--red); opacity: .85; margin-top: 5px; }
 .qr { padding: 16px 16px 18px; }
-.qr__box { width: 208px; height: 208px; margin: 4px auto 12px; }
+.qr__box { width: 260px; height: 260px; margin: 4px auto 12px; }
 .qr__canvas { width: 100%; height: 100%; display: block; border-radius: 14px; }
 
 /* ---------- order detail rows (track page) ---------- */
@@ -274,3 +274,13 @@
 
 /* review sheet: group headings in the brand red */
 .review__body h3 { color: var(--red); }
+
+/* ---------- delivery code, privacy note, retry row ---------- */
+.delivery { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; }
+.delivery b { display: block; font-size: 14px; }
+.delivery small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.delivery__code { font-size: 26px; font-weight: 800; letter-spacing: .18em; color: var(--red); direction: ltr; }
+.privacy { margin: 14px 2px 0; font-size: 12px; line-height: 1.75; color: var(--muted); }
+.privacy a { color: var(--red); font-weight: 700; text-decoration: none; }
+.retry { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: var(--r-md); background: #fdf3e6; border: 1px solid #f0dcc2; font-size: 13px; color: #8a4b00; }
+.retry button { margin-inline-start: auto; flex: 0 0 auto; }

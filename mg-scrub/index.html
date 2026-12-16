@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://ecu-scrubs-api.ecu-lms.workers.dev; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>MG SCRUB — طلب الزي التمريضي</title>
 <meta name="description" content="طلب الزي التمريضي لطلبة كلية التمريض، الجامعة المصرية الصينية. سكرب أسود وبالطو أبيض، مقاسات من S إلى 3XL.">
 <meta property="og:title" content="MG SCRUB — الزي التمريضي">
@@ -176,7 +178,7 @@ h1, h2 { color: var(--red); }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label {
   position: relative; z-index: 2; display: flex; align-items: center; justify-content: center;
-  min-height: 42px; padding: 0 8px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
+  min-height: 44px; padding: 0 8px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
   color: var(--ink-2); text-align: center;
 }
 .seg input:checked + label { color: #fff; }
@@ -199,6 +201,7 @@ h1, h2 { color: var(--red); }
 }
 .chip input:checked + span { background: var(--red); color: #fff; border-color: var(--red); }
 .chip input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
+.seg input:focus-visible + label { outline: 2px solid var(--red); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
@@ -336,7 +339,7 @@ h1, h2 { color: var(--red); }
 .code .k { font-size: 11px; color: var(--muted); }
 .code .v { font-size: 16.5px; font-weight: 800; letter-spacing: 0.05em; direction: ltr; margin-top: 2px; }
 .qr { background: #fff; border: 1px solid var(--line); border-radius: var(--r-xl); padding: 18px; text-align: center; }
-.qr__box { width: 190px; height: 190px; margin: 2px auto 10px; }
+.qr__box { width: 260px; height: 260px; margin: 2px auto 10px; }
 .qr h3 { font-size: 15px; font-weight: 800; color: var(--red); }
 .qr p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
 .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; margin: 0 auto; }
@@ -392,7 +395,7 @@ h1, h2 { color: var(--red); }
 .code:active { background: var(--red-tint); border-color: var(--red); }
 .code .copy-hint { font-size: 10.5px; color: var(--red); opacity: .85; margin-top: 5px; }
 .qr { padding: 16px 16px 18px; }
-.qr__box { width: 208px; height: 208px; margin: 4px auto 12px; }
+.qr__box { width: 260px; height: 260px; margin: 4px auto 12px; }
 .qr__canvas { width: 100%; height: 100%; display: block; border-radius: 14px; }
 
 /* ---------- order detail rows (track page) ---------- */
@@ -506,6 +509,16 @@ h1, h2 { color: var(--red); }
 /* review sheet: group headings in the brand red */
 .review__body h3 { color: var(--red); }
 
+/* ---------- delivery code, privacy note, retry row ---------- */
+.delivery { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; }
+.delivery b { display: block; font-size: 14px; }
+.delivery small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.delivery__code { font-size: 26px; font-weight: 800; letter-spacing: .18em; color: var(--red); direction: ltr; }
+.privacy { margin: 14px 2px 0; font-size: 12px; line-height: 1.75; color: var(--muted); }
+.privacy a { color: var(--red); font-weight: 700; text-decoration: none; }
+.retry { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: var(--r-md); background: #fdf3e6; border: 1px solid #f0dcc2; font-size: 13px; color: #8a4b00; }
+.retry button { margin-inline-start: auto; flex: 0 0 auto; }
+
 </style>
 </head>
 <body>
@@ -535,19 +548,19 @@ h1, h2 { color: var(--red); }
         <div class="field" data-field="name">
           <label for="name">الاسم بالكامل <span class="req">*</span></label>
           <input class="input" id="name" name="name" type="text" placeholder="الاسم كما هو في الكلية" autocomplete="name" required>
-          <span class="err" data-err></span>
+          <span class="err" data-err role="alert"></span>
         </div>
         <div class="grid grid--2">
           <div class="field" data-field="phone">
             <label for="phone">رقم الهاتف <span class="req">*</span></label>
             <input class="input" id="phone" name="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel" required>
             <span class="hint">11 رقمًا تبدأ بـ 01</span>
-            <span class="err" data-err></span>
+            <span class="err" data-err role="alert"></span>
           </div>
           <div class="field" data-field="code">
             <label for="code">الكود الجامعي <span class="req">*</span></label>
             <input class="input" id="code" name="code" type="text" inputmode="numeric" placeholder="أدخل الكود" required>
-            <span class="err" data-err></span>
+            <span class="err" data-err role="alert"></span>
           </div>
         </div>
         <div class="field" data-field="year">
@@ -559,7 +572,7 @@ h1, h2 { color: var(--red); }
             <input type="radio" id="year-2" name="year" value="2">
             <label for="year-2">الفرقة الثانية</label>
           </div>
-          <span class="err" data-err></span>
+          <span class="err" data-err role="alert"></span>
         </div>
       </div>
     </section>
@@ -580,7 +593,7 @@ h1, h2 { color: var(--red); }
             <label class="chip"><input type="radio" name="size" value="2XL"><span>2XL</span></label>
             <label class="chip"><input type="radio" name="size" value="3XL"><span>3XL</span></label>
           </div>
-          <span class="err" data-err></span>
+          <span class="err" data-err role="alert"></span>
         </div>
 
         <div class="field" data-field="sleeves">
@@ -592,7 +605,7 @@ h1, h2 { color: var(--red); }
             <input type="radio" id="sleeves-without" name="sleeves" value="without" checked>
             <label for="sleeves-without">بدون أكمام</label>
           </div>
-          <span class="err" data-err></span>
+          <span class="err" data-err role="alert"></span>
         </div>
 
         <div class="field" data-field="labcoat">
@@ -605,7 +618,7 @@ h1, h2 { color: var(--red); }
             <label for="coat-no">سكرب فقط · 1,000</label>
           </div>
           <span class="hint">البالطو لا يُطلب منفردًا.</span>
-          <span class="err" data-err></span>
+          <span class="err" data-err role="alert"></span>
         </div>
       </div>
     </section>
@@ -625,7 +638,7 @@ h1, h2 { color: var(--red); }
             <input type="radio" id="m-instapay" name="method" value="instapay">
             <label for="m-instapay">إنستاباي</label>
           </div>
-          <span class="err" data-err></span>
+          <span class="err" data-err role="alert"></span>
         </div>
 
         <div class="paybox">
@@ -639,7 +652,7 @@ h1, h2 { color: var(--red); }
         <div class="field" data-field="transfer">
           <label for="transfer">الرقم المحوّل منه <span class="req">*</span></label>
           <input class="input" id="transfer" name="transfer" type="text" inputmode="numeric" maxlength="45" placeholder="رقم المحفظة أو حساب إنستاباي" required>
-          <span class="err" data-err></span>
+          <span class="err" data-err role="alert"></span>
         </div>
 
         <div class="field" data-field="image">
@@ -656,7 +669,7 @@ h1, h2 { color: var(--red); }
               <button type="button" id="clearImage">إزالة</button>
             </div>
           </div>
-          <span class="err" data-err></span>
+          <span class="err" data-err role="alert"></span>
         </div>
       </div>
     </section>
@@ -672,6 +685,7 @@ h1, h2 { color: var(--red); }
         </div>
       </div>
       <p class="checkout__note">كل الحقول مطلوبة · الاستلام من الكلية</p>
+      <p class="privacy">بياناتك (الاسم والكود الجامعي والهاتف وصورة التحويل) تُستخدم لتنفيذ الطلب والتواصل بشأنه فقط، وتُحفظ لدى إدارة المتجر. تُحذف صور التحويل تلقائيًا بعد 30 يومًا من التسليم، ويمكنك طلب حذف بياناتك في أي وقت من <a href="https://wa.me/201212654956" target="_blank" rel="noopener">خدمة العملاء</a>.</p>
     </div>
   </form>
 
@@ -720,7 +734,7 @@ h1, h2 { color: var(--red); }
 
 <div class="review" id="review" hidden>
   <div class="review__backdrop" data-close></div>
-  <section class="review__sheet" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+  <section class="review__sheet" role="dialog" aria-modal="true" aria-labelledby="reviewTitle" tabindex="-1">
     <header class="review__head">
       <div class="review__brand">
         <img src="assets/logo.svg?v=9" alt="" width="30" height="30">
@@ -775,9 +789,9 @@ h1, h2 { color: var(--red); }
   </section>
 </div>
 
-<div class="toast" id="toast"></div>
-<script src="assets/qr.js?v=6" defer></script>
-<script src="assets/app.js?v=17" defer></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/qr.js?v=7" defer></script>
+<script src="assets/app.js?v=18" defer></script>
 <script src="assets/motion.js?v=1" defer></script>
 </body>
 </html>

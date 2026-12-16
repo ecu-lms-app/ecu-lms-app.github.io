@@ -59,15 +59,12 @@
       (r < 7 && col < 7) || (r < 7 && col >= n - 7) || (r >= n - 7 && col < 7);
 
     g.fillStyle = INK;
-    const rad = cell * 0.3;
+    /* square modules: rounded ones drop the decode rate on phone scanners */
     for (let r = 0; r < n; r++) {
       const row = qr.matrix[r];
       for (let col = 0; col < n; col++) {
         if (row[col] !== '1' || inFinder(r, col)) continue;
-        const x = off + col * cell;
-        const y = off + r * cell;
-        rr(g, x + cell * 0.06, y + cell * 0.06, cell * 0.88, cell * 0.88, rad);
-        g.fill();
+        g.fillRect(off + col * cell, off + r * cell, cell + 0.4, cell + 0.4);
       }
     }
 
@@ -87,7 +84,7 @@
     };
     finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
 
-    const logoModules = Math.max(5, Math.round(n * 0.21));
+    const logoModules = Math.max(5, Math.round(n * 0.15));
     const ls = logoModules * cell;
     const lx = off + (n * cell - ls) / 2;
     const ly = off + (n * cell - ls) / 2;

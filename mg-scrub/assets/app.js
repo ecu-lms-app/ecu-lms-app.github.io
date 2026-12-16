@@ -110,6 +110,11 @@ function setError(field, msg) {
   wrap.classList.toggle('is-error', !!msg);
   const err = $('[data-err]', wrap);
   if (err) err.textContent = msg || '';
+  const ctl = wrap.querySelector('input, select, textarea');
+  if (ctl) {
+    if (msg) ctl.setAttribute('aria-invalid', 'true');
+    else ctl.removeAttribute('aria-invalid');
+  }
 }
 
 function validate() {
@@ -192,7 +197,23 @@ const openReview = () => {
   const send = $('#rvSend');
   send.disabled = false;
   send.textContent = 'تأكيد وإرسال';
+  const sheetEl = document.querySelector('.review__sheet');
+  if (sheetEl) sheetEl.focus();
 };
+
+/* keep keyboard focus inside the dialog while it is open */
+document.addEventListener('keydown', (e) => {
+  if (!reviewOpen || e.key !== 'Tab') return;
+  const sheetEl = document.querySelector('.review__sheet');
+  if (!sheetEl) return;
+  const f = [...sheetEl.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => !el.disabled && el.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0];
+  const last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 
 const closeReview = () => {
   if (!reviewOpen) return;
@@ -200,6 +221,8 @@ const closeReview = () => {
   reviewOpen = false;
   document.body.style.overflow = '';
   setTimeout(() => { review.hidden = true; }, 260);
+  const btn = $('#submitBtn');
+  if (btn) btn.focus();
 };
 
 review.addEventListener('click', (e) => {

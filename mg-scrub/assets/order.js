@@ -1,5 +1,7 @@
 /* MG SCRUB — order tracking */
 const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
+const NO_RE = /^SC-\d{4}-\d{4,5}$/;
+const normRef = (v) => String(v || '').trim().toUpperCase().replace(/[\s-]/g, '');
 const STATUS = {
   pending: { label: 'جاري المراجعة', tone: 'pending' },
   paid: { label: 'تم التأكد من الدفع', tone: 'paid' },
@@ -46,19 +48,27 @@ async function lookup(no, ref, code, quiet) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ no, ref, code }),
     });
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      if (!quiet) toast('لا يوجد طلب مطابق للبيانات المدخلة');
-      return false;
+    let data = null;
+    try { data = await res.json(); } catch { data = null; }
+    if (!res.ok || !data || !data.ok) {
+      if (!quiet) toast(res.status === 429 ? 'تجاوزت عدد المحاولات المسموح به، يُرجى المحاولة لاحقًا' : 'لا يوجد طلب مطابق للبيانات المدخلة');
+      return 'notfound';
     }
     saveSaved({ code, no, ref });
     render(data);
-    return true;
+    return 'ok';
   } catch {
     if (!quiet) toast('تعذّر الاتصال، يُرجى المحاولة مرة أخرى');
-    return false;
+    return 'offline';
   }
 }
+
+const showRetry = (msg) => {
+  const row = $('#retryRow');
+  if (!row) return;
+  $('#retryMsg').textContent = msg || 'تعذّر الاتصال بالخادم. تحقّق من الشبكة ثم أعد المحاولة.';
+  row.hidden = false;
+};
 
 function render(data) {
   const o = data.order;
@@ -80,6 +90,13 @@ function render(data) {
   $('#dSize').textContent = o.size;
   $('#dSleeves').textContent = o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
   $('#dPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
+  const dc = $('#deliveryCode');
+  if (dc) {
+    dc.textContent = o.delivery_code || '—';
+    $('#deliveryBox').hidden = !o.delivery_code;
+  }
+  const wa = $('#waSupport');
+  if (wa) wa.href = 'https://wa.me/201212654956?text=' + encodeURIComponent(`استفسار عن الطلب ${o.no}`);
   lastQr = data.qr;
   lastOrder = data.order;
   const box = $('#qrBox');
@@ -105,27 +122,49 @@ $('#lookupForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const code = $('#code').value.trim().replace(/[\s-]/g, '');
   const no = $('#no').value.trim().toUpperCase();
-  const ref = $('#ref').value.trim().toUpperCase();
+  const ref = normRef($('#ref').value);
   const btn = $('#lookupBtn');
   const setErr = (field, msg) => {
     const f = $(`[data-field="${field}"]`);
+    if (!f) return;
     f.classList.add('is-error');
-    $('[data-err]', f).textContent = msg;
+    const e = $('[data-err]', f);
+    if (e) e.textContent = msg;
+    const ctl = f.querySelector('input');
+    if (ctl) ctl.setAttribute('aria-invalid', 'true');
   };
-  $$('.field').forEach((f) => { f.classList.remove('is-error'); $('[data-err]', f).textContent = ''; });
+  $$('#lookupForm .field').forEach((f) => {
+    f.classList.remove('is-error');
+    const e = $('[data-err]', f);
+    if (e) e.textContent = '';
+    const ctl = f.querySelector('input');
+    if (ctl) ctl.removeAttribute('aria-invalid');
+  });
+  $('#retryRow').hidden = true;
 
   if (!/^(129250|129260)\d{3}$/.test(code)) return setErr('code', 'يُرجى إدخال الكود الجامعي الصحيح');
-  if (!/^SC-\d{4}-\d{4}$/.test(no)) return setErr('no', 'رقم الطلب بالصيغة SC-2026-0001');
+  if (!NO_RE.test(no)) return setErr('no', 'رقم الطلب بالصيغة SC-2026-0001');
   if (ref.length < 6) return setErr('ref', 'يُرجى إدخال الرقم المرجعي كاملًا');
 
   btn.disabled = true;
   btn.textContent = 'جارٍ البحث…';
-  const ok = await lookup(no, ref, code, false);
-  if (!ok) {
-    btn.disabled = false;
-    btn.textContent = 'عرض الطلب';
-    setErr('no', 'يُرجى التحقق من الكود الجامعي ورقم الطلب والرقم المرجعي');
-  }
+  const r = await lookup(no, ref, code, false);
+  btn.disabled = false;
+  btn.textContent = 'عرض الطلب';
+  if (r === 'offline') showRetry();
+  else if (r === 'notfound') setErr('no', 'يُرجى التحقق من الكود الجامعي ورقم الطلب والرقم المرجعي');
+});
+
+/* retry after a failed connection */
+$('#retryBtn').addEventListener('click', async () => {
+  const code = $('#code').value.trim().replace(/[\s-]/g, '');
+  const no = $('#no').value.trim().toUpperCase();
+  const ref = normRef($('#ref').value);
+  if (!code || !no || !ref) { showForm(); return; }
+  $('#retryRow').hidden = true;
+  const r = await lookup(no, ref, code, false);
+  if (r === 'offline') showRetry();
+  else if (r === 'notfound') showForm();
 });
 
 /* clear the saved device data — one order per university code */
@@ -149,24 +188,46 @@ $$('.input').forEach((el) => {
   });
 });
 
-/* open straight on the saved order, else on a shared link, else the form */
+/* open on a shared link first, then on the order saved on this device */
 const params = new URLSearchParams(location.search);
 const saved = readSaved();
-const pNo = params.get('no');
-const pRef = params.get('ref');
-const pCode = params.get('code');
+const pNo = (params.get('no') || '').trim().toUpperCase();
+const pRef = normRef(params.get('ref'));
+const pCode = (params.get('code') || '').trim().replace(/[\s-]/g, '');
 
-if (saved) {
-  $('#code').value = saved.code;
-  $('#no').value = saved.no;
-  $('#ref').value = saved.ref;
-  lookup(saved.no, saved.ref, saved.code, true).then((ok) => { if (!ok) showForm(); });
-} else if (pNo && pRef && pCode) {
-  $('#code').value = pCode;
-  $('#no').value = pNo;
-  $('#ref').value = pRef;
-  lookup(pNo, pRef, pCode, true).then((ok) => { if (!ok) showForm(); });
-}
+const cleanUrl = () => {
+  try {
+    const u = new URL(location.href);
+    if (!u.search) return;
+    u.searchParams.delete('no');
+    u.searchParams.delete('ref');
+    u.searchParams.delete('code');
+    history.replaceState(null, '', u.pathname + (u.search === '?' ? '' : u.search) + u.hash);
+  } catch {}
+};
+
+const boot = async () => {
+  if (pNo && pRef && pCode) {
+    $('#code').value = pCode;
+    $('#no').value = pNo;
+    $('#ref').value = pRef;
+    const r = await lookup(pNo, pRef, pCode, true);
+    if (r === 'ok') { cleanUrl(); return; }
+    if (r === 'offline') showRetry();
+    showForm();
+    return;
+  }
+  if (saved) {
+    $('#code').value = saved.code;
+    $('#no').value = saved.no;
+    $('#ref').value = saved.ref;
+    const r = await lookup(saved.no, saved.ref, saved.code, true);
+    if (r === 'ok') return;
+    if (r === 'offline') showRetry();
+    showForm();
+  }
+};
+boot();
 
 /* copy the codes */
 $$('[data-copy]').forEach((btn) => {

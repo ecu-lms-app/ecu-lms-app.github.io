@@ -187,3 +187,15 @@
 .badge--undelivered { background: #f3f2f2; color: #6f6f6f; }
 .deliver-card a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted rgba(0, 0, 0, 0.25); }
 .deliver-card .actions .btn { min-height: 50px; border-radius: 14px; }
+
+/* one-off admin additions: search, summary, wide button, auth title */
+.auth__title { font-size: 22px; font-weight: 800; margin: 10px 0 2px; color: var(--ink); }
+.search { display: flex; gap: 8px; margin: 14px 0 0; }
+.search .input { flex: 1; }
+.summary { margin: 12px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; display: grid; gap: 10px; }
+.summary h3 { font-size: 13px; color: var(--muted); font-weight: 700; margin: 0 0 6px; }
+.summary .row { display: flex; flex-wrap: wrap; gap: 6px; }
+.summary .pill { font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: #f4f4f4; color: var(--ink); }
+.btn--wide { width: 100%; margin: 14px 0 0; }
+.sheet__prev { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.sheet__prev img { width: 92px; height: 92px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }

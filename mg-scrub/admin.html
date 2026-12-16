@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f4ec">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://ecu-scrubs-api.ecu-lms.workers.dev; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>لوحة الطلبات — MG SCRUB</title>
 <link rel="icon" href="assets/logo.svg?v=9" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/tajawal-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -172,7 +174,7 @@ h1, h2 { color: var(--red); }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label {
   position: relative; z-index: 2; display: flex; align-items: center; justify-content: center;
-  min-height: 42px; padding: 0 8px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
+  min-height: 44px; padding: 0 8px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
   color: var(--ink-2); text-align: center;
 }
 .seg input:checked + label { color: #fff; }
@@ -195,6 +197,7 @@ h1, h2 { color: var(--red); }
 }
 .chip input:checked + span { background: var(--red); color: #fff; border-color: var(--red); }
 .chip input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
+.seg input:focus-visible + label { outline: 2px solid var(--red); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
@@ -332,7 +335,7 @@ h1, h2 { color: var(--red); }
 .code .k { font-size: 11px; color: var(--muted); }
 .code .v { font-size: 16.5px; font-weight: 800; letter-spacing: 0.05em; direction: ltr; margin-top: 2px; }
 .qr { background: #fff; border: 1px solid var(--line); border-radius: var(--r-xl); padding: 18px; text-align: center; }
-.qr__box { width: 190px; height: 190px; margin: 2px auto 10px; }
+.qr__box { width: 260px; height: 260px; margin: 2px auto 10px; }
 .qr h3 { font-size: 15px; font-weight: 800; color: var(--red); }
 .qr p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
 .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; margin: 0 auto; }
@@ -388,7 +391,7 @@ h1, h2 { color: var(--red); }
 .code:active { background: var(--red-tint); border-color: var(--red); }
 .code .copy-hint { font-size: 10.5px; color: var(--red); opacity: .85; margin-top: 5px; }
 .qr { padding: 16px 16px 18px; }
-.qr__box { width: 208px; height: 208px; margin: 4px auto 12px; }
+.qr__box { width: 260px; height: 260px; margin: 4px auto 12px; }
 .qr__canvas { width: 100%; height: 100%; display: block; border-radius: 14px; }
 
 /* ---------- order detail rows (track page) ---------- */
@@ -501,6 +504,16 @@ h1, h2 { color: var(--red); }
 
 /* review sheet: group headings in the brand red */
 .review__body h3 { color: var(--red); }
+
+/* ---------- delivery code, privacy note, retry row ---------- */
+.delivery { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; }
+.delivery b { display: block; font-size: 14px; }
+.delivery small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.delivery__code { font-size: 26px; font-weight: 800; letter-spacing: .18em; color: var(--red); direction: ltr; }
+.privacy { margin: 14px 2px 0; font-size: 12px; line-height: 1.75; color: var(--muted); }
+.privacy a { color: var(--red); font-weight: 700; text-decoration: none; }
+.retry { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: var(--r-md); background: #fdf3e6; border: 1px solid #f0dcc2; font-size: 13px; color: #8a4b00; }
+.retry button { margin-inline-start: auto; flex: 0 0 auto; }
 
 /* assets/admin.css */
 /* MG SCRUB — admin + shared detail styles */
@@ -693,6 +706,18 @@ h1, h2 { color: var(--red); }
 .deliver-card a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted rgba(0, 0, 0, 0.25); }
 .deliver-card .actions .btn { min-height: 50px; border-radius: 14px; }
 
+/* one-off admin additions: search, summary, wide button, auth title */
+.auth__title { font-size: 22px; font-weight: 800; margin: 10px 0 2px; color: var(--ink); }
+.search { display: flex; gap: 8px; margin: 14px 0 0; }
+.search .input { flex: 1; }
+.summary { margin: 12px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; display: grid; gap: 10px; }
+.summary h3 { font-size: 13px; color: var(--muted); font-weight: 700; margin: 0 0 6px; }
+.summary .row { display: flex; flex-wrap: wrap; gap: 6px; }
+.summary .pill { font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: #f4f4f4; color: var(--ink); }
+.btn--wide { width: 100%; margin: 14px 0 0; }
+.sheet__prev { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.sheet__prev img { width: 92px; height: 92px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+
 </style>
 </head>
 <body>
@@ -701,7 +726,7 @@ h1, h2 { color: var(--red); }
   <div class="auth">
     <div class="auth__card">
       <a href="./" aria-label="MG SCRUB"><img class="auth__mark" src="assets/logo.svg?v=9" alt=""></a>
-      <h1>لوحة الطلبات</h1>
+      <p class="auth__title">لوحة الطلبات</p>
       <p class="sub">MG SCRUB · الدخول مخصص لإدارة المتجر</p>
       <form id="loginForm">
         <div class="field">
@@ -711,7 +736,7 @@ h1, h2 { color: var(--red); }
         <div style="margin-top:16px">
           <button class="btn" type="submit" id="loginBtn">دخول</button>
         </div>
-        <p class="auth__err" id="loginErr"></p>
+        <p class="auth__err" id="loginErr" role="alert"></p>
       </form>
     </div>
   </div>
@@ -729,6 +754,8 @@ h1, h2 { color: var(--red); }
         <button class="btn btn--ghost btn--icon" id="refresh" type="button" aria-label="تحديث" title="تحديث">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg>
         </button>
+        <button class="btn btn--ghost btn--sm" id="exportCsv" type="button">تصدير CSV</button>
+        <button class="btn btn--ghost btn--sm" id="logoutAll" type="button">خروج من كل الأجهزة</button>
         <button class="btn btn--ghost btn--sm" id="logout">خروج</button>
       </div>
     </div>
@@ -751,14 +778,24 @@ h1, h2 { color: var(--red); }
       <div class="stat"><div class="k">الإجمالي</div><div class="v" id="stTotal">0</div></div>
     </div>
 
+    <div class="search">
+      <input class="input" id="search" type="search" placeholder="ابحث بالاسم أو الهاتف أو الكود أو رقم الطلب" autocomplete="off">
+      <button class="btn btn--ghost btn--sm" id="clearSearch" type="button">مسح</button>
+    </div>
+
     <div class="filters">
       <button class="filter is-on" data-filter="all">الكل</button>
       <button class="filter" data-filter="pending">جاري المراجعة</button>
       <button class="filter" data-filter="paid">تم التأكد من الدفع</button>
       <button class="filter" data-filter="unpaid">لم يتم استلام النقود</button>
+      <button class="filter" data-filter="delivered">تم التسليم</button>
+      <button class="filter" data-filter="undelivered">لم يُسلَّم</button>
     </div>
 
+    <div class="summary" id="summary" hidden></div>
+
     <div class="orders" id="orders"></div>
+    <button class="btn btn--ghost btn--wide" id="more" type="button" hidden>تحميل المزيد</button>
   </div>
 </section>
 
@@ -807,8 +844,8 @@ h1, h2 { color: var(--red); }
   <div class="sheet" id="sheet"></div>
 </div>
 
-<div class="toast" id="toast"></div>
-<script src="assets/admin.js?v=10" defer></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/admin.js?v=11" defer></script>
 <script src="assets/motion.js?v=1" defer></script>
 </body>
 </html>
