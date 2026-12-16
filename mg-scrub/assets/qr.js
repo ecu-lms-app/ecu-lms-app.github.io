@@ -1,6 +1,7 @@
 /* MG SCRUB — designed QR, copy and save (no libraries) */
 (function () {
   const RED = '#cc0000';
+  const INK = '#111111';
 
   function rr(g, x, y, w, h, r) {
     const k = Math.min(r, w / 2, h / 2);
@@ -17,12 +18,12 @@
   }
 
   /* the MG mark, same geometry as logo.svg (viewBox 96) */
-  function mark(g, x, y, size) {
+  function mark(g, x, y, size, color) {
     const s = size / 96;
     g.save();
     g.translate(x, y);
     g.scale(s, s);
-    g.strokeStyle = RED;
+    g.strokeStyle = color || RED;
     g.lineJoin = 'miter';
     g.lineCap = 'square';
     g.lineWidth = 3.6;
@@ -57,7 +58,7 @@
     const inFinder = (r, col) =>
       (r < 7 && col < 7) || (r < 7 && col >= n - 7) || (r >= n - 7 && col < 7);
 
-    g.fillStyle = RED;
+    g.fillStyle = INK;
     const rad = cell * 0.3;
     for (let r = 0; r < n; r++) {
       const row = qr.matrix[r];
@@ -74,13 +75,13 @@
       const x = off + col * cell;
       const y = off + r * cell;
       const s = 7 * cell;
-      g.fillStyle = RED;
+      g.fillStyle = INK;
       rr(g, x + cell * 0.1, y + cell * 0.1, s - cell * 0.2, s - cell * 0.2, cell * 1.35);
       g.fill();
       g.fillStyle = '#ffffff';
       rr(g, x + cell, y + cell, s - 2 * cell, s - 2 * cell, cell * 0.95);
       g.fill();
-      g.fillStyle = RED;
+      g.fillStyle = INK;
       rr(g, x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, cell * 0.75);
       g.fill();
     };
@@ -93,7 +94,7 @@
     g.fillStyle = '#ffffff';
     rr(g, lx, ly, ls, ls, ls * 0.24);
     g.fill();
-    mark(g, lx + ls * 0.14, ly + ls * 0.14, ls * 0.72);
+    mark(g, lx + ls * 0.14, ly + ls * 0.14, ls * 0.72, INK);
     return c;
   }
 
@@ -137,7 +138,7 @@
 
     /* header lockup */
     const ms = 132;
-    mark(g, W - P - ms, top, ms);
+    mark(g, W - P - ms, top, ms, RED);
     g.textAlign = 'right';
     g.fillStyle = '#111111';
     g.font = font(800, 46);
