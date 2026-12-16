@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ec">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة الطلبات — MG SCRUB</title>
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+
+<section class="wrap" id="authView">
+  <div class="auth">
+    <div class="auth__card">
+      <img class="auth__mark" src="assets/logo-mark.svg" alt="">
+      <h1>لوحة الطلبات</h1>
+      <p class="sub">MG SCRUB · الدخول مخصص لإدارة المتجر</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="password">كلمة المرور</label>
+          <input class="input" id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        </div>
+        <div style="margin-top:16px">
+          <button class="btn" type="submit" id="loginBtn">دخول</button>
+        </div>
+        <p class="auth__err" id="loginErr"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="dashView" hidden>
+  <div class="dash">
+    <div class="dash__head">
+      <div>
+        <p class="eyebrow" style="margin-bottom:4px">MG SCRUB</p>
+        <h1>الطلبات</h1>
+        <p id="lastSync">—</p>
+      </div>
+      <button class="btn btn--ghost btn--sm" id="logout">خروج</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat stat--wait"><div class="k">قيد المراجعة</div><div class="v" id="stWait">0</div></div>
+      <div class="stat stat--paid"><div class="k">تم الدفع</div><div class="v" id="stPaid">0</div></div>
+      <div class="stat"><div class="k">الإجمالي</div><div class="v" id="stTotal">0</div></div>
+    </div>
+
+    <div class="filters">
+      <button class="filter is-on" data-filter="all">الكل</button>
+      <button class="filter" data-filter="pending">قيد المراجعة</button>
+      <button class="filter" data-filter="paid">تم الدفع</button>
+      <button class="filter" id="refresh" style="margin-inline-start:auto">تحديث</button>
+    </div>
+
+    <div class="orders" id="orders"></div>
+  </div>
+</section>
+
+<div class="sheet-wrap" id="sheetWrap" role="dialog" aria-modal="true" aria-label="تفاصيل الطلب">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="assets/admin.js" defer></script>
+</body>
+</html>
