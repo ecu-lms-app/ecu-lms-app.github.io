@@ -146,29 +146,84 @@ function validate() {
 
 /* ---------- submit ---------- */
 const form = $('#orderForm');
-form.addEventListener('submit', async (e) => {
+
+const buildPayload = () => ({
+  name: $('#name').value.trim(),
+  phone: $('#phone').value.trim(),
+  code: $('#code').value.trim(),
+  year: $('input[name="year"]:checked').value,
+  size: $('input[name="size"]:checked').value,
+  sleeves: $('input[name="sleeves"]:checked').value,
+  labcoat: $('input[name="labcoat"]:checked').value === 'true',
+  method: $('input[name="method"]:checked').value,
+  transfer: $('#transfer').value.trim(),
+  image: imageData,
+});
+
+/* ---------- review sheet ---------- */
+const review = $('#review');
+let reviewOpen = false;
+
+const fillReview = () => {
+  const p = buildPayload();
+  const year = p.year === '1' ? 'الفرقة الأولى' : 'الفرقة الثانية';
+  $('#rvName').textContent = p.name;
+  $('#rvPhone').textContent = p.phone;
+  $('#rvCode').textContent = p.code;
+  $('#rvYear').textContent = year;
+  $('#rvSize').textContent = p.size;
+  $('#rvSleeves').textContent = p.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
+  $('#rvItems').textContent = p.labcoat ? 'سكرب + بالطو' : 'سكرب فقط';
+  $('#rvMethod').textContent = p.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي';
+  $('#rvTransfer').textContent = p.transfer;
+  $('#rvTotal').textContent = (p.labcoat ? PRICES.coat : PRICES.scrub).toLocaleString('en-US') + ' ج.م';
+  $('#rvTotalTop').textContent = $('#rvTotal').textContent;
+  const img = $('#rvImg');
+  if (p.image) { img.src = p.image; img.hidden = false; }
+  else { img.hidden = true; }
+};
+
+const openReview = () => {
+  fillReview();
+  review.hidden = false;
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => review.classList.add('is-open'));
+  reviewOpen = true;
+  const send = $('#rvSend');
+  send.disabled = false;
+  send.textContent = 'تأكيد وإرسال';
+};
+
+const closeReview = () => {
+  if (!reviewOpen) return;
+  review.classList.remove('is-open');
+  reviewOpen = false;
+  document.body.style.overflow = '';
+  setTimeout(() => { review.hidden = true; }, 260);
+};
+
+review.addEventListener('click', (e) => {
+  if (e.target.closest('[data-close]')) closeReview();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && reviewOpen) closeReview();
+});
+
+form.addEventListener('submit', (e) => {
   e.preventDefault();
   if (!validate()) {
     const first = $('.is-error');
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
-  const btn = $('#submitBtn');
+  openReview();
+});
+
+async function submitOrder() {
+  const btn = $('#rvSend');
   btn.disabled = true;
   btn.textContent = 'جارٍ الإرسال…';
-
-  const payload = {
-    name: $('#name').value.trim(),
-    phone: $('#phone').value.trim(),
-    code: $('#code').value.trim(),
-    year: $('input[name="year"]:checked').value,
-    size: $('input[name="size"]:checked').value,
-    sleeves: $('input[name="sleeves"]:checked').value,
-    labcoat: $('input[name="labcoat"]:checked').value === 'true',
-    method: $('input[name="method"]:checked').value,
-    transfer: $('#transfer').value.trim(),
-    image: imageData,
-  };
+  const payload = buildPayload();
 
   try {
     const res = await fetch(`${API}/api/orders`, {
@@ -178,10 +233,14 @@ form.addEventListener('submit', async (e) => {
     });
     const data = await res.json();
     if (!res.ok || !data.ok) {
+      btn.disabled = false;
+      btn.textContent = 'تأكيد وإرسال';
       if (data.errors) {
+        closeReview();
         Object.entries(data.errors).forEach(([k, m]) => setError(k, m));
         toast('يُرجى مراجعة الحقول المطلوبة');
       } else if (data.error === 'code_used') {
+        closeReview();
         setError('code', 'هذا الكود الجامعي مسجَّل بطلب سابق، ولا يُسمح بأكثر من طلب واحد لكل كود');
         toast('هذا الكود الجامعي مسجَّل بطلب سابق');
         document.querySelector('[data-field="code"]').scrollIntoView({ block: 'center' });
@@ -190,8 +249,6 @@ form.addEventListener('submit', async (e) => {
       } else {
         toast('تعذّر إرسال الطلب، يُرجى المحاولة مرة أخرى');
       }
-      btn.disabled = false;
-      btn.textContent = 'إرسال الطلب';
       return;
     }
 
@@ -209,6 +266,7 @@ form.addEventListener('submit', async (e) => {
       localStorage.setItem('mgscrub_track', JSON.stringify({ code: payload.code, no: data.order.no, ref: data.order.ref }));
     } catch {}
 
+    closeReview();
     form.hidden = true;
     document.body.classList.add('is-done');
     const s = $('#success');
@@ -217,9 +275,11 @@ form.addEventListener('submit', async (e) => {
   } catch {
     toast('تعذّر الاتصال بالشبكة، يُرجى التحقق من الاتصال');
     btn.disabled = false;
-    btn.textContent = 'إرسال الطلب';
+    btn.textContent = 'تأكيد وإرسال';
   }
-});
+}
+
+$('#rvSend').addEventListener('click', submitOrder);
 
 /* clear a field error as soon as it is edited */
 $$('.input').forEach((el) => {
