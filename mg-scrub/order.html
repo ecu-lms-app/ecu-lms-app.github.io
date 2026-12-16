@@ -57,8 +57,16 @@
   <section class="success" id="result" hidden>
     <span class="status-pill status-pill--pending" id="pill"><i></i> <span id="pillText">قيد المراجعة</span></span>
     <div class="codes">
-      <div class="code"><div class="k">رقم الطلب</div><div class="v mono" id="oNo">—</div></div>
-      <div class="code"><div class="k">الرقم المرجعي</div><div class="v mono" id="oRef">—</div></div>
+      <button class="code" type="button" data-copy="oNo">
+        <div class="k">رقم الطلب</div>
+        <div class="v mono" id="oNo">—</div>
+        <div class="copy-hint">اضغط للنسخ</div>
+      </button>
+      <button class="code" type="button" data-copy="oRef">
+        <div class="k">الرقم المرجعي</div>
+        <div class="v mono" id="oRef">—</div>
+        <div class="copy-hint">اضغط للنسخ</div>
+      </button>
     </div>
 
     <div class="card" style="margin-top:2px">
@@ -86,7 +94,8 @@
       <p>يُمكن مسح الرمز للتحقق من صدور الطلب عن المتجر.</p>
     </div>
 
-    <button class="btn btn--ghost" type="button" id="clearTrack" style="margin-top:14px">طلب آخر</button>
+    <button class="btn btn--ghost" type="button" id="saveQr" style="margin-top:14px">حفظ الـ QR</button>
+    <button class="btn btn--ghost" type="button" id="clearTrack" style="margin-top:10px">طلب آخر</button>
 
     <div class="contact">
       <a href="tel:01212654956">
@@ -106,6 +115,7 @@
   </footer>
 </main>
 <div class="toast" id="toast"></div>
-<script src="assets/order.js?v=9" defer></script>
+<script src="assets/qr.js?v=1" defer></script>
+<script src="assets/order.js?v=10" defer></script>
 </body>
 </html>
