@@ -768,6 +768,8 @@ h1, h2 { color: var(--red); }
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg>
         </button>
         <button class="btn btn--ghost btn--sm" id="soundBtn" type="button">🔕 تنبيه صوتي</button>
+        <button class="btn btn--ghost btn--sm" id="feedbackBtn" type="button">رسائل <span id="feedbackCount"></span></button>
+        <button class="btn btn--ghost btn--sm" id="errorsBtn" type="button">أخطاء <span id="errorsCount"></span></button>
         <button class="btn btn--ghost btn--sm" id="reportsBtn" type="button">بلاغات <span id="reportsCount"></span></button>
         <button class="btn btn--ghost btn--sm" id="sheetBtn" type="button">كشف التسليم</button>
         <button class="btn btn--ghost btn--sm" id="exportCsv" type="button">تصدير CSV</button>
@@ -876,7 +878,7 @@ h1, h2 { color: var(--red); }
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/admin.js?v=30" defer></script>
+<script src="assets/admin.js?v=31" defer></script>
 <script src="assets/motion.js?v=1" defer></script>
 </body>
 </html>

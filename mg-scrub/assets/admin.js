@@ -960,3 +960,63 @@ setInterval(loadFunnel, 120000);
   window.addEventListener('error', (e) => send(e.message, e.error && e.error.stack));
   window.addEventListener('unhandledrejection', (e) => send('unhandled: ' + (e.reason && e.reason.message ? e.reason.message : e.reason), e.reason && e.reason.stack));
 })();
+
+/* ---------- student messages and store errors ---------- */
+const KIND_LABEL = { complaint: 'شكوى', question: 'استفسار' };
+
+async function openInbox(kind) {
+  const isErr = kind === 'errors';
+  const title = isErr ? 'أخطاء المتجر' : 'رسائل الطلاب';
+  sheet.innerHTML = '<div class="sheet__bar"></div><div class="sk" style="height:200px"></div>';
+  sheetWrap.classList.add('is-on');
+  document.body.style.overflow = 'hidden';
+  try {
+    const data = await api('/api/admin/' + kind);
+    const items = data.items || [];
+    sheet.innerHTML = `<div class="sheet__bar"></div>
+      <div class="sheet__head"><h2>${title}</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق">✕</button></div>
+      ${items.length ? items.map((it) => isErr
+        ? `<div class="edits__row" style="margin-bottom:10px">
+             <b class="mono" dir="ltr">${esc(it.message || '')}</b>
+             <span>${fmt(it.at)} · ${esc(it.where || '')} · ${esc(it.path || '')} ${it.method ? '· ' + esc(it.method) : ''}</span>
+             ${it.detail ? `<p style="margin:4px 0;color:#666;font-size:12px;white-space:pre-wrap;direction:ltr;text-align:left">${esc(String(it.detail).slice(0, 300))}</p>` : ''}
+             <button class="btn btn--ghost btn--sm" type="button" data-del="${esc(it.id)}">حذف</button>
+           </div>`
+        : `<div class="edits__row" style="margin-bottom:10px">
+             <b>${esc(KIND_LABEL[it.kind] || 'رسالة')}${it.name ? ' · ' + esc(it.name) : ''}</b>
+             <span>${fmt(it.at)}${it.phone ? ' · <span class="mono" dir="ltr">' + esc(it.phone) + '</span>' : ''}${it.order_no ? ' · <span class="mono" dir="ltr">' + esc(it.order_no) + '</span>' : ''}</span>
+             <p style="margin:6px 0;line-height:1.8">${esc(it.message)}</p>
+             <button class="btn btn--ghost btn--sm" type="button" data-del="${esc(it.id)}">حذف</button>
+           </div>`).join('') : '<div class="empty">لا يوجد شيء هنا</div>'}`;
+    document.body.style.overflow = 'hidden';
+    $('#closeSheet').addEventListener('click', closeSheet);
+    sheet.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try {
+        await api('/api/admin/' + kind + '/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' });
+        toast('حُذف');
+        openInbox(kind);
+        refreshInboxCounts();
+      } catch { toast('تعذّر الحذف'); b.disabled = false; }
+    }));
+  } catch {
+    toast('تعذّر التحميل');
+    closeSheet();
+  }
+}
+
+async function refreshInboxCounts() {
+  try {
+    const [f, e] = await Promise.all([api('/api/admin/feedback'), api('/api/admin/errors')]);
+    const fc = $('#feedbackCount'); const ec = $('#errorsCount');
+    if (fc) fc.textContent = (f.items || []).length ? '(' + f.items.length + ')' : '';
+    if (ec) ec.textContent = (e.items || []).length ? '(' + e.items.length + ')' : '';
+  } catch {}
+}
+
+const fbBtn = $('#feedbackBtn');
+if (fbBtn) fbBtn.addEventListener('click', () => openInbox('feedback'));
+const errBtn = $('#errorsBtn');
+if (errBtn) errBtn.addEventListener('click', () => openInbox('errors'));
+refreshInboxCounts();
+setInterval(refreshInboxCounts, 120000);
