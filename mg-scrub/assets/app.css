@@ -141,7 +141,7 @@
 
 /* ---------- footer ---------- */
 .foot { padding: 26px 0 34px; text-align: center; font-size: 11.5px; color: var(--muted); }
-.foot b { letter-spacing: 0.18em; color: var(--ink-2); }
+.foot b { letter-spacing: 0.18em; color: var(--red); }
 
 /* ---------- toast ---------- */
 .toast {

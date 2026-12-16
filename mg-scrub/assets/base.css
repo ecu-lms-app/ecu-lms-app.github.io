@@ -227,3 +227,5 @@ img { pointer-events: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .foot__link:active { opacity: .65; }
+
+.foot b { letter-spacing: 0.18em; color: var(--red); }
