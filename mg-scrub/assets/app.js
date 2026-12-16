@@ -381,3 +381,23 @@ $('#saveQr').addEventListener('click', async () => {
   toast('جارٍ تجهيز الصور…');
   await MGQr.save(lastQr, lastOrder, st.label, st.tone, toast);
 });
+
+/* ---------- share the store ---------- */
+const shareBtn = $('#shareStore');
+if (shareBtn) {
+  const SHARE_TEXT = 'سكراب التمريض من MG SCRUB — المقاسات من S لـ 3XL والاستلام من الكلية. اطلب من هنا: https://ecu-lms-app.github.io/mg-scrub/';
+  shareBtn.addEventListener('click', async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'MG SCRUB', text: SHARE_TEXT, url: 'https://ecu-lms-app.github.io/mg-scrub/' });
+        return;
+      }
+    } catch {}
+    try {
+      await navigator.clipboard.writeText(SHARE_TEXT);
+      toast('تم نسخ رابط المتجر، ابعته لأصحابك');
+    } catch {
+      toast('انسخ الرابط من شريط العنوان وابعته لأصحابك');
+    }
+  });
+}

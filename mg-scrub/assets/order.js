@@ -445,3 +445,47 @@ $('#editForm').addEventListener('submit', async (ev) => {
 
 /* boot the segmented controls once */
 syncSegs();
+
+/* ---------- find an order with phone + university code ---------- */
+const forgotBtn = $('#forgotRef');
+if (forgotBtn) {
+  forgotBtn.addEventListener('click', () => {
+    const box = $('#findBox');
+    box.hidden = !box.hidden;
+    forgotBtn.textContent = box.hidden ? 'نسيت الرقم المرجعي؟' : 'إغلاق';
+    if (!box.hidden) $('#findPhone').focus();
+  });
+  $('#findBtn').addEventListener('click', async () => {
+    const phone = $('#findPhone').value.trim().replace(/[\s-]/g, '');
+    const code = $('#findCode').value.trim().replace(/[\s-]/g, '');
+    if (!/^01\d{9}$/.test(phone)) return toast('رقم الموبايل يجب أن يكون 11 رقمًا ويبدأ بـ 01');
+    if (!code) return toast('أدخل الكود الجامعي');
+    const btn = $('#findBtn');
+    btn.disabled = true;
+    const old = btn.textContent;
+    btn.textContent = 'جارٍ البحث…';
+    try {
+      const res = await fetch(API + '/api/orders/find', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.orders || !data.orders.length) {
+        toast(res.status === 429 ? 'تجاوزت عدد المحاولات، جرّب بعد قليل' : 'لا يوجد طلب بهذه البيانات');
+        return;
+      }
+      const o = data.orders[0];
+      $('#no').value = o.no;
+      $('#ref').value = o.ref;
+      $('#code').value = code;
+      toast('وجدنا طلبك ' + o.no);
+      $('#lookupForm').requestSubmit();
+    } catch {
+      toast('تعذّر الاتصال، جرّب مرة أخرى');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = old;
+    }
+  });
+}

@@ -552,7 +552,16 @@ h1, h2 { color: var(--red); }
         </div>
       </div>
       <div style="margin-top:16px">
-        <button class="btn" type="submit" id="lookupBtn">عرض الطلب</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="forgotRef" style="margin-top:10px">نسيت الرقم المرجعي؟</button>
+          <div id="findBox" hidden style="margin-top:10px">
+            <p style="margin:0 0 8px;font-size:13px;color:#666">اكتب رقم الموبايل الذي طلبت به والكود الجامعي، وسنعيد لك رقم الطلب والرقم المرجعي.</p>
+            <div class="field"><label for="findPhone">رقم الموبايل</label>
+              <input class="input mono" id="findPhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel"></div>
+            <div class="field" style="margin-top:8px"><label for="findCode">الكود الجامعي</label>
+              <input class="input mono" id="findCode" inputmode="numeric" placeholder="أدخل الكود" autocomplete="off"></div>
+            <button class="btn btn--ghost btn--sm" type="button" id="findBtn" style="margin-top:10px">ابحث عن طلبي</button>
+          </div>
+          <button class="btn" type="submit" id="lookupBtn">عرض الطلب</button>
         <div class="retry" id="retryRow" hidden>
           <span id="retryMsg">تعذّر الاتصال بالخادم.</span>
           <button class="btn btn--ghost btn--sm" type="button" id="retryBtn">إعادة المحاولة</button>
@@ -753,7 +762,7 @@ h1, h2 { color: var(--red); }
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=8" defer></script>
-<script src="assets/order.js?v=17" defer></script>
+<script src="assets/order.js?v=18" defer></script>
 <script src="assets/motion.js?v=1" defer></script>
 </body>
 </html>
