@@ -202,9 +202,10 @@ form.addEventListener('submit', async (e) => {
     } catch {}
 
     form.hidden = true;
+    document.body.classList.add('is-done');
     const s = $('#success');
     s.hidden = false;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
     s.querySelectorAll('.code, .qr, .contact, .status-pill, .btn').forEach((el, i) => {
       el.style.opacity = 0;
       el.style.transform = 'translateY(10px)';
