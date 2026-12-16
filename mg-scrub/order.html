@@ -155,11 +155,11 @@
         <div class="grid grid--2">
           <div class="field">
             <label>رقم الهاتف <span class="req">*</span></label>
-            <input class="input" id="ePhone" inputmode="numeric" autocomplete="tel">
+            <input class="input" id="ePhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel">
           </div>
           <div class="field">
             <label>رقم التحويل <span class="req">*</span></label>
-            <input class="input" id="eTransfer" autocomplete="off">
+            <input class="input" id="eTransfer" inputmode="numeric" maxlength="45" autocomplete="off">
           </div>
         </div>
 
@@ -231,6 +231,6 @@
 </main>
 <div class="toast" id="toast"></div>
 <script src="assets/qr.js?v=6" defer></script>
-<script src="assets/order.js?v=13" defer></script>
+<script src="assets/order.js?v=14" defer></script>
 </body>
 </html>
