@@ -519,7 +519,7 @@ async function openSheet(no) {
           <span>${fmt(e.at)}</span>
           <ul>${e.changes.map((c) => c.field === 'image'
             ? '<li><i>صورة التحويل</i> استُبدلت</li>'
-            : `<li><i>${EDIT_LABEL[c.field] || c.field}</i> ${esc(editVal(c.field, c.from))} ← ${esc(editVal(c.field, c.to))}</li>`).join('')}</ul>
+            : `<li><i>${EDIT_LABEL[c.field] || c.field}</i> ${esc(editVal(c.field, c.from))} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px;margin:0 2px"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> ${esc(editVal(c.field, c.to))}</li>`).join('')}</ul>
         </div>`).join('')}
       </div>` : ''}
       <div class="log">
