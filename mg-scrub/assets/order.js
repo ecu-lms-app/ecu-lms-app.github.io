@@ -3,8 +3,6 @@ const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('is-in')), { threshold: 0.08 });
-$$('.reveal').forEach((el) => io.observe(el));
 
 let toastTimer;
 function toast(msg) {
@@ -31,13 +29,13 @@ async function lookup(no, ref, quiet) {
     });
     const data = await res.json();
     if (!res.ok || !data.ok) {
-      if (!quiet) toast('لم يتم العثور على طلب بهذه البيانات');
+      if (!quiet) toast('لا يوجد طلب مطابق للبيانات المدخلة');
       return false;
     }
     render(data);
     return true;
   } catch {
-    if (!quiet) toast('تعذر الاتصال، حاول مرة أخرى');
+    if (!quiet) toast('تعذّر الاتصال، يُرجى المحاولة مرة أخرى');
     return false;
   }
 }
@@ -78,8 +76,8 @@ $('#lookupForm').addEventListener('submit', async (e) => {
   const no = $('#no').value.trim().toUpperCase();
   const ref = $('#ref').value.trim().toUpperCase();
   const btn = $('#lookupBtn');
-  if (!/^SC-\d{4}-\d{4}$/.test(no)) return toast('رقم الطلب بالشكل SC-2026-0001');
-  if (ref.length < 6) return toast('أدخل الرقم المرجعي كاملًا');
+  if (!/^SC-\d{4}-\d{4}$/.test(no)) return toast('رقم الطلب بالصيغة SC-2026-0001');
+  if (ref.length < 6) return toast('يُرجى إدخال الرقم المرجعي كاملًا');
   btn.disabled = true;
   btn.textContent = 'جارٍ البحث…';
   const ok = await lookup(no, ref, false);
@@ -88,7 +86,7 @@ $('#lookupForm').addEventListener('submit', async (e) => {
   if (!ok) {
     const f = $('[data-field="no"]');
     f.classList.add('is-error');
-    $('[data-err]', f).textContent = 'تحقق من رقم الطلب والرقم المرجعي';
+    $('[data-err]', f).textContent = 'يُرجى التحقق من رقم الطلب والرقم المرجعي';
   }
 });
 
