@@ -98,16 +98,37 @@
   }
 
   /* the information card, drawn — not a screenshot */
-  function cardCanvas(o, pillText, pillTone) {
+  function cardCanvas(o, qr, pillText, pillTone) {
     const W = 1080;
-    const H = 1420;
-    const P = 84;
+    const P = 80;
+    const rows = [
+      ['اسم الطالب', o.name || '—', 'rtl'],
+      ['الكود الجامعي', o.code || '—', 'ltr'],
+      ['الفرقة', o.year === '1' ? 'الفرقة الأولى' : o.year === '2' ? 'الفرقة الثانية' : '—', 'rtl'],
+      ['المقاس', o.size, 'ltr'],
+      ['الأكمام', o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام', 'rtl'],
+      ['نوع الطلب', o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط', 'rtl'],
+      ['الإجمالي', `${Number(o.price).toLocaleString('en-US')} ج.م`, 'rtl'],
+      ['طريقة الدفع', o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : '—', 'rtl'],
+      ['رقم الطلب', o.no, 'ltr'],
+      ['الرقم المرجعي', o.ref, 'ltr'],
+      ['الحالة', pillText, 'rtl'],
+      ['تاريخ الطلب', o.created_at ? new Date(o.created_at).toLocaleDateString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', year: 'numeric' }) : '—', 'rtl'],
+    ];
+    const qrBox = 360;
+    const top = 70;
+    const headEnd = top + 132 + 54;
+    const qrTop = headEnd + 40;
+    const rowsTop = qrTop + qrBox + 108;
+    const rowH = 84;
+    const H = rowsTop + rows.length * rowH + 210;
+
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.direction = 'rtl';
     g.textBaseline = 'alphabetic';
-    const font = (w, s) => `${w} ${s}px Tajawal, "Noto Kufi Arabic", system-ui, sans-serif`;
+    const font = (w, sz) => `${w} ${sz}px Tajawal, "Noto Kufi Arabic", system-ui, sans-serif`;
 
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, W, H);
@@ -116,78 +137,78 @@
 
     /* header lockup */
     const ms = 132;
-    mark(g, W - P - ms, P, ms);
+    mark(g, W - P - ms, top, ms);
     g.textAlign = 'right';
     g.fillStyle = '#111111';
     g.font = font(800, 46);
-    g.fillText('MG SCRUB', W - P - ms - 30, P + 62);
+    g.fillText('MG SCRUB', W - P - ms - 30, top + 62);
     g.fillStyle = '#777777';
     g.font = font(500, 25);
-    g.fillText('الزي التمريضي · كلية التمريض', W - P - ms - 30, P + 104);
+    g.fillText('الزي التمريضي · كلية التمريض', W - P - ms - 30, top + 104);
 
     g.strokeStyle = '#e9e9e9';
     g.lineWidth = 2;
-    g.beginPath(); g.moveTo(P, P + ms + 46); g.lineTo(W - P, P + ms + 46); g.stroke();
+    g.beginPath(); g.moveTo(P, headEnd); g.lineTo(W - P, headEnd); g.stroke();
 
     /* status pill */
-    let y = P + ms + 128;
+    let y = headEnd + 44;
     g.font = font(700, 30);
-    const pw = g.measureText(pillText).width + 76;
+    const pw = g.measureText(pillText).width + 84;
     g.fillStyle = pillTone === 'paid' ? '#eaf6ef' : '#fdecec';
     rr(g, W - P - pw, y - 44, pw, 66, 33);
     g.fill();
     g.fillStyle = pillTone === 'paid' ? '#1c6b4a' : RED;
-    g.beginPath(); g.arc(W - P - 30, y - 11, 7, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(W - P - 34, y - 11, 7, 0, Math.PI * 2); g.fill();
     g.textAlign = 'center';
-    g.fillText(pillText, W - P - pw / 2 - 12, y + 4);
+    g.fillText(pillText, W - P - pw / 2 - 10, y + 4);
 
-    /* title */
-    y += 96;
-    g.textAlign = 'right';
-    g.fillStyle = '#111111';
-    g.font = font(800, 40);
-    g.fillText('تفاصيل الطلب', W - P, y);
-    y += 26;
+    /* the code itself */
+    const qx = (W - qrBox) / 2;
+    g.fillStyle = '#fbfbfb';
+    rr(g, qx - 24, qrTop - 24, qrBox + 48, qrBox + 48, 30);
+    g.fill();
+    g.strokeStyle = '#eeeeee';
+    g.lineWidth = 2;
+    rr(g, qx - 24, qrTop - 24, qrBox + 48, qrBox + 48, 30);
+    g.stroke();
+    const qcv = qrCanvas(qr, 720);
+    g.drawImage(qcv, qx, qrTop, qrBox, qrBox);
+    g.textAlign = 'center';
+    g.fillStyle = '#777777';
+    g.font = font(500, 26);
+    g.fillText('امسح الرمز للتحقق من صدور الطلب عن المتجر', W / 2, qrTop + qrBox + 62);
 
-    const rows = [
-      ['رقم الطلب', o.no, 'ltr'],
-      ['الرقم المرجعي', o.ref, 'ltr'],
-      ['الطلب', o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط', 'rtl'],
-      ['المقاس', o.size, 'ltr'],
-      ['الأكمام', o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام', 'rtl'],
-      ['الإجمالي', `${Number(o.price).toLocaleString('en-US')} ج.م`, 'rtl'],
-      ['تاريخ الطلب', o.created_at ? new Date(o.created_at).toLocaleDateString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', year: 'numeric' }) : '—', 'rtl'],
-    ];
+    /* detail rows */
+    let ry = rowsTop;
     rows.forEach(([k, v, dir]) => {
-      y += 96;
       g.strokeStyle = '#f1f1f1';
       g.lineWidth = 2;
-      g.beginPath(); g.moveTo(P, y - 62); g.lineTo(W - P, y - 62); g.stroke();
-      g.textAlign = 'right';
+      g.beginPath(); g.moveTo(P, ry - 54); g.lineTo(W - P, ry - 54); g.stroke();
       g.direction = 'rtl';
+      g.textAlign = 'right';
       g.fillStyle = '#777777';
       g.font = font(500, 27);
-      g.fillText(k, W - P, y);
-      g.fillStyle = '#111111';
-      g.font = font(800, 34);
+      g.fillText(k, W - P, ry);
       g.direction = dir;
       g.textAlign = 'left';
-      g.fillText(v, P, y);
-      g.direction = 'rtl';
+      g.fillStyle = '#111111';
+      g.font = font(800, 32);
+      g.fillText(v, P, ry);
+      ry += rowH;
     });
 
     /* footer */
     g.strokeStyle = '#e9e9e9';
     g.lineWidth = 2;
-    g.beginPath(); g.moveTo(P, H - 210); g.lineTo(W - P, H - 210); g.stroke();
+    g.beginPath(); g.moveTo(P, H - 196); g.lineTo(W - P, H - 196); g.stroke();
     g.textAlign = 'center';
     g.direction = 'rtl';
     g.fillStyle = '#111111';
     g.font = font(800, 34);
-    g.fillText('0121 265 4956', W / 2, H - 140);
+    g.fillText('0121 265 4956', W / 2, H - 128);
     g.fillStyle = '#777777';
     g.font = font(500, 25);
-    g.fillText('خدمة طلابية مستقلة لكلية التمريض · الاستلام من الكلية', W / 2, H - 92);
+    g.fillText('خدمة طلابية مستقلة لكلية التمريض · الاستلام من الكلية', W / 2, H - 82);
     return c;
   }
 
@@ -219,7 +240,7 @@
     try { await document.fonts.ready; } catch {}
     const [qrBlob, cardBlob] = await Promise.all([
       toBlob(qrCanvas(qr, 1024)),
-      toBlob(cardCanvas(order, pillText, pillTone)),
+      toBlob(cardCanvas(order, qr, pillText, pillTone)),
     ]);
     const name = 'MG-SCRUB-' + order.no;
     const files = [
