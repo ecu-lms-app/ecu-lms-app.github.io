@@ -18,7 +18,7 @@ function toast(msg) {
 const fmt = (iso) => {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'long', timeStyle: 'short' });
+    return new Date(iso).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'long', timeStyle: 'short' });
   } catch { return iso; }
 };
 
