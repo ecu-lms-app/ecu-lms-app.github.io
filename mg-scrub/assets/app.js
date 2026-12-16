@@ -64,14 +64,35 @@ $$('input[name="labcoat"]').forEach((i) => i.addEventListener('change', renderPr
 renderPrice();
 
 /* ---------- copy pay number ---------- */
+const copyText = async (text) => {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand && document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  } catch {
+    return false;
+  }
+};
 $$('[data-copy]').forEach((btn) => {
   btn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(btn.dataset.copy);
-      toast('تم نسخ الرقم');
-    } catch {
-      toast('يُرجى نسخ الرقم يدويًا: ' + btn.dataset.copy);
-    }
+    const ok = await copyText(btn.dataset.copy);
+    if (ok) toast('تم نسخ الرقم');
+    else toast('يُرجى نسخ الرقم يدويًا: ' + btn.dataset.copy);
   });
 });
 
