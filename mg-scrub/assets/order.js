@@ -86,7 +86,8 @@ function render(data) {
   $('#tl3').classList.toggle('tl--done', delivered);
   $('#tl3Date').textContent = delivered ? fmt(o.delivered_at) : 'يُسلَّم الزي من الكلية بعد تأكيد الدفع';
   $('#dDelivery').textContent = delivered ? 'تم التسليم' : 'لم يُسلَّم بعد';
-  $('#dItems').textContent = o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط';
+  $('#dItems').textContent = itemsText(o);
+  $('#dSize').textContent = (o.items && o.items.length > 1) ? `${o.items.length} قطع` : o.size;
   $('#dSize').textContent = o.size;
   $('#dSleeves').textContent = o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
   $('#dPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
@@ -490,6 +491,10 @@ if (forgotBtn) {
     }
   });
 }
+
+
+const itemsText = (o) => (o && o.items && o.items.length ? o.items : [{ size: o && o.size, sleeves: o && o.sleeves, labcoat: o && o.labcoat }])
+  .map((it) => `${it.size} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`).join('  +  ');
 
 /* ---------- tell the student when the payment is confirmed ---------- */
 let watchStatus = null;

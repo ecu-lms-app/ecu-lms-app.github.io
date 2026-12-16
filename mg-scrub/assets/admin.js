@@ -34,6 +34,10 @@ const editVal = (field, v) => {
   return v == null || v === '' ? '—' : String(v);
 };
 
+
+const itemsText = (o) => (o && o.items && o.items.length ? o.items : [{ size: o && o.size, sleeves: o && o.sleeves, labcoat: o && o.labcoat }])
+  .map((it) => `${it.size} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`).join('  +  ');
+
 let toastTimer;
 function toast(msg) {
   const t = $('#toast');
@@ -297,9 +301,9 @@ function printDeliverySheet(rows) {
       <td>${esc(o.name)}</td>
       <td class="mono">${esc(o.code)}</td>
       <td class="mono">${esc(o.no)}</td>
-      <td>${esc(o.size)}</td>
-      <td>${o.sleeves === 'with' ? 'بأكمام' : 'بدون'}</td>
-      <td>${o.labcoat ? 'سكرب + بالطو' : 'سكرب'}</td>
+      <td>${esc((o.items && o.items.length > 1) ? String(o.items.length) : o.size)}</td>
+      <td>${(o.items && o.items.length > 1) ? '—' : (o.sleeves === 'with' ? 'بأكمام' : 'بدون')}</td>
+      <td>${esc((o.items && o.items.length > 1) ? itemsText(o) : (o.labcoat ? 'سكرب + بالطو' : 'سكرب'))}</td>
       <td class="mono">${esc(o.delivery_code || '—')}</td>
       <td class="sign"></td>
     </tr>`).join('');

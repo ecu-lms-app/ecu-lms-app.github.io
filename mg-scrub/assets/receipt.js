@@ -46,6 +46,10 @@ async function boot() {
   }
 }
 
+
+const itemsText = (o) => (o && o.items && o.items.length ? o.items : [{ size: o && o.size, sleeves: o && o.sleeves, labcoat: o && o.labcoat }])
+  .map((it) => `${it.size} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`).join('  +  ');
+
 function render(data) {
   const o = data.order;
   const st = STATUS[o.status] || STATUS.pending;
@@ -59,7 +63,9 @@ function render(data) {
   $('#rYear').textContent = o.year === '1' ? 'الفرقة الأولى' : o.year === '2' ? 'الفرقة الثانية' : '—';
   $('#rSize').textContent = o.size;
   $('#rSleeves').textContent = o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
-  $('#rItems').textContent = o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط';
+  $('#rItems').textContent = itemsText(o);
+  $('#rSize').textContent = (o.items && o.items.length > 1) ? `${o.items.length} قطع` : o.size;
+  $('#rSleeves').textContent = (o.items && o.items.length > 1) ? '—' : (o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام');
   $('#rPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
   $('#rMethod').textContent = o.method === 'instapay' ? 'إنستاباي' : 'محفظة إلكترونية';
   $('#rDate').textContent = fmt(o.created_at);
