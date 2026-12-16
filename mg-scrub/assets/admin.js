@@ -161,6 +161,7 @@ async function load(reset = true) {
     if (flt.year) qs.set('year', flt.year);
     if (flt.from) qs.set('from', flt.from);
     if (flt.to) qs.set('to', flt.to);
+    if (flt.overdue) qs.set('overdue', '1');
   }
     const data = await api('/api/admin/orders?' + qs.toString());
     const got = data.orders || [];
