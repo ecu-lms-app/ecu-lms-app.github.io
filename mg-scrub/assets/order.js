@@ -1,6 +1,7 @@
 /* MG SCRUB — order tracking */
 const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
 const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const KEY = 'mgscrub_track';
 
 let toastTimer;
