@@ -220,3 +220,5 @@
 
 .log__ico { color: var(--red); display: grid; place-items: center; }
 .log__ico svg { width: 15px; height: 15px; }
+
+.sheet__close svg { width: 16px; height: 16px; }

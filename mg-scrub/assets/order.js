@@ -51,6 +51,12 @@ const saveMine = (o) => {
     localStorage.setItem(MINE_KEY, JSON.stringify(list.slice(0, 10)));
   } catch {}
 };
+const dropMine = (no) => {
+  try {
+    localStorage.setItem(MINE_KEY, JSON.stringify(readMine().filter((x) => x.no !== no)));
+  } catch {}
+  renderMine();
+};
 function renderMine() {
   const box = $('#mineList');
   if (!box) return;
@@ -84,6 +90,7 @@ async function lookup(no, ref, code, quiet) {
     let data = null;
     try { data = await res.json(); } catch { data = null; }
     if (!res.ok || !data || !data.ok) {
+      if (res.status === 404) return 'gone';
       if (!quiet) toast(res.status === 429 ? 'تجاوزت عدد المحاولات المسموح به، يُرجى المحاولة لاحقًا' : 'لا يوجد طلب مطابق للبيانات المدخلة');
       return 'notfound';
     }
@@ -198,6 +205,7 @@ $('#lookupForm').addEventListener('submit', async (e) => {
   btn.disabled = false;
   btn.textContent = 'عرض الطلب';
   if (r === 'offline') showRetry();
+  else if (r === 'gone') { dropMine(no); setErr('no', 'هذا الطلب لم يعد موجودًا على المتجر، أُزيل من قائمتك'); }
   else if (r === 'notfound') setErr('no', 'يُرجى التحقق من الكود الجامعي ورقم الطلب والرقم المرجعي');
 });
 
@@ -542,7 +550,7 @@ function paidBanner() {
   box.id = 'paidBanner';
   box.setAttribute('role', 'status');
   box.style.cssText = 'margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#e8f7ee;color:#0a7a3d;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
-  box.innerHTML = '<span>✓ تم تأكيد الدفع. الزي جاهز للاستلام من الكلية في المواعيد المعلنة.</span>' +
+  box.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="18" height="18" style="color:var(--red);flex:0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> <span>تم تأكيد الدفع. الزي جاهز للاستلام من الكلية في المواعيد المعلنة.</span></span>' +
     '<a class="btn btn--ghost btn--sm" href="https://wa.me/201212654956?text=' + encodeURIComponent('تم تأكيد دفع طلبي، متى أستلم الزي؟') + '" target="_blank" rel="noopener">اسأل عن الاستلام</a>';
   const card = $('#result');
   if (card) card.insertBefore(box, card.firstChild);
@@ -566,14 +574,23 @@ function checkStatus() {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(watchCreds),
-  }).then((r) => r.json()).then((data) => {
+  }).then((r) => {
+    if (r.status === 404) {
+      if (watchCreds && watchCreds.no) dropMine(watchCreds.no);
+      clearSaved();
+      watchCreds = null;
+      if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
+      return null;
+    }
+    return r.json();
+  }).then((data) => {
     if (!data || !data.ok || !data.order) return;
     const next = data.order.status;
     if (watchStatus && next !== watchStatus) {
       const st = statusOf(data.order);
       $('#pillText') && ($('#pillText').textContent = st.label);
-      toast(next === 'paid' ? 'تم تأكيد الدفع ✓' : 'تحدّثت حالة الطلب: ' + st.label);
-      document.title = (next === 'paid' ? '✓ ' : '') + 'طلب ' + data.order.no + ' — MG SCRUB';
+      toast(next === 'paid' ? 'تم تأكيد الدفع' : 'تحدّثت حالة الطلب: ' + st.label);
+      document.title = 'طلب ' + data.order.no + ' — MG SCRUB';
       if (next === 'ready') readyBanner();
       if (next === 'paid') {
         paidBanner();

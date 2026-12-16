@@ -348,7 +348,7 @@ $('#reportsBtn').addEventListener('click', async () => {
     const data = await api('/api/admin/reports');
     const reports = data.reports || [];
     sheet.innerHTML = `<div class="sheet__bar"></div>
-      <div class="sheet__head"><h2>بلاغات الأكواد</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق">✕</button></div>
+      <div class="sheet__head"><h2>بلاغات الأكواد</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
       ${reports.length ? reports.map((r) => `<div class="edits__row" style="margin-bottom:10px">
         <b class="mono" dir="ltr">${esc(r.code)}</b>
         <span>${fmt(r.at)}${r.phone ? ' · <span class="mono" dir="ltr">' + esc(r.phone) + '</span>' : ''}</span>
@@ -492,7 +492,7 @@ async function openSheet(no) {
       <div class="sheet__bar"></div>
       <div class="sheet__head">
         <h2>${esc(o.no)}</h2>
-        <button class="sheet__close" id="closeSheet" aria-label="إغلاق">✕</button>
+        <button class="sheet__close" id="closeSheet" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
       </div>
       <span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>
       ${o.delivered_at ? '<span class="badge badge--delivered">تم التسليم</span>' : ''}
@@ -967,7 +967,7 @@ async function openInbox(kind) {
     const data = await api('/api/admin/' + kind);
     const items = data.items || [];
     sheet.innerHTML = `<div class="sheet__bar"></div>
-      <div class="sheet__head"><h2>${title}</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق">✕</button></div>
+      <div class="sheet__head"><h2>${title}</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
       ${items.length ? items.map((it) => isErr
         ? `<div class="edits__row" style="margin-bottom:10px">
              <b class="mono" dir="ltr">${esc(it.message || '')}</b>
