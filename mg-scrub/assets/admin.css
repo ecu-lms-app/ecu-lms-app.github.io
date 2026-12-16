@@ -23,6 +23,9 @@
 .stat .v { font-size: 21px; font-weight: 800; margin-top: 2px; }
 .stat--wait .v { color: #a9762a; }
 .stat--paid .v { color: var(--ok); }
+.stat--unpaid .v { color: var(--danger); }
+.btn--danger { background: #fff; color: var(--danger); border: 1px solid #f0cfcf; }
+.btn--danger:active { background: #fdecec; }
 
 .filters { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
 .filters::-webkit-scrollbar { display: none; }
@@ -49,8 +52,9 @@
 .order__meta { font-size: 12.5px; color: var(--muted); }
 .order__price { font-size: 15px; font-weight: 800; justify-self: start; }
 .badge { font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
-.badge--pending { background: #fbf3e3; color: #8a6516; }
+.badge--pending { background: #fff4e6; color: #b4560b; }
 .badge--paid { background: #eaf5ee; color: #1c6b4a; }
+.badge--unpaid { background: #fdecec; color: #b3261e; }
 .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13.5px; background: #fff; border: 1px dashed var(--line); border-radius: var(--r-lg); }
 
 /* ---------- sheet ---------- */
