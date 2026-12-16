@@ -311,7 +311,7 @@ const stopCamera = () => {
 
 const deliverBadge = (o) => (o && o.delivered_at
   ? '<span class="badge badge--delivered">تم التسليم</span>'
-  : '<span class="badge badge--pending">لم يُسلَّم</span>');
+  : '<span class="badge badge--undelivered">لم يُسلَّم</span>');
 
 function orderCard(o, host) {
   const paid = o.status === 'paid';
