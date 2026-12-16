@@ -945,21 +945,6 @@ setInterval(loadFunnel, 120000);
   reset();
 })();
 
-/* ---------- report a page error so the panel and Amjad see it ---------- */
-(function () {
-  const send = (message, stack) => {
-    try {
-      fetch(API + '/api/errors', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        keepalive: true,
-        body: JSON.stringify({ page: location.pathname, message: String(message).slice(0, 200), stack: String(stack || '').slice(0, 800) }),
-      }).catch(() => {});
-    } catch {}
-  };
-  window.addEventListener('error', (e) => send(e.message, e.error && e.error.stack));
-  window.addEventListener('unhandledrejection', (e) => send('unhandled: ' + (e.reason && e.reason.message ? e.reason.message : e.reason), e.reason && e.reason.stack));
-})();
 
 /* ---------- student messages and store errors ---------- */
 const KIND_LABEL = { complaint: 'شكوى', question: 'استفسار' };
