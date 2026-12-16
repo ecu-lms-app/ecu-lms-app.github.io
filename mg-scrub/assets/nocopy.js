@@ -1,6 +1,7 @@
 /* MG SCRUB: block copying of page text and saving of images.
    This is deterrence only: a screenshot or view-source is always possible. */
 (() => {
+  try { if (window.top !== window.self) { window.top.location = window.self.location.href; } } catch (e) {}
   const isField = (el) => el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]');
   const isCopyable = (el) => el && el.closest && el.closest('.copyable, #transferNum, .copy-num, .code__value');
   document.addEventListener('contextmenu', (e) => {

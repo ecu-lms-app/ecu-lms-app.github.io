@@ -540,6 +540,7 @@ input, textarea, select, [contenteditable="true"], .copyable, #transferNum, .cop
 img, svg.logo { -webkit-user-drag: none; user-drag: none; }
 img { pointer-events: none; }
 @media print { html, body { -webkit-user-select: text; user-select: text; } }
+.mine__del { margin-inline-start: 8px; color: var(--muted); font-size: 16px; padding: 0 6px; }
 </style>
 </head>
 <body>
@@ -561,6 +562,7 @@ img { pointer-events: none; }
   <section class="card" id="mineBox" hidden style="margin-top:18px">
     <header class="card__head"><span class="step">•</span><div><h2>طلباتي</h2><p>الطلبات التي عملتها من هذا التليفون</p></div></header>
     <div id="mineList"></div>
+    <button class="btn btn--ghost btn--sm" type="button" id="clearDevice" style="margin-top:10px">مسح بيانات هذا الجهاز</button>
   </section>
   <form class="form" id="lookupForm" style="margin-top:22px">
     <section class="card">
@@ -793,7 +795,7 @@ img { pointer-events: none; }
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=8" defer></script>
-<script src="assets/order.js?v=32" defer></script>
+<script src="assets/order.js?v=33" defer></script>
 <script src="assets/motion.js?v=1" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>

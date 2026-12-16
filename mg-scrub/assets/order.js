@@ -67,8 +67,14 @@ function renderMine() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'mine__row';
-    b.innerHTML = `<span><b class="mono" dir="ltr">${m.no}</b><small>${m.size ? esc(m.size) + ' · ' : ''}${new Date(m.at).toLocaleDateString('ar-EG')}</small></span><span class="mine__open">فتح ›</span>`;
-    b.addEventListener('click', () => {
+    b.innerHTML = `<span><b class="mono" dir="ltr">${m.no}</b><small>${m.size ? esc(m.size) + ' · ' : ''}${new Date(m.at).toLocaleDateString('ar-EG')}</small></span><span class="mine__open">فتح ›</span><span class="mine__del" role="button" aria-label="حذف من القائمة" data-del="${esc(m.no)}">×</span>`;
+    b.addEventListener('click', (ev) => {
+      if (ev.target && ev.target.dataset && ev.target.dataset.del) {
+        ev.stopPropagation();
+        dropMine(ev.target.dataset.del);
+        toast('أُزيل من القائمة');
+        return;
+      }
       $('#code').value = m.code;
       $('#no').value = m.no;
       $('#ref').value = m.ref;
@@ -77,6 +83,14 @@ function renderMine() {
     box.appendChild(b);
   });
 }
+const clearDevice = () => {
+  try { localStorage.removeItem(KEY); } catch {}
+  try { localStorage.removeItem(MINE_KEY); } catch {}
+  renderMine();
+  toast('تم مسح البيانات المحفوظة على هذا الجهاز');
+};
+const clearBtn = document.getElementById('clearDevice');
+if (clearBtn) clearBtn.addEventListener('click', clearDevice);
 function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const clearSaved = () => { try { localStorage.removeItem(KEY); } catch {} };
 

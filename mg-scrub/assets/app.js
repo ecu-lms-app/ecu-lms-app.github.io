@@ -115,6 +115,17 @@ async function compress(file) {
     quality -= 0.08;
     out = canvas.toDataURL('image/jpeg', quality);
   }
+  let side = maxSide;
+  while (out.length > 140000 && side > 420) {
+    side = Math.round(side * 0.8);
+    const scale2 = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.round(bitmap.width * scale2);
+    canvas.height = Math.round(bitmap.height * scale2);
+    const g2 = canvas.getContext('2d');
+    g2.clearRect(0, 0, canvas.width, canvas.height);
+    g2.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    out = canvas.toDataURL('image/jpeg', 0.6);
+  }
   return out;
 }
 

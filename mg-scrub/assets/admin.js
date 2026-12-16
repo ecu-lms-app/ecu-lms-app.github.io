@@ -538,7 +538,7 @@ async function openSheet(no) {
         ${(o.status_history && o.status_history.length)
           ? o.status_history.slice().reverse().map((h) => `<div class="log__row">
               <span class="log__ico">${HIST_ICON[h.status] || '•'}</span>
-              <span class="log__what">${esc(HIST_LABEL[h.status] || h.status)}</span>
+              <span class="log__what">${esc(HIST_LABEL[h.status] || h.status)}${h.status === 'undelivered' ? ' · الحالة الآن: ' + esc(HIST_LABEL[o.status] || o.status) : ''}</span>
               <span class="log__when">${fmt(h.at)}</span>
               <span class="log__who mono" dir="ltr">${esc(actorLabel(h.by))}</span>
             </div>`).join('')
