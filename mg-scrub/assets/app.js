@@ -120,7 +120,7 @@ function validate() {
   if (v('#name').length < 3) fail('name', 'يُرجى كتابة الاسم بالكامل');
   else setError('name', '');
 
-  if (!/^01\d{9}$/.test(v('#phone').replace(/[\s-]/g, ''))) fail('phone', 'رقم الهاتف يجب أن يتكوّن من 11 رقمًا ويبدأ بـ 01');
+  if (!/^01\d{9}$/.test(v('#phone').replace(/[\s-]/g, ''))) fail('phone', 'رقم الهاتف يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا');
   else setError('phone', '');
 
   if (!/^(129250|129260)\d{3}$/.test(v('#code'))) fail('code', 'يجب أن يبدأ الكود الجامعي بـ 129250 أو 129260 ويتبعه ثلاثة أرقام');
@@ -134,7 +134,7 @@ function validate() {
 
   const method = $('input[name="method"]:checked').value;
   const transfer = v('#transfer').replace(/\s/g, '');
-  if (method === 'wallet' && !/^01\d{9}$/.test(transfer)) fail('transfer', 'رقم المحفظة يجب أن يتكوّن من 11 رقمًا');
+  if (method === 'wallet' && !/^01\d{9}$/.test(transfer)) fail('transfer', 'رقم المحفظة يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا');
   else if (method === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transfer)) fail('transfer', 'يُرجى إدخال رقم أو عنوان إنستاباي');
   else setError('transfer', '');
 
