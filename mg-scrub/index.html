@@ -228,8 +228,65 @@
   </footer>
 </main>
 
+<div class="review" id="review" hidden>
+  <div class="review__backdrop" data-close></div>
+  <section class="review__sheet" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+    <header class="review__head">
+      <div class="review__brand">
+        <img src="assets/logo.svg?v=9" alt="" width="30" height="30">
+        <div><b>MG SCRUB</b><span>الزي التمريضي</span></div>
+      </div>
+      <button class="review__close" type="button" data-close aria-label="إغلاق">✕</button>
+    </header>
+
+    <div class="review__body">
+      <h2 id="reviewTitle">مراجعة الطلب</h2>
+      <p class="review__sub">راجع البيانات التالية قبل الإرسال. يمكنك الرجوع وتعديل أي شيء.</p>
+
+      <div class="review__total">
+        <span>الإجمالي المستحق</span>
+        <b id="rvTotalTop">—</b>
+      </div>
+
+      <div class="rv-group">
+        <h3>بيانات الطالب</h3>
+        <div class="rv-row"><span>الاسم</span><b id="rvName">—</b></div>
+        <div class="rv-row"><span>رقم الهاتف</span><b id="rvPhone" class="mono">—</b></div>
+        <div class="rv-row"><span>الكود الجامعي</span><b id="rvCode" class="mono">—</b></div>
+        <div class="rv-row"><span>الفرقة الدراسية</span><b id="rvYear">—</b></div>
+      </div>
+
+      <div class="rv-group">
+        <h3>تفاصيل الزي</h3>
+        <div class="rv-row"><span>المقاس</span><b id="rvSize">—</b></div>
+        <div class="rv-row"><span>الأكمام</span><b id="rvSleeves">—</b></div>
+        <div class="rv-row"><span>نوع الطلب</span><b id="rvItems">—</b></div>
+      </div>
+
+      <div class="rv-group">
+        <h3>الدفع</h3>
+        <div class="rv-row"><span>وسيلة الدفع</span><b id="rvMethod">—</b></div>
+        <div class="rv-row"><span>رقم التحويل</span><b id="rvTransfer" class="mono">—</b></div>
+      </div>
+
+      <div class="rv-group">
+        <h3>إثبات التحويل</h3>
+        <img class="rv-proof" id="rvImg" alt="إثبات التحويل" hidden>
+      </div>
+
+      <p class="review__note">لا يُسجَّل الطلب إلا بعد تأكيدك في هذه الصفحة.</p>
+    </div>
+
+    <footer class="review__foot">
+      <div class="review__sum"><span>الإجمالي</span><b id="rvTotal">—</b></div>
+      <button class="btn" type="button" id="rvSend">تأكيد وإرسال</button>
+      <button class="btn btn--ghost" type="button" data-close>تعديل الطلب</button>
+    </footer>
+  </section>
+</div>
+
 <div class="toast" id="toast"></div>
 <script src="assets/qr.js?v=6" defer></script>
-<script src="assets/app.js?v=15" defer></script>
+<script src="assets/app.js?v=16" defer></script>
 </body>
 </html>
