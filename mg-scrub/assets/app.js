@@ -37,10 +37,24 @@ $$('.seg').forEach((seg) => {
 
 /* ---------- price ---------- */
 const PRICES = { scrub: 1000, coat: 1300 };
+function collectItems() {
+  const items = [];
+  const base = $('input[name="labcoat"]:checked');
+  const size = $('input[name="size"]:checked');
+  const sleeves = $('input[name="sleeves"]:checked');
+  if (base && size && sleeves) items.push({ size: size.value, sleeves: sleeves.value, labcoat: base.value === 'true' });
+  $$('[data-item]').forEach((row) => {
+    const sz = row.querySelector('input[type=radio][name^="size-"]:checked');
+    const sl = row.querySelector('input[type=radio][name^="sleeves-"]:checked');
+    const lc = row.querySelector('input[type=radio][name^="labcoat-"]:checked');
+    if (sz && sl && lc) items.push({ size: sz.value, sleeves: sl.value, labcoat: lc.value === 'true' });
+  });
+  return items;
+}
 function currentPrice() {
-  const coat = $('input[name="labcoat"]:checked');
-  if (!coat) return null;
-  return coat.value === 'true' ? PRICES.coat : PRICES.scrub;
+  const items = collectItems();
+  if (!items.length) return null;
+  return items.reduce((sum, it) => sum + (it.labcoat ? PRICES.coat : PRICES.scrub), 0);
 }
 function renderPrice() {
   const p = currentPrice();
@@ -206,6 +220,7 @@ const buildPayload = () => ({
   size: $('input[name="size"]:checked').value,
   sleeves: $('input[name="sleeves"]:checked').value,
   labcoat: $('input[name="labcoat"]:checked').value === 'true',
+  items: collectItems(),
   method: $('input[name="method"]:checked').value,
   transfer: $('#transfer').value.trim(),
   image: imageData,
@@ -224,10 +239,11 @@ const fillReview = () => {
   $('#rvYear').textContent = year;
   $('#rvSize').textContent = p.size;
   $('#rvSleeves').textContent = p.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
-  $('#rvItems').textContent = p.labcoat ? 'سكرب + بالطو' : 'سكرب فقط';
+  const itemText = (it) => `${it.size} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`;
+  $('#rvItems').textContent = (p.items && p.items.length ? p.items : [{ size: p.size, sleeves: p.sleeves, labcoat: p.labcoat }]).map(itemText).join('  +  ');
   $('#rvMethod').textContent = p.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي';
   $('#rvTransfer').textContent = p.transfer;
-  $('#rvTotal').textContent = (p.labcoat ? PRICES.coat : PRICES.scrub).toLocaleString('en-US') + ' ج.م';
+  $('#rvTotal').textContent = currentPrice().toLocaleString('en-US') + ' ج.م';
   $('#rvTotalTop').textContent = $('#rvTotal').textContent;
   const img = $('#rvImg');
   if (p.image) { img.src = p.image; img.hidden = false; }
@@ -411,4 +427,42 @@ try {
 /* ---------- install as an app ---------- */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+
+/* ---------- more than one item ---------- */
+let extraSeq = 1;
+const chip = (name, value, label, checked) =>
+  `<label class="chip"><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${label}</span></label>`;
+
+function addItemRow() {
+  const n = ++extraSeq;
+  const row = document.createElement('div');
+  row.dataset.item = String(n);
+  row.style.cssText = 'margin-top:14px;padding:14px;border:1px solid #eee;border-radius:16px;background:#fff';
+  row.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <b style="font-size:14px">قطعة ${n}</b>
+      <button class="btn btn--ghost btn--sm" type="button" data-remove="${n}">حذف</button>
+    </div>
+    <div class="field"><label>المقاس</label>
+      <div class="chips" role="radiogroup" aria-label="المقاس">${['S','M','L','XL','2XL','3XL'].map((v) => chip(`size-${n}`, v, v, v === 'L')).join('')}</div>
+    </div>
+    <div class="field" style="margin-top:10px"><label>الأكمام</label>
+      <div class="chips" role="radiogroup" aria-label="الأكمام">${chip(`sleeves-${n}`, 'with', 'بأكمام', false)}${chip(`sleeves-${n}`, 'without', 'بدون أكمام', true)}</div>
+    </div>
+    <div class="field" style="margin-top:10px"><label>الطلب</label>
+      <div class="chips" role="radiogroup" aria-label="نوع القطعة">${chip(`labcoat-${n}`, 'true', 'سكرب + بالطو · 1,300', true)}${chip(`labcoat-${n}`, 'false', 'سكرب فقط · 1,000', false)}</div>
+    </div>`;
+  $('#extraItems').appendChild(row);
+  row.querySelectorAll('input').forEach((i) => i.addEventListener('change', renderPrice));
+  row.querySelector('[data-remove]').addEventListener('click', () => { row.remove(); renderPrice(); });
+  renderPrice();
+}
+
+const addBtn = $('#addItem');
+if (addBtn) {
+  addBtn.addEventListener('click', () => {
+    if ($$('[data-item]').length >= 4) return toast('الحد الأقصى 5 قطع في الطلب الواحد');
+    addItemRow();
+  });
 }
