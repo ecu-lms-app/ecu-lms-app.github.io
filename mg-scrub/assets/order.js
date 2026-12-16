@@ -1,8 +1,7 @@
 /* MG SCRUB — order tracking */
 const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
 const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-
+const KEY = 'mgscrub_track';
 
 let toastTimer;
 function toast(msg) {
@@ -20,18 +19,29 @@ const fmt = (iso) => {
   } catch { return iso; }
 };
 
-async function lookup(no, ref, quiet) {
+const readSaved = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (v && v.code && v.no && v.ref) return v;
+  } catch {}
+  return null;
+};
+const saveSaved = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+const clearSaved = () => { try { localStorage.removeItem(KEY); } catch {} };
+
+async function lookup(no, ref, code, quiet) {
   try {
     const res = await fetch(`${API}/api/orders/lookup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ no, ref }),
+      body: JSON.stringify({ no, ref, code }),
     });
     const data = await res.json();
     if (!res.ok || !data.ok) {
       if (!quiet) toast('لا يوجد طلب مطابق للبيانات المدخلة');
       return false;
     }
+    saveSaved({ code, no, ref });
     render(data);
     return true;
   } catch {
@@ -56,48 +66,80 @@ function render(data) {
   $('#dPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
   $('#qrBox').innerHTML = data.qr_svg;
 
-  const form = $('#lookupForm');
-  form.hidden = true;
-  const r = $('#result');
-  r.hidden = false;
-  r.querySelectorAll('.code, .qr, .contact, .card, .status-pill').forEach((el, i) => {
-    el.style.opacity = 0;
-    el.style.transform = 'translateY(10px)';
-    setTimeout(() => {
-      el.style.transition = 'opacity .5s cubic-bezier(.16,1,.3,1), transform .5s cubic-bezier(.16,1,.3,1)';
-      el.style.opacity = 1;
-      el.style.transform = 'none';
-    }, 90 + i * 70);
-  });
+  $('#lookupForm').hidden = true;
+  $('#result').hidden = false;
+}
+
+function showForm() {
+  $('#result').hidden = true;
+  $('#lookupForm').hidden = false;
+  $('#lookupBtn').disabled = false;
+  $('#lookupBtn').textContent = 'عرض الطلب';
 }
 
 $('#lookupForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const code = $('#code').value.trim().replace(/[\s-]/g, '');
   const no = $('#no').value.trim().toUpperCase();
   const ref = $('#ref').value.trim().toUpperCase();
   const btn = $('#lookupBtn');
-  if (!/^SC-\d{4}-\d{4}$/.test(no)) return toast('رقم الطلب بالصيغة SC-2026-0001');
-  if (ref.length < 6) return toast('يُرجى إدخال الرقم المرجعي كاملًا');
+  const setErr = (field, msg) => {
+    const f = $(`[data-field="${field}"]`);
+    f.classList.add('is-error');
+    $('[data-err]', f).textContent = msg;
+  };
+  $$('.field').forEach((f) => { f.classList.remove('is-error'); $('[data-err]', f).textContent = ''; });
+
+  if (!/^\d{4,12}$/.test(code)) return setErr('code', 'يُرجى إدخال الكود الجامعي');
+  if (!/^SC-\d{4}-\d{4}$/.test(no)) return setErr('no', 'رقم الطلب بالصيغة SC-2026-0001');
+  if (ref.length < 6) return setErr('ref', 'يُرجى إدخال الرقم المرجعي كاملًا');
+
   btn.disabled = true;
   btn.textContent = 'جارٍ البحث…';
-  const ok = await lookup(no, ref, false);
-  btn.disabled = false;
-  btn.textContent = 'عرض الطلب';
+  const ok = await lookup(no, ref, code, false);
   if (!ok) {
-    const f = $('[data-field="no"]');
-    f.classList.add('is-error');
-    $('[data-err]', f).textContent = 'يُرجى التحقق من رقم الطلب والرقم المرجعي';
+    btn.disabled = false;
+    btn.textContent = 'عرض الطلب';
+    setErr('no', 'يُرجى التحقق من الكود الجامعي ورقم الطلب والرقم المرجعي');
   }
 });
 
-/* auto-fill from the order just submitted, or from a shared link */
+/* clear the saved device data — one order per university code */
+$('#clearTrack').addEventListener('click', () => {
+  clearSaved();
+  $('#code').value = '';
+  $('#no').value = '';
+  $('#ref').value = '';
+  showForm();
+  $('#code').focus();
+  toast('تم حذف البيانات المحفوظة على هذا الجهاز');
+});
+
+$$('.input').forEach((el) => {
+  el.addEventListener('input', () => {
+    const wrap = el.closest('[data-field]');
+    if (wrap && wrap.classList.contains('is-error')) {
+      wrap.classList.remove('is-error');
+      $('[data-err]', wrap).textContent = '';
+    }
+  });
+});
+
+/* open straight on the saved order, else on a shared link, else the form */
 const params = new URLSearchParams(location.search);
-let saved = null;
-try { saved = JSON.parse(sessionStorage.getItem('mg_last_order') || 'null'); } catch {}
-const no = params.get('no') || (saved && saved.no);
-const ref = params.get('ref') || (saved && saved.ref);
-if (no && ref) {
-  $('#no').value = no;
-  $('#ref').value = ref;
-  lookup(no, ref, true);
+const saved = readSaved();
+const pNo = params.get('no');
+const pRef = params.get('ref');
+const pCode = params.get('code');
+
+if (saved) {
+  $('#code').value = saved.code;
+  $('#no').value = saved.no;
+  $('#ref').value = saved.ref;
+  lookup(saved.no, saved.ref, saved.code, true).then((ok) => { if (!ok) showForm(); });
+} else if (pNo && pRef && pCode) {
+  $('#code').value = pCode;
+  $('#no').value = pNo;
+  $('#ref').value = pRef;
+  lookup(pNo, pRef, pCode, true).then((ok) => { if (!ok) showForm(); });
 }
