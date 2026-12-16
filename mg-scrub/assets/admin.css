@@ -181,3 +181,6 @@
 .deliver-card .ok { font-size: 12px; line-height: 1.55; color: #1c6b4a; background: #eef7f2; border-radius: 12px; padding: 9px 11px; }
 .deliver-card .actions { display: grid; gap: 8px; }
 .badge--delivered { background: #e8f0ff; color: #1f4b99; }
+.badge--undelivered { background: #f3f2f2; color: #6f6f6f; }
+.deliver-card a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted rgba(0, 0, 0, 0.25); }
+.deliver-card .actions .btn { min-height: 50px; border-radius: 14px; }
