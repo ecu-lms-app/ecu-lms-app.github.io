@@ -614,19 +614,49 @@ h1, h2, h3 { line-height: 1.35; }
 .scan__hint { margin-top: 12px; font-size: 12.5px; color: rgba(255, 255, 255, 0.72); text-align: center; }
 .scan__fallback { padding: 10px 16px 22px; display: grid; justify-items: center; }
 .scan__fallback .btn--ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
-.scan__form { padding: 6px 16px 24px; display: grid; gap: 12px; background: var(--bg); color: var(--ink); }
-.scan__form .field label { color: var(--ink-2); }
 .scan__result { padding: 0 16px 26px; }
 
-.deliver-card { background: #fff; color: var(--ink); border-radius: var(--r-xl); padding: 16px; display: grid; gap: 12px; }
-.deliver-card h3 { font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+/* ---------- manual lookup sheet (calm, light) ---------- */
+.find { position: fixed; inset: 0; z-index: 94; background: var(--bg); color: var(--ink); display: grid; grid-template-rows: auto 1fr; overflow-y: auto; }
+.find[hidden] { display: none; }
+.find__bar {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 16px; background: #fff; border-bottom: 1px solid var(--line-2);
+}
+.find__title { display: grid; gap: 2px; }
+.find__title b { font-size: 15.5px; font-weight: 800; letter-spacing: 0; }
+.find__title span { font-size: 11.5px; color: var(--muted); }
+.find__close {
+  width: 38px; height: 38px; flex: 0 0 auto; border-radius: 999px; border: 0; cursor: pointer;
+  background: #f3f2f2; color: var(--ink-2); font-size: 14px; display: grid; place-items: center;
+  transition: background 0.16s ease;
+}
+.find__close:active { background: #e8e7e7; }
+.find__body { padding: 16px 16px 34px; display: grid; gap: 14px; align-content: start; }
+.find__card {
+  background: #fff; border: 1px solid var(--line-2); border-radius: var(--r-xl);
+  padding: 18px 16px 16px; box-shadow: var(--shadow-1); display: grid; gap: 14px;
+}
+.find__card .field { gap: 7px; }
+.find__card .field > label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.find .input { min-height: 52px; border-radius: 14px; font-size: 16px; letter-spacing: 0.02em; }
+.find .input:focus { border-color: rgba(204, 0, 0, 0.4); box-shadow: 0 0 0 4px rgba(204, 0, 0, 0.06); }
+.find .btn { min-height: 52px; border-radius: 14px; }
+.find__result[hidden] { display: none; }
+
+.deliver-card {
+  background: #fff; color: var(--ink); border-radius: var(--r-xl); padding: 16px;
+  border: 1px solid var(--line-2); box-shadow: var(--shadow-1); display: grid; gap: 13px;
+}
+.deliver-card h3 { font-size: 15.5px; font-weight: 800; display: grid; gap: 9px; }
 .deliver-card .badges { display: flex; gap: 6px; flex-wrap: wrap; }
-.deliver-card .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; }
+.deliver-card .badge { font-size: 10.5px; padding: 4px 10px; }
+.deliver-card .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 12px; margin: 0; padding-top: 13px; border-top: 1px solid var(--line-2); }
 .deliver-card .rows div { display: grid; gap: 1px; }
 .deliver-card .rows dt { font-size: 11px; color: var(--muted); }
 .deliver-card .rows dd { margin: 0; font-size: 13.5px; font-weight: 700; }
-.deliver-card .warn { font-size: 12px; color: var(--danger); background: #fdecec; border-radius: 10px; padding: 8px 10px; }
-.deliver-card .ok { font-size: 12px; color: #1c6b4a; background: #eaf6ef; border-radius: 10px; padding: 8px 10px; }
+.deliver-card .warn { font-size: 12px; line-height: 1.55; color: #9a1f1f; background: #fdf2f2; border-radius: 12px; padding: 9px 11px; }
+.deliver-card .ok { font-size: 12px; line-height: 1.55; color: #1c6b4a; background: #eef7f2; border-radius: 12px; padding: 9px 11px; }
 .deliver-card .actions { display: grid; gap: 8px; }
 .badge--delivered { background: #e8f0ff; color: #1f4b99; }
 
@@ -716,27 +746,28 @@ h1, h2, h3 { line-height: 1.35; }
   <div class="scan__result" id="scanResult" hidden></div>
 </div>
 
-<div class="scan" id="findView" role="dialog" aria-modal="true" aria-label="بحث عن طلب" hidden>
-  <div class="scan__bar">
-    <b>بحث عن طلب</b>
-    <button class="scan__close" type="button" id="closeFind" aria-label="إغلاق">✕</button>
+<div class="find" id="findView" role="dialog" aria-modal="true" aria-label="بحث عن طلب" hidden>
+  <div class="find__bar">
+    <div class="find__title">
+      <b>بحث عن طلب</b>
+      <span>بالكود الجامعي والرقم المرجعي</span>
+    </div>
+    <button class="find__close" type="button" id="closeFind" aria-label="إغلاق">✕</button>
   </div>
-  <form class="scan__form" id="findForm">
-    <div class="field">
-      <label for="fCode">الكود الجامعي</label>
-      <input class="input mono" id="fCode" inputmode="numeric" autocomplete="off" required>
-    </div>
-    <div class="field">
-      <label for="fNo">رقم الطلب</label>
-      <input class="input mono" id="fNo" placeholder="SC-2026-0001" autocomplete="off" required>
-    </div>
-    <div class="field">
-      <label for="fRef">الرقم المرجعي</label>
-      <input class="input mono" id="fRef" autocomplete="off" required>
-    </div>
-    <button class="btn" type="submit" id="findBtn">بحث</button>
-  </form>
-  <div class="scan__result" id="findResult" hidden></div>
+  <div class="find__body">
+    <form class="find__card" id="findForm">
+      <div class="field">
+        <label for="fCode">الكود الجامعي</label>
+        <input class="input mono" id="fCode" inputmode="numeric" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="fRef">الرقم المرجعي</label>
+        <input class="input mono" id="fRef" autocomplete="off" autocapitalize="characters" required>
+      </div>
+      <button class="btn" type="submit" id="findBtn">بحث</button>
+    </form>
+    <div class="find__result" id="findResult" hidden></div>
+  </div>
 </div>
 
 <div class="sheet-wrap" id="sheetWrap" role="dialog" aria-modal="true" aria-label="تفاصيل الطلب">
