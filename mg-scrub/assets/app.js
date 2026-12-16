@@ -28,10 +28,12 @@ $$('.seg').forEach((seg) => {
 const PRICES = { scrub: 1000, coat: 1300 };
 function currentPrice() {
   const coat = $('input[name="labcoat"]:checked');
-  return coat && coat.value === 'true' ? PRICES.coat : PRICES.scrub;
+  if (!coat) return null;
+  return coat.value === 'true' ? PRICES.coat : PRICES.scrub;
 }
 function renderPrice() {
-  $('#total').innerHTML = `${currentPrice().toLocaleString('en-US')} <small>ج.م</small>`;
+  const p = currentPrice();
+  $('#total').innerHTML = p === null ? '— <small>ج.م</small>' : `${p.toLocaleString('en-US')} <small>ج.م</small>`;
 }
 $$('input[name="labcoat"]').forEach((i) => i.addEventListener('change', renderPrice));
 renderPrice();
