@@ -540,6 +540,11 @@ h1, h2 { color: var(--red); }
   .seg label { font-size: 13px; padding: 0 6px; }
   .chips--two .chip span { font-size: 13px; }
 }
+
+/* ---------- the sticky summary bar must not sit over a line the student needs ---------- */
+.hint--inline { font-weight: 600; font-size: 12px; color: var(--muted); margin-inline-start: 4px; }
+.form { padding-bottom: 8px; }
+.checkout { box-shadow: 0 -6px 18px rgba(0,0,0,.04); }
 </style>
 </head>
 <body>
@@ -631,7 +636,7 @@ h1, h2 { color: var(--red); }
         </div>
 
         <div class="field" data-field="labcoat">
-          <label>الطلب <span class="req">*</span></label>
+          <label>الطلب <span class="req">*</span> <span class="hint hint--inline">البالطو لا يُطلب منفردًا</span></label>
           <div class="seg" data-seg="labcoat">
             <span class="seg__thumb" aria-hidden="true"></span>
             <input type="radio" id="coat-yes" name="labcoat" value="true" checked>
@@ -639,7 +644,6 @@ h1, h2 { color: var(--red); }
             <input type="radio" id="coat-no" name="labcoat" value="false">
             <label for="coat-no">سكرب فقط · 1,000</label>
           </div>
-          <span class="hint">البالطو لا يُطلب منفردًا.</span>
           <span class="err" data-err role="alert"></span>
         </div>
       </div>
