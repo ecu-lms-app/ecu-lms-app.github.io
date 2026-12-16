@@ -107,6 +107,8 @@ img, svg { display: block; max-width: 100%; }
 a { color: var(--red); text-decoration: none; }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { line-height: 1.35; }
+/* main headings carry the brand red */
+h1, h2 { color: var(--red); }
 .mono { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 
 /* ---------- buttons ---------- */
@@ -238,7 +240,7 @@ h1, h2, h3 { line-height: 1.35; }
   padding: 18px 16px; box-shadow: var(--shadow-1);
 }
 .card__head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
-.card__head h2 { font-size: 16.5px; font-weight: 800; }
+.card__head h2 { font-size: 16.5px; font-weight: 800; color: var(--red); }
 .card__head p { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
 .step {
   flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
@@ -309,7 +311,7 @@ h1, h2, h3 { line-height: 1.35; }
 .code .v { font-size: 16.5px; font-weight: 800; letter-spacing: 0.05em; direction: ltr; margin-top: 2px; }
 .qr { background: #fff; border: 1px solid var(--line); border-radius: var(--r-xl); padding: 18px; text-align: center; }
 .qr__box { width: 190px; height: 190px; margin: 2px auto 10px; }
-.qr h3 { font-size: 15px; font-weight: 800; }
+.qr h3 { font-size: 15px; font-weight: 800; color: var(--red); }
 .qr p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
 .status-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; margin: 0 auto; }
 .status-pill i { width: 7px; height: 7px; border-radius: 50%; }
@@ -475,6 +477,9 @@ h1, h2, h3 { line-height: 1.35; }
   .review.is-open .review__body h2, .review.is-open .review__sub { animation: none !important; }
 }
 
+/* review sheet: group headings in the brand red */
+.review__body h3 { color: var(--red); }
+
 /* assets/admin.css */
 /* MG SCRUB — admin + shared detail styles */
 .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--line-2); }
@@ -624,7 +629,7 @@ h1, h2, h3 { line-height: 1.35; }
   padding: 13px 16px; background: #fff; border-bottom: 1px solid var(--line-2);
 }
 .find__title { display: grid; gap: 2px; }
-.find__title b { font-size: 15.5px; font-weight: 800; letter-spacing: 0; }
+.find__title b { font-size: 15.5px; font-weight: 800; letter-spacing: 0; color: var(--red); }
 .find__title span { font-size: 11.5px; color: var(--muted); }
 .find__close {
   width: 38px; height: 38px; flex: 0 0 auto; border-radius: 999px; border: 0; cursor: pointer;
