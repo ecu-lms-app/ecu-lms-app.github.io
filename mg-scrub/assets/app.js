@@ -197,7 +197,6 @@ form.addEventListener('submit', async (e) => {
     cv.setAttribute('aria-label', 'رمز التحقق');
     box.innerHTML = '';
     box.appendChild(cv);
-    $('#trackLink').href = 'order.html';
     try {
       localStorage.setItem('mgscrub_track', JSON.stringify({ code: payload.code, no: data.order.no, ref: data.order.ref }));
     } catch {}
