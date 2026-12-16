@@ -533,6 +533,13 @@ h1, h2 { color: var(--red); }
 .mine__row b { display:block; font-size:14px; }
 .mine__row small { color:#777; font-size:12px; }
 .mine__open { color: var(--red); font-weight:700; font-size:13px; }
+
+/* ---------- text and image protection (deterrence, not prevention) ---------- */
+html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable="true"], .copyable, #transferNum, .copy-num, .code__value { -webkit-user-select: text; user-select: text; }
+img, svg.logo { -webkit-user-drag: none; user-drag: none; }
+img { pointer-events: none; }
+@media print { html, body { -webkit-user-select: text; user-select: text; } }
 </style>
 </head>
 <body>
@@ -789,5 +796,6 @@ h1, h2 { color: var(--red); }
 <script src="assets/order.js?v=32" defer></script>
 <script src="assets/motion.js?v=1" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
+  <script src="assets/nocopy.js?v=1" defer></script>
 </body>
 </html>

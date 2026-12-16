@@ -54,6 +54,13 @@
     .acts { display: none; }
     .pill { border: 1px solid #ddd; }
   }
+
+/* ---------- text and image protection (deterrence, not prevention) ---------- */
+html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable="true"], .copyable, #transferNum, .copy-num, .code__value { -webkit-user-select: text; user-select: text; }
+img, svg.logo { -webkit-user-drag: none; user-drag: none; }
+img { pointer-events: none; }
+@media print { html, body { -webkit-user-select: text; user-select: text; } }
 </style>
 </head>
 <body>
@@ -94,5 +101,6 @@
 <script src="assets/qr.js?v=8" defer></script>
 <script src="assets/receipt.js?v=30" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
+  <script src="assets/nocopy.js?v=1" defer></script>
 </body>
 </html>
