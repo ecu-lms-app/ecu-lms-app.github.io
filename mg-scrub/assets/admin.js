@@ -6,8 +6,15 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 let token = sessionStorage.getItem('mg_admin_token') || '';
 const DEVICE = (() => {
   try {
-    let d = localStorage.getItem('mg_device');
-    if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('mg_device', d); }
+    let d = localStorage.getItem('mg_device_label');
+    if (!d) {
+      const ua = navigator.userAgent;
+      const br = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+      const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Device';
+      d = `${br}/${os}/${Math.random().toString(36).slice(2, 6)}`;
+      localStorage.setItem('mg_device_label', d);
+      localStorage.setItem('mg_device', d);
+    }
     return d;
   } catch { return 'admin'; }
 })();
@@ -21,6 +28,12 @@ const BADGE = {
 };
 const badgeOf = (o) => BADGE[o && o.status] || (o && o.status === 'ready' ? { cls: 'badge--paid', label: 'جاهز للاستلام' } : BADGE.pending);
 
+const actorLabel = (by) => {
+  if (!by) return '—';
+  if (by === 'system') return 'النظام';
+  if (by === 'admin') return 'لوحة الإدارة';
+  return 'جهاز ' + by;
+};
 const HIST_LABEL = {
   pending: 'جاري المراجعة',
   paid: 'تم التأكد من الدفع',
@@ -507,7 +520,7 @@ async function openSheet(no) {
               <span class="log__ico">${HIST_ICON[h.status] || '•'}</span>
               <span class="log__what">${esc(HIST_LABEL[h.status] || h.status)}</span>
               <span class="log__when">${fmt(h.at)}</span>
-              <span class="log__who mono" dir="ltr">${esc(h.by || '—')}</span>
+              <span class="log__who mono" dir="ltr">${esc(actorLabel(h.by))}</span>
             </div>`).join('')
           : '<div class="log__row"><span class="log__ico">•</span><span class="log__what">لا يوجد سجل مسجَّل لهذا الطلب قبل تفعيل السجل</span></div>'}
       </div>
