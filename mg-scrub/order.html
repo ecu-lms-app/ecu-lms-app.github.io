@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css?v=10">
-<link rel="stylesheet" href="assets/app.css?v=11">
+<link rel="stylesheet" href="assets/app.css?v=12">
 </head>
 <body>
 <header class="topbar">
@@ -86,6 +86,104 @@
       </div>
     </div>
 
+    <div class="editbox" id="editBox" hidden>
+      <div class="editbox__head">
+        <div>
+          <b>يمكنك تعديل طلبك</b>
+          <span id="editLeft">—</span>
+        </div>
+        <button class="btn btn--ghost btn--sm" type="button" id="editOpen">تعديل الطلب</button>
+      </div>
+
+      <form class="editform" id="editForm" hidden>
+        <div class="field">
+          <label>الفرقة الدراسية <span class="req">*</span></label>
+          <div class="seg" data-seg="e-year">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <input type="radio" id="e-year-1" name="e-year" value="1">
+            <label for="e-year-1">الفرقة الأولى</label>
+            <input type="radio" id="e-year-2" name="e-year" value="2">
+            <label for="e-year-2">الفرقة الثانية</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>المقاس <span class="req">*</span></label>
+          <div class="chips" id="eSizes">
+            <label class="chip"><input type="radio" name="e-size" value="S"><span>S</span></label>
+            <label class="chip"><input type="radio" name="e-size" value="M"><span>M</span></label>
+            <label class="chip"><input type="radio" name="e-size" value="L"><span>L</span></label>
+            <label class="chip"><input type="radio" name="e-size" value="XL"><span>XL</span></label>
+            <label class="chip"><input type="radio" name="e-size" value="2XL"><span>2XL</span></label>
+            <label class="chip"><input type="radio" name="e-size" value="3XL"><span>3XL</span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>الأكمام <span class="req">*</span></label>
+          <div class="seg" data-seg="e-sleeves">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <input type="radio" id="e-sleeves-with" name="e-sleeves" value="with">
+            <label for="e-sleeves-with">بأكمام</label>
+            <input type="radio" id="e-sleeves-without" name="e-sleeves" value="without">
+            <label for="e-sleeves-without">بدون أكمام</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>الطلب <span class="req">*</span></label>
+          <div class="seg" data-seg="e-labcoat">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <input type="radio" id="e-coat-yes" name="e-labcoat" value="true">
+            <label for="e-coat-yes">سكرب + بالطو · 1,300</label>
+            <input type="radio" id="e-coat-no" name="e-labcoat" value="false">
+            <label for="e-coat-no">سكرب فقط · 1,000</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>وسيلة الدفع <span class="req">*</span></label>
+          <div class="seg" data-seg="e-method">
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <input type="radio" id="e-m-wallet" name="e-method" value="wallet">
+            <label for="e-m-wallet">محفظة إلكترونية</label>
+            <input type="radio" id="e-m-instapay" name="e-method" value="instapay">
+            <label for="e-m-instapay">إنستاباي</label>
+          </div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="field">
+            <label>رقم الهاتف <span class="req">*</span></label>
+            <input class="input" id="ePhone" inputmode="numeric" autocomplete="tel">
+          </div>
+          <div class="field">
+            <label>رقم التحويل <span class="req">*</span></label>
+            <input class="input" id="eTransfer" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>تغيير صورة التحويل <span class="hint">(اختياري)</span></label>
+          <div class="upload" id="eUpload">
+            <input type="file" accept="image/*" id="eImage">
+            <div class="upload__box">
+              <b>اختيار صورة جديدة</b>
+              <small>تُترك الصورة الحالية كما هي إذا لم تختر غيرها</small>
+            </div>
+            <div class="upload__preview"><img alt="إثبات التحويل الجديد"><button type="button" id="eImageClear">إزالة</button></div>
+          </div>
+        </div>
+
+        <p class="editform__total">الإجمالي بعد التعديل: <b id="eTotal">—</b></p>
+
+        <div class="editform__actions">
+          <button class="btn" type="submit" id="editSave">حفظ التعديل</button>
+          <button class="btn btn--ghost" type="button" id="editCancel">إلغاء</button>
+        </div>
+      </form>
+    </div>
+
     <div class="card" style="margin-top:2px">
       <div class="timeline">
         <div class="tl tl--done" id="tl1">
@@ -133,6 +231,6 @@
 </main>
 <div class="toast" id="toast"></div>
 <script src="assets/qr.js?v=6" defer></script>
-<script src="assets/order.js?v=11" defer></script>
+<script src="assets/order.js?v=12" defer></script>
 </body>
 </html>
