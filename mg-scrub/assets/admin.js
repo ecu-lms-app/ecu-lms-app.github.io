@@ -141,6 +141,7 @@ async function load(reset = true) {
     if (more) more.hidden = orders.length >= total;
     notifyIfNew();
     loadStats();
+    refreshReportsCount();
   } catch (err) {
     if (String(err && err.message) === 'unauthorized') return;
     box.innerHTML = '<div class="empty">تعذّر تحميل الطلبات</div>';
@@ -239,6 +240,48 @@ $('#sheetBtn').addEventListener('click', async () => {
     toast('تعذّر تجهيز كشف التسليم');
   }
 });
+
+$('#reportsBtn').addEventListener('click', async () => {
+  try {
+    const data = await api('/api/admin/reports');
+    const reports = data.reports || [];
+    sheet.innerHTML = `<div class="sheet__bar"></div>
+      <div class="sheet__head"><h2>بلاغات الأكواد</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق">✕</button></div>
+      ${reports.length ? reports.map((r) => `<div class="edits__row" style="margin-bottom:10px">
+        <b class="mono" dir="ltr">${esc(r.code)}</b>
+        <span>${fmt(r.at)}${r.phone ? ' · <span class="mono" dir="ltr">' + esc(r.phone) + '</span>' : ''}</span>
+        ${r.note ? `<p style="margin:4px 0;color:#555">${esc(r.note)}</p>` : ''}
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn btn--ghost btn--sm" type="button" data-find="${esc(r.code)}">ابحث عن الطلب</button>
+          <button class="btn btn--ghost btn--sm" type="button" data-dismiss="${esc(r.id)}">حذف البلاغ</button>
+        </div>
+      </div>`).join('') : '<div class="empty">لا توجد بلاغات</div>'}`;
+    sheetWrap.classList.add('is-on');
+    document.body.style.overflow = 'hidden';
+    $('#closeSheet').addEventListener('click', closeSheet);
+    sheet.querySelectorAll('[data-find]').forEach((b) => b.addEventListener('click', () => {
+      closeSheet();
+      $('#search').value = b.dataset.find;
+      query = b.dataset.find;
+      load(true);
+    }));
+    sheet.querySelectorAll('[data-dismiss]').forEach((b) => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await api('/api/admin/reports/' + encodeURIComponent(b.dataset.dismiss), { method: 'DELETE' }); toast('حُذف البلاغ'); $('#reportsBtn').click(); } catch { toast('تعذّر الحذف'); b.disabled = false; }
+    }));
+  } catch {
+    toast('تعذّر تحميل البلاغات');
+  }
+});
+
+async function refreshReportsCount() {
+  try {
+    const data = await api('/api/admin/reports');
+    const n = (data.reports || []).length;
+    const el = $('#reportsCount');
+    if (el) el.textContent = n ? `(${n})` : '';
+  } catch {}
+}
 
 function printDeliverySheet(rows) {
   const sizes = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
