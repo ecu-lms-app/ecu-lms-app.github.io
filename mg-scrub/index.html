@@ -554,6 +554,14 @@ input, textarea, select, [contenteditable="true"], .copyable, #transferNum, .cop
 img, svg.logo { -webkit-user-drag: none; user-drag: none; }
 img { pointer-events: none; }
 @media print { html, body { -webkit-user-select: text; user-select: text; } }
+.foot__links { margin-top: 10px; display: flex; gap: 4px 18px; justify-content: center; flex-wrap: wrap; }
+.foot__link {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 6px 4px; background: none; border: 0;
+  color: var(--red); font: inherit; font-weight: 700; font-size: 14px;
+  text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.foot__link:active { opacity: .65; }
 </style>
 </head>
 <body>
@@ -767,10 +775,10 @@ img { pointer-events: none; }
   <footer class="foot">
     <b>MG SCRUB</b><br>
     خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية
-    <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-      <button class="btn btn--ghost btn--sm" type="button" id="shareStore">شارك المتجر</button>
-      <a class="btn btn--ghost btn--sm" href="terms.html">الشروط والاسترجاع</a>
-      <a class="btn btn--ghost btn--sm" href="feedback.html">شكوى أو استفسار</a>
+    <div class="foot__links">
+      <button class="foot__link" type="button" id="shareStore">شارك المتجر</button>
+      <a class="foot__link" href="terms.html">الشروط والاسترجاع</a>
+      <a class="foot__link" href="feedback.html">شكوى أو استفسار</a>
     </div>
   </footer>
 </main>
