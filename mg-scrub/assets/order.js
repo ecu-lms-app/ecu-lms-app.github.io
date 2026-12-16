@@ -110,7 +110,7 @@ $('#lookupForm').addEventListener('submit', async (e) => {
   };
   $$('.field').forEach((f) => { f.classList.remove('is-error'); $('[data-err]', f).textContent = ''; });
 
-  if (!/^\d{4,12}$/.test(code)) return setErr('code', 'يُرجى إدخال الكود الجامعي');
+  if (!/^(129250|129260)\d{3}$/.test(code)) return setErr('code', 'يجب أن يبدأ الكود الجامعي بـ 129250 أو 129260 ويتبعه ثلاثة أرقام');
   if (!/^SC-\d{4}-\d{4}$/.test(no)) return setErr('no', 'رقم الطلب بالصيغة SC-2026-0001');
   if (ref.length < 6) return setErr('ref', 'يُرجى إدخال الرقم المرجعي كاملًا');
 
