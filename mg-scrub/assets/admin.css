@@ -137,6 +137,9 @@
 .scan__fallback { padding: 10px 16px 22px; display: grid; justify-items: center; }
 .scan__fallback .btn--ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
 .scan__result { padding: 0 16px 26px; }
+.scan.is-result .scan__stage, .scan.is-result .scan__hint, .scan.is-result .scan__fallback { display: none; }
+.scan.is-result { grid-template-rows: auto 1fr; }
+.scan.is-result .scan__result { padding-top: 18px; }
 
 /* ---------- manual lookup sheet (calm, light) ---------- */
 .find { position: fixed; inset: 0; z-index: 94; background: var(--bg); color: var(--ink); display: grid; grid-template-rows: auto 1fr; overflow-y: auto; }
