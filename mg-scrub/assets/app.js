@@ -3,6 +3,9 @@ const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+let lastQr = null;
+let lastOrder = null;
+
 /* ---------- toast ---------- */
 let toastTimer;
 function toast(msg) {
@@ -186,7 +189,14 @@ form.addEventListener('submit', async (e) => {
 
     $('#oNo').textContent = data.order.no;
     $('#oRef').textContent = data.order.ref;
-    $('#qrBox').innerHTML = data.qr_svg;
+    lastQr = data.qr;
+    lastOrder = data.order;
+    const box = $('#qrBox');
+    const cv = MGQr.canvas(data.qr, 720);
+    cv.className = 'qr__canvas';
+    cv.setAttribute('aria-label', 'رمز التحقق');
+    box.innerHTML = '';
+    box.appendChild(cv);
     $('#trackLink').href = 'order.html';
     try {
       localStorage.setItem('mgscrub_track', JSON.stringify({ code: payload.code, no: data.order.no, ref: data.order.ref }));
@@ -210,4 +220,22 @@ $$('.input').forEach((el) => {
     const wrap = el.closest('[data-field]');
     if (wrap && wrap.classList.contains('is-error')) setError(wrap.dataset.field, '');
   });
+});
+
+/* ---------- copy the codes ---------- */
+$$('[data-copy]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const v = $('#' + btn.dataset.copy).textContent.trim();
+    if (!v || v === '—') return;
+    const msg = await MGQr.copyText(v, btn.dataset.copy === 'oNo' ? 'تم نسخ رقم الطلب' : 'تم نسخ الرقم المرجعي');
+    toast(msg);
+  });
+});
+
+/* ---------- save the QR and the card ---------- */
+$('#saveQr').addEventListener('click', async () => {
+  if (!lastQr || !lastOrder) return toast('يُرجى إرسال الطلب أولًا');
+  const paid = lastOrder.status === 'paid';
+  toast('جارٍ تجهيز الصور…');
+  await MGQr.save(lastQr, lastOrder, paid ? 'تم استلام الدفع' : 'قيد المراجعة', paid ? 'paid' : 'pending', toast);
 });
