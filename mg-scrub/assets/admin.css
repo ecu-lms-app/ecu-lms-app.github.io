@@ -146,7 +146,7 @@
   padding: 13px 16px; background: #fff; border-bottom: 1px solid var(--line-2);
 }
 .find__title { display: grid; gap: 2px; }
-.find__title b { font-size: 15.5px; font-weight: 800; letter-spacing: 0; }
+.find__title b { font-size: 15.5px; font-weight: 800; letter-spacing: 0; color: var(--red); }
 .find__title span { font-size: 11.5px; color: var(--muted); }
 .find__close {
   width: 38px; height: 38px; flex: 0 0 auto; border-radius: 999px; border: 0; cursor: pointer;
