@@ -44,7 +44,7 @@ function logout(silent) {
   token = '';
   sessionStorage.removeItem('mg_admin_token');
   showAuth();
-  if (!silent) toast('تم الخروج');
+  if (!silent) toast('تم تسجيل الخروج');
 }
 
 $('#loginForm').addEventListener('submit', async (e) => {
@@ -62,8 +62,8 @@ $('#loginForm').addEventListener('submit', async (e) => {
     });
     const data = await res.json();
     if (!res.ok || !data.ok) {
-      if (data.error === 'locked') err.textContent = `محاولات كثيرة. انتظر ${Math.ceil((data.retry_after || 60) / 60)} دقيقة.`;
-      else if (data.error === 'not_configured') err.textContent = 'لم تُضبط كلمة المرور بعد.';
+      if (data.error === 'locked') err.textContent = `تجاوزت عدد المحاولات المسموح به. يُرجى الانتظار ${Math.ceil((data.retry_after || 60) / 60)} دقيقة.`;
+      else if (data.error === 'not_configured') err.textContent = 'لم تُعيَّن كلمة المرور بعد.';
       else err.textContent = 'كلمة المرور غير صحيحة.';
       return;
     }
@@ -73,7 +73,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
     showDash();
     load();
   } catch {
-    err.textContent = 'تعذر الاتصال بالخادم.';
+    err.textContent = 'تعذّر الاتصال بالخادم.';
   } finally {
     btn.disabled = false;
     btn.textContent = 'دخول';
@@ -92,7 +92,7 @@ async function load() {
     $('#lastSync').textContent = 'آخر تحديث · ' + fmt(new Date().toISOString());
     render();
   } catch {
-    box.innerHTML = '<div class="empty">تعذر تحميل الطلبات</div>';
+    box.innerHTML = '<div class="empty">تعذّر تحميل الطلبات</div>';
   }
 }
 
@@ -114,7 +114,6 @@ function render() {
     const el = document.createElement('button');
     el.className = 'order';
     el.type = 'button';
-    el.style.animation = `fadeUp .45s cubic-bezier(.16,1,.3,1) ${Math.min(i * 45, 300)}ms both`;
     el.innerHTML = `
       <span class="order__main">
         <span class="order__name">${esc(o.name)}</span>
@@ -195,24 +194,20 @@ async function openSheet(no) {
           method: 'POST',
           body: JSON.stringify({ status: paid ? 'pending' : 'paid' }),
         });
-        toast(paid ? 'أُعيد الطلب إلى قيد المراجعة' : 'تم تأكيد استلام الدفع');
+        toast(paid ? 'أُعيد الطلب إلى حالة قيد المراجعة' : 'تم تأكيد استلام الدفع');
         closeSheet();
         load();
       } catch {
-        toast('تعذر الحفظ');
+        toast('تعذّر حفظ التغييرات');
         btn.disabled = false;
         btn.textContent = paid ? 'إرجاع إلى قيد المراجعة' : 'تأكيد استلام الدفع';
       }
     });
   } catch {
-    sheet.innerHTML = '<div class="sheet__bar"></div><div class="empty">تعذر تحميل الطلب</div>';
+    sheet.innerHTML = '<div class="sheet__bar"></div><div class="empty">تعذّر تحميل الطلب</div>';
   }
 }
 
-/* keyframe used inline above */
-const style = document.createElement('style');
-style.textContent = '@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}';
-document.head.appendChild(style);
 
 /* ---------- boot ---------- */
 if (token) { showDash(); load(); } else { showAuth(); }
