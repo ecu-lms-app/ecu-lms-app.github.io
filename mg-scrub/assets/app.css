@@ -51,7 +51,7 @@
   transform: translateX(-130%); animation: sweep 2.6s var(--ease-out) 0.5s 1 both;
 }
 @keyframes sweep { to { transform: translateX(130%); } }
-.product__img { width: min(74%, 260px); height: auto; filter: drop-shadow(0 26px 30px rgba(11, 21, 18, 0.18)); animation: float 7s ease-in-out infinite; }
+.product__img { width: min(92%, 330px); height: auto; filter: drop-shadow(0 26px 30px rgba(11, 21, 18, 0.18)); animation: float 7s ease-in-out infinite; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 .swatch {
   position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; gap: 7px;
@@ -87,7 +87,7 @@
   margin-bottom: 14px;
 }
 .paybox .label { font-size: 12px; color: var(--muted); }
-.paybox .num { font-size: 19px; font-weight: 800; color: var(--forest); letter-spacing: 0.06em; }
+.paybox .num { text-align: right; font-size: 19px; font-weight: 800; color: var(--forest); letter-spacing: 0.06em; }
 .copy {
   border: 1px solid rgba(18, 62, 52, 0.2); background: #fff; color: var(--forest);
   border-radius: 11px; padding: 8px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
