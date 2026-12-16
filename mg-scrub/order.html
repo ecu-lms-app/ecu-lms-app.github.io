@@ -526,6 +526,13 @@ h1, h2 { color: var(--red); }
   .seg label { font-size: 13px; padding: 0 6px; }
   .chips--two .chip span { font-size: 13px; }
 }
+
+/* ---------- my orders on this device ---------- */
+.mine__row { display:flex; width:100%; align-items:center; justify-content:space-between; gap:10px; padding:12px 2px; border:0; border-top:1px solid #f0f0f0; background:none; font:inherit; text-align:start; cursor:pointer; }
+.mine__row:first-child { border-top:0; }
+.mine__row b { display:block; font-size:14px; }
+.mine__row small { color:#777; font-size:12px; }
+.mine__open { color: var(--red); font-weight:700; font-size:13px; }
 </style>
 </head>
 <body>
@@ -544,6 +551,10 @@ h1, h2 { color: var(--red); }
     <p>أدخل الكود الجامعي ورقم الطلب والرقم المرجعي الظاهر بعد الإرسال.</p>
   </section>
 
+  <section class="card" id="mineBox" hidden style="margin-top:18px">
+    <header class="card__head"><span class="step">•</span><div><h2>طلباتي</h2><p>الطلبات التي عملتها من هذا التليفون</p></div></header>
+    <div id="mineList"></div>
+  </section>
   <form class="form" id="lookupForm" style="margin-top:22px">
     <section class="card">
       <div class="grid">
@@ -775,7 +786,7 @@ h1, h2 { color: var(--red); }
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=8" defer></script>
-<script src="assets/order.js?v=21" defer></script>
+<script src="assets/order.js?v=25" defer></script>
 <script src="assets/motion.js?v=1" defer></script>
 </body>
 </html>

@@ -325,6 +325,27 @@ async function submitOrder() {
         closeReview();
         Object.entries(data.errors).forEach(([k, m]) => setError(k, m));
         toast('يُرجى مراجعة الحقول المطلوبة');
+      } else if (data.error === 'code_used_today') {
+        closeReview();
+        const existing = (data.existing && data.existing.no) || '';
+        const msg = (data.errors && data.errors.code) || ('هذا الكود الجامعي مسجَّل اليوم في الطلب ' + existing);
+        setError('code', msg);
+        toast('الكود مسجَّل اليوم بالفعل');
+        const box = document.querySelector('[data-field="code"]');
+        if (box) {
+          let link = document.getElementById('openExisting');
+          if (!link) {
+            link = document.createElement('a');
+            link.id = 'openExisting';
+            link.className = 'btn btn--ghost btn--sm';
+            link.style.marginTop = '8px';
+            link.textContent = 'افتح طلبي الحالي';
+            box.appendChild(link);
+          }
+          link.href = 'order.html?find=1&phone=' + encodeURIComponent($('#phone').value.trim()) + '&code=' + encodeURIComponent($('#code').value.trim());
+          link.hidden = false;
+          box.scrollIntoView({ block: 'center' });
+        }
       } else if (data.error === 'code_used') {
         closeReview();
         setError('code', 'هذا الكود الجامعي مسجَّل بطلب سابق، ولا يُسمح بأكثر من طلب واحد لكل كود');

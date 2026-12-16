@@ -5,6 +5,7 @@ const normRef = (v) => String(v || '').trim().toUpperCase().replace(/[\s-]/g, ''
 const STATUS = {
   pending: { label: 'جاري المراجعة', tone: 'pending' },
   paid: { label: 'تم التأكد من الدفع', tone: 'paid' },
+  ready: { label: 'جاهز للاستلام', tone: 'paid' },
   unpaid: { label: 'لم يتم استلام النقود', tone: 'unpaid' },
 };
 const statusOf = (o) => STATUS[o && o.status] || STATUS.pending;
@@ -39,6 +40,38 @@ const readSaved = () => {
   return null;
 };
 const saveSaved = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+
+/* ---------- «طلباتي»: every order placed from this phone ---------- */
+const MINE_KEY = 'mgscrub_mine';
+const readMine = () => { try { return JSON.parse(localStorage.getItem(MINE_KEY) || '[]') || []; } catch { return []; } };
+const saveMine = (o) => {
+  try {
+    const list = readMine().filter((x) => x.no !== o.no);
+    list.unshift({ no: o.no, ref: o.ref, code: o.code, at: o.created_at || new Date().toISOString(), size: o.size, price: o.price });
+    localStorage.setItem(MINE_KEY, JSON.stringify(list.slice(0, 10)));
+  } catch {}
+};
+function renderMine() {
+  const box = $('#mineList');
+  if (!box) return;
+  const list = readMine();
+  box.innerHTML = '';
+  $('#mineBox').hidden = !list.length;
+  list.forEach((m) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mine__row';
+    b.innerHTML = `<span><b class="mono" dir="ltr">${m.no}</b><small>${m.size ? esc(m.size) + ' · ' : ''}${new Date(m.at).toLocaleDateString('ar-EG')}</small></span><span class="mine__open">فتح ›</span>`;
+    b.addEventListener('click', () => {
+      $('#code').value = m.code;
+      $('#no').value = m.no;
+      $('#ref').value = m.ref;
+      $('#lookupForm').requestSubmit();
+    });
+    box.appendChild(b);
+  });
+}
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const clearSaved = () => { try { localStorage.removeItem(KEY); } catch {} };
 
 async function lookup(no, ref, code, quiet) {
@@ -109,6 +142,8 @@ function render(data) {
   if (wa) wa.href = 'https://wa.me/201212654956?text=' + encodeURIComponent(`استفسار عن الطلب ${o.no}`);
   lastQr = data.qr;
   lastOrder = data.order;
+  saveMine(data.order);
+  renderMine();
   startWatching(data.order, { no: o.no, ref: o.ref, code: o.code });
   const box = $('#qrBox');
   const cv = MGQr.canvas(data.qr, 720);
@@ -513,6 +548,18 @@ function paidBanner() {
   if (card) card.insertBefore(box, card.firstChild);
 }
 
+function readyBanner() {
+  if ($('#readyBanner')) return;
+  const box = document.createElement('div');
+  box.id = 'readyBanner';
+  box.setAttribute('role', 'status');
+  box.style.cssText = 'margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#eef6ff;color:#0b4a8f;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+  box.innerHTML = '<span>📦 طلبك جاهز للاستلام من الكلية. اعرض كود التسليم عند الاستلام.</span>' +
+    '<a class="btn btn--ghost btn--sm" href="https://wa.me/201212654956?text=' + encodeURIComponent('طلبي جاهز للاستلام، إمتى أقدر أستلمه؟') + '" target="_blank" rel="noopener">اسأل عن الموعد</a>';
+  const card = $('#result');
+  if (card) card.insertBefore(box, card.firstChild);
+}
+
 function checkStatus() {
   if (!watchCreds) return;
   fetch(API + '/api/orders/lookup', {
@@ -527,17 +574,18 @@ function checkStatus() {
       $('#pillText') && ($('#pillText').textContent = st.label);
       toast(next === 'paid' ? 'تم تأكيد الدفع ✓' : 'تحدّثت حالة الطلب: ' + st.label);
       document.title = (next === 'paid' ? '✓ ' : '') + 'طلب ' + data.order.no + ' — MG SCRUB';
+      if (next === 'ready') readyBanner();
       if (next === 'paid') {
         paidBanner();
         try {
           if (window.Notification && Notification.permission === 'granted') {
-            new Notification('MG SCRUB', { body: 'تم تأكيد دفع طلبك ' + data.order.no + '، الزي جاهز للاستلام من الكلية.' });
+            new Notification('MG SCRUB', { body: next === 'ready' ? 'طلبك ' + data.order.no + ' جاهز للاستلام من الكلية.' : 'تم تأكيد دفع طلبك ' + data.order.no + '، الزي جاهز للاستلام من الكلية.' });
           }
         } catch {}
       }
     }
     watchStatus = next;
-    if (next === 'paid' && watchTimer) { clearInterval(watchTimer); watchTimer = null; }
+    if ((next === 'ready' || next === 'delivered') && watchTimer) { clearInterval(watchTimer); watchTimer = null; }
   }).catch(() => {});
 }
 
@@ -547,6 +595,7 @@ function startWatching(order, creds) {
   if (watchTimer) clearInterval(watchTimer);
   watchTimer = setInterval(checkStatus, 45000);
   if (order.status === 'paid') paidBanner();
+  if (order.status === 'ready') readyBanner();
 }
 
 const notifBtn = $('#notifBtn');
@@ -571,3 +620,17 @@ try {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
+
+/* ---------- open straight into «طلبي» when coming from the order page ---------- */
+(function initMine() {
+  renderMine();
+  const q = new URLSearchParams(location.search);
+  if (q.get('find') === '1') {
+    const fb = document.getElementById('findBox');
+    const btn = document.getElementById('forgotRef');
+    if (fb) { fb.hidden = false; if (btn) btn.textContent = 'إغلاق'; }
+    if (q.get('phone')) document.getElementById('findPhone').value = q.get('phone');
+    if (q.get('code')) document.getElementById('findCode').value = q.get('code');
+    if (q.get('phone') && q.get('code')) document.getElementById('findBtn').click();
+  }
+})();
