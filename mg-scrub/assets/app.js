@@ -187,9 +187,9 @@ form.addEventListener('submit', async (e) => {
     $('#oNo').textContent = data.order.no;
     $('#oRef').textContent = data.order.ref;
     $('#qrBox').innerHTML = data.qr_svg;
-    $('#trackLink').href = `order.html?no=${encodeURIComponent(data.order.no)}&ref=${encodeURIComponent(data.order.ref)}`;
+    $('#trackLink').href = 'order.html';
     try {
-      sessionStorage.setItem('mg_last_order', JSON.stringify({ no: data.order.no, ref: data.order.ref }));
+      localStorage.setItem('mgscrub_track', JSON.stringify({ code: payload.code, no: data.order.no, ref: data.order.ref }));
     } catch {}
 
     form.hidden = true;
@@ -197,15 +197,6 @@ form.addEventListener('submit', async (e) => {
     const s = $('#success');
     s.hidden = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
-    s.querySelectorAll('.code, .qr, .contact, .status-pill, .btn').forEach((el, i) => {
-      el.style.opacity = 0;
-      el.style.transform = 'translateY(10px)';
-      setTimeout(() => {
-        el.style.transition = 'opacity .5s cubic-bezier(.16,1,.3,1), transform .5s cubic-bezier(.16,1,.3,1)';
-        el.style.opacity = 1;
-        el.style.transform = 'none';
-      }, 120 + i * 80);
-    });
   } catch {
     toast('تعذّر الاتصال بالشبكة، يُرجى التحقق من الاتصال');
     btn.disabled = false;
