@@ -281,6 +281,7 @@ const findResult = $('#findResult');
 let stream = null;
 let scanTimer = null;
 let detector = null;
+let scanCanvas = null;
 let jsqrPromise = null;
 let scanning = false;
 let cardTimer = null;
@@ -387,52 +388,74 @@ async function handleCode(text) {
     }
     scanHint.textContent = 'تم قراءة الرمز';
     orderCard(data.order, scanResult);
+    const again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'btn btn--ghost';
+    again.style.marginTop = '10px';
+    again.textContent = 'مسح طلب آخر';
+    again.addEventListener('click', () => { scanResult.hidden = true; startCamera(); });
+    scanResult.appendChild(again);
   } catch {
     scanHint.textContent = 'تعذّر التحقق، يُرجى المحاولة مرة أخرى';
   }
 }
 
+const SCAN_W = 640;
+
 async function scanLoop() {
   if (!scanning) return;
+  if (document.hidden) { scanTimer = setTimeout(scanLoop, 400); return; }
   try {
     if (detector) {
       const codes = await detector.detect(video);
       if (codes && codes.length && codes[0].rawValue) return handleCode(codes[0].rawValue);
     } else if (window.jsQR && video.readyState >= 2 && video.videoWidth) {
-      const c = document.createElement('canvas');
-      c.width = video.videoWidth;
-      c.height = video.videoHeight;
-      const g = c.getContext('2d', { willReadFrequently: true });
-      g.drawImage(video, 0, 0, c.width, c.height);
-      const img = g.getImageData(0, 0, c.width, c.height);
-      const res = window.jsQR(img.data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+      const vw = video.videoWidth, vh = video.videoHeight;
+      const scale = Math.min(1, SCAN_W / vw);
+      const w = Math.round(vw * scale), h = Math.round(vh * scale);
+      if (!scanCanvas) scanCanvas = document.createElement('canvas');
+      scanCanvas.width = w; scanCanvas.height = h;
+      const g = scanCanvas.getContext('2d', { willReadFrequently: true });
+      g.drawImage(video, 0, 0, w, h);
+      const img = g.getImageData(0, 0, w, h);
+      const res = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
       if (res && res.data) return handleCode(res.data);
     }
   } catch {}
-  scanTimer = setTimeout(scanLoop, 240);
+  scanTimer = setTimeout(scanLoop, detector ? 140 : 170);
 }
 
 async function startCamera() {
   scanResult.hidden = true;
   scanHint.textContent = 'جارٍ تشغيل الكاميرا…';
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-    video.srcObject = stream;
-    await video.play();
-    scanHint.textContent = 'وجّه الكاميرا نحو رمز الـ QR في كارت الطلب';
-    if ('BarcodeDetector' in window) {
-      try { detector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch { detector = null; }
-    }
-    if (!detector) {
-      scanHint.textContent = 'جارٍ تجهيز الماسح…';
-      try { await loadJsQr(); } catch {}
-      scanHint.textContent = 'وجّه الكاميرا نحو رمز الـ QR في كارت الطلب';
-    }
-    scanning = true;
-    scanLoop();
-  } catch {
-    scanHint.textContent = 'تعذّر تشغيل الكاميرا. يمكنك التقاط صورة للرمز من الزر أدناه.';
+  const tries = [
+    { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+    { video: { facingMode: 'environment' }, audio: false },
+    { video: true, audio: false },
+  ];
+  let got = null;
+  for (const c of tries) {
+    try { got = await navigator.mediaDevices.getUserMedia(c); break; } catch {}
   }
+  if (!got) {
+    scanHint.textContent = 'تعذّر تشغيل الكاميرا. يمكنك التقاط صورة للرمز من الزر أدناه.';
+    return;
+  }
+  stream = got;
+  video.srcObject = stream;
+  video.setAttribute('playsinline', '');
+  try { await video.play(); } catch {}
+  if ('BarcodeDetector' in window) {
+    try { detector = new window.BarcodeDetector({ formats: ['qr_code'] }); }
+    catch { try { detector = new window.BarcodeDetector(); } catch { detector = null; } }
+  }
+  if (!detector) {
+    scanHint.textContent = 'جارٍ تجهيز الماسح…';
+    try { await loadJsQr(); } catch {}
+  }
+  scanHint.textContent = 'وجّه الكاميرا نحو رمز الطلب، وسيُفتح تلقائيًا';
+  scanning = true;
+  scanLoop();
 }
 
 function openScan() {
