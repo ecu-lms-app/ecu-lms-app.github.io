@@ -72,6 +72,10 @@ function render(data) {
   $('#support').hidden = st.tone !== 'unpaid';
   $('#tlDate').textContent = fmt(o.created_at);
   $('#tl2').classList.toggle('tl--done', paid);
+  const delivered = !!o.delivered_at;
+  $('#tl3').classList.toggle('tl--done', delivered);
+  $('#tl3Date').textContent = delivered ? fmt(o.delivered_at) : 'يُسلَّم الزي من الكلية بعد تأكيد الدفع';
+  $('#dDelivery').textContent = delivered ? 'تم التسليم' : 'لم يُسلَّم بعد';
   $('#dItems').textContent = o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط';
   $('#dSize').textContent = o.size;
   $('#dSleeves').textContent = o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
