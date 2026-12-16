@@ -219,21 +219,25 @@
 
   async function copyText(text, msg) {
     try {
-      await navigator.clipboard.writeText(text);
-      return msg;
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch {}
-      document.body.removeChild(ta);
-      return ok ? msg : 'تعذّر النسخ، يُرجى النسخ يدويًا: ' + text;
-    }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await Promise.race([
+          navigator.clipboard.writeText(text),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 700)),
+        ]);
+        return msg;
+      }
+    } catch {}
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    document.body.removeChild(ta);
+    return ok ? msg : 'تعذّر النسخ، يُرجى النسخ يدويًا: ' + text;
   }
 
   /* save both images: the QR alone, and the details card */
