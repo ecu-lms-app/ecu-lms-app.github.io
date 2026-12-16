@@ -577,6 +577,53 @@ h1, h2, h3 { line-height: 1.35; }
 .edits__row li { font-size: 13px; }
 .edits__row i { font-style: normal; color: var(--muted); }
 
+/* ---------- admin tools: scan + find ---------- */
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+@media (max-width: 380px) { .tools { grid-template-columns: 1fr; } }
+.tool {
+  display: flex; align-items: center; gap: 11px; text-align: right; font: inherit; cursor: pointer;
+  background: #fff; border: 1px solid var(--line-2); border-radius: var(--r-lg);
+  padding: 13px 14px; box-shadow: var(--shadow-1); color: var(--ink);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.tool:active { border-color: var(--red); }
+.tool svg { width: 26px; height: 26px; flex: 0 0 auto; color: var(--red); }
+.tool span { display: grid; gap: 1px; }
+.tool b { font-size: 14px; font-weight: 800; }
+.tool i { font-style: normal; font-size: 11.5px; color: var(--muted); }
+
+.scan {
+  position: fixed; inset: 0; z-index: 95; background: #0d0a0a; color: #fff;
+  display: grid; grid-template-rows: auto 1fr auto auto; overflow-y: auto;
+}
+.scan[hidden] { display: none; }
+.scan__bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; }
+.scan__bar b { font-size: 15px; font-weight: 800; }
+.scan__close { background: rgba(255, 255, 255, 0.1); color: #fff; border: 0; width: 38px; height: 38px; border-radius: 999px; font-size: 15px; cursor: pointer; }
+.scan__stage { position: relative; display: grid; place-items: center; min-height: 46vh; padding: 0 16px; }
+.scan__stage video { width: 100%; max-width: 520px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 18px; background: #1a1414; }
+.scan__frame { position: absolute; width: 220px; height: 220px; border-radius: 18px; border: 2px solid rgba(255, 255, 255, 0.75); box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.18) inset; pointer-events: none; }
+.scan__frame::after { content: ""; position: absolute; inset: -2px; border-radius: 18px; border: 2px solid var(--red); animation: scanPulse 1.8s ease-in-out infinite; }
+@keyframes scanPulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.85; } }
+.scan__hint { margin-top: 12px; font-size: 12.5px; color: rgba(255, 255, 255, 0.72); text-align: center; }
+.scan__fallback { padding: 10px 16px 22px; display: grid; justify-items: center; }
+.scan__fallback .btn--ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
+.scan__form { padding: 6px 16px 24px; display: grid; gap: 12px; background: var(--bg); color: var(--ink); }
+.scan__form .field label { color: var(--ink-2); }
+.scan__result { padding: 0 16px 26px; }
+
+.deliver-card { background: #fff; color: var(--ink); border-radius: var(--r-xl); padding: 16px; display: grid; gap: 12px; }
+.deliver-card h3 { font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.deliver-card .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.deliver-card .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; }
+.deliver-card .rows div { display: grid; gap: 1px; }
+.deliver-card .rows dt { font-size: 11px; color: var(--muted); }
+.deliver-card .rows dd { margin: 0; font-size: 13.5px; font-weight: 700; }
+.deliver-card .warn { font-size: 12px; color: var(--danger); background: #fdecec; border-radius: 10px; padding: 8px 10px; }
+.deliver-card .ok { font-size: 12px; color: #1c6b4a; background: #eaf6ef; border-radius: 10px; padding: 8px 10px; }
+.deliver-card .actions { display: grid; gap: 8px; }
+.badge--delivered { background: #e8f0ff; color: #1f4b99; }
+
 </style>
 </head>
 <body>
@@ -612,6 +659,17 @@ h1, h2, h3 { line-height: 1.35; }
       <button class="btn btn--ghost btn--sm" id="logout">خروج</button>
     </div>
 
+    <div class="tools">
+      <button class="tool" type="button" id="openScan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg>
+        <span><b>مسح رمز الطلب</b><i>لتسليم الزي في الكلية</i></span>
+      </button>
+      <button class="tool" type="button" id="openFind">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+        <span><b>بحث عن طلب</b><i>بالكود الجامعي والرقم المرجعي</i></span>
+      </button>
+    </div>
+
     <div class="stats">
       <div class="stat stat--wait"><div class="k">جاري المراجعة</div><div class="v" id="stWait">0</div></div>
       <div class="stat stat--paid"><div class="k">تم التأكد من الدفع</div><div class="v" id="stPaid">0</div></div>
@@ -630,6 +688,46 @@ h1, h2, h3 { line-height: 1.35; }
     <div class="orders" id="orders"></div>
   </div>
 </section>
+
+<div class="scan" id="scanView" role="dialog" aria-modal="true" aria-label="مسح رمز الطلب" hidden>
+  <div class="scan__bar">
+    <b>مسح رمز الطلب</b>
+    <button class="scan__close" type="button" id="closeScan" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="scan__stage">
+    <video id="scanVideo" playsinline muted></video>
+    <div class="scan__frame" aria-hidden="true"></div>
+    <p class="scan__hint" id="scanHint">وجّه الكاميرا نحو رمز الـ QR في كارت الطلب</p>
+  </div>
+  <div class="scan__fallback">
+    <label class="btn btn--ghost btn--sm" for="scanPhoto">التقاط صورة للرمز</label>
+    <input type="file" id="scanPhoto" accept="image/*" capture="environment" hidden>
+  </div>
+  <div class="scan__result" id="scanResult" hidden></div>
+</div>
+
+<div class="scan" id="findView" role="dialog" aria-modal="true" aria-label="بحث عن طلب" hidden>
+  <div class="scan__bar">
+    <b>بحث عن طلب</b>
+    <button class="scan__close" type="button" id="closeFind" aria-label="إغلاق">✕</button>
+  </div>
+  <form class="scan__form" id="findForm">
+    <div class="field">
+      <label for="fCode">الكود الجامعي</label>
+      <input class="input mono" id="fCode" inputmode="numeric" autocomplete="off" required>
+    </div>
+    <div class="field">
+      <label for="fNo">رقم الطلب</label>
+      <input class="input mono" id="fNo" placeholder="SC-2026-0001" autocomplete="off" required>
+    </div>
+    <div class="field">
+      <label for="fRef">الرقم المرجعي</label>
+      <input class="input mono" id="fRef" autocomplete="off" required>
+    </div>
+    <button class="btn" type="submit" id="findBtn">بحث</button>
+  </form>
+  <div class="scan__result" id="findResult" hidden></div>
+</div>
 
 <div class="sheet-wrap" id="sheetWrap" role="dialog" aria-modal="true" aria-label="تفاصيل الطلب">
   <div class="sheet" id="sheet"></div>
