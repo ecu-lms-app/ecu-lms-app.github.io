@@ -438,20 +438,23 @@ function addItemRow() {
   const n = ++extraSeq;
   const row = document.createElement('div');
   row.dataset.item = String(n);
-  row.style.cssText = 'margin-top:14px;padding:14px;border:1px solid #eee;border-radius:16px;background:#fff';
+  row.className = 'itemcard';
   row.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <b style="font-size:14px">قطعة ${n}</b>
-      <button class="btn btn--ghost btn--sm" type="button" data-remove="${n}">حذف</button>
+    <div class="itemcard__head">
+      <b>قطعة ${n}</b>
+      <button class="btn btn--ghost btn--sm" type="button" data-remove="${n}">حذف القطعة</button>
     </div>
-    <div class="field"><label>المقاس</label>
+    <div class="field">
+      <label>المقاس</label>
       <div class="chips" role="radiogroup" aria-label="المقاس">${['S','M','L','XL','2XL','3XL'].map((v) => chip(`size-${n}`, v, v, v === 'L')).join('')}</div>
     </div>
-    <div class="field" style="margin-top:10px"><label>الأكمام</label>
-      <div class="chips" role="radiogroup" aria-label="الأكمام">${chip(`sleeves-${n}`, 'with', 'بأكمام', false)}${chip(`sleeves-${n}`, 'without', 'بدون أكمام', true)}</div>
+    <div class="field">
+      <label>الأكمام</label>
+      <div class="chips chips--two" role="radiogroup" aria-label="الأكمام">${chip(`sleeves-${n}`, 'with', 'بأكمام', false)}${chip(`sleeves-${n}`, 'without', 'بدون أكمام', true)}</div>
     </div>
-    <div class="field" style="margin-top:10px"><label>الطلب</label>
-      <div class="chips" role="radiogroup" aria-label="نوع القطعة">${chip(`labcoat-${n}`, 'true', 'سكرب + بالطو · 1,300', true)}${chip(`labcoat-${n}`, 'false', 'سكرب فقط · 1,000', false)}</div>
+    <div class="field">
+      <label>الطلب</label>
+      <div class="chips chips--two" role="radiogroup" aria-label="نوع القطعة">${chip(`labcoat-${n}`, 'true', 'سكرب + بالطو · 1,300', true)}${chip(`labcoat-${n}`, 'false', 'سكرب فقط · 1,000', false)}</div>
     </div>`;
   $('#extraItems').appendChild(row);
   row.querySelectorAll('input').forEach((i) => i.addEventListener('change', renderPrice));
