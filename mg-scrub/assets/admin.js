@@ -119,7 +119,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
   try {
     const res = await fetch(`${API}/api/admin/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Device': DEVICE },
       body: JSON.stringify({ password: $('#password').value }),
     });
     const data = await res.json();
@@ -154,7 +154,18 @@ let query = '';
 let lastPending = null;
 let searchTimer = null;
 
+async function refreshToken() {
+  if (!token) return;
+  try {
+    const res = await fetch(`${API}/api/admin/refresh`, { method: 'POST', headers: { 'X-Device': DEVICE, Authorization: 'Bearer ' + token } });
+    if (res.ok) {
+      const d = await res.json();
+      if (d && d.ok && d.token) { token = d.token; sessionStorage.setItem('mg_admin_token', token); }
+    }
+  } catch {}
+}
 async function load(reset = true) {
+  refreshToken();
   const box = $('#orders');
   if (reset) {
     offset = 0;
