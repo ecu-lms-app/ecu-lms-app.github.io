@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://ecu-scrubs-api.ecu-lms.workers.dev; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>إيصال الطلب — MG SCRUB</title>
+<link rel="icon" href="assets/logo.svg?v=9" type="image/svg+xml">
+<style>
+  @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/tajawal-arabic-400.woff2') format('woff2'); }
+  @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 700; font-display: swap; src: url('assets/fonts/tajawal-arabic-700.woff2') format('woff2'); }
+  @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 800; font-display: swap; src: url('assets/fonts/tajawal-arabic-800.woff2') format('woff2'); }
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 48px; background: #f4f4f4; font-family: 'Tajawal', system-ui, sans-serif; color: #1a1a1a; line-height: 1.7; }
+  .sheet { width: 100%; max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #e6e6e6; border-radius: 16px; padding: 28px 26px; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 3px solid #cc0000; padding-bottom: 14px; margin-bottom: 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { width: 38px; height: 38px; }
+  .brand b { font-size: 17px; letter-spacing: .12em; }
+  .brand small { display: block; font-size: 11.5px; color: #777; letter-spacing: 0; }
+  .head h1 { font-size: 17px; margin: 0; color: #cc0000; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pending { background: #fff4e6; color: #b4560b; }
+  .paid { background: #eaf6ef; color: #1c6b4a; }
+  .unpaid { background: #fdecec; color: #b3261e; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; margin: 0 0 18px; }
+  dl div { border-bottom: 1px solid #f1f1f1; padding-bottom: 7px; }
+  dt { color: #777; font-size: 11.5px; }
+  dd { margin: 0; font-weight: 700; font-size: 13.5px; }
+  dd.mono { font-family: ui-monospace, monospace; direction: ltr; text-align: right; }
+  .codes { display: flex; gap: 22px; align-items: center; justify-content: space-between; margin: 6px 0 16px; }
+  .qr { width: 170px; height: 170px; flex: 0 0 auto; }
+  .qr canvas { width: 100%; height: 100%; display: block; }
+  .handover { text-align: center; }
+  .handover small { display: block; color: #777; font-size: 11.5px; }
+  .handover b { display: block; font-size: 30px; letter-spacing: .18em; color: #cc0000; direction: ltr; }
+  .foot { border-top: 1px solid #eee; margin-top: 16px; padding-top: 12px; font-size: 11px; color: #777; text-align: center; }
+  .acts { max-width: 720px; margin: 16px auto 0; display: flex; gap: 10px; justify-content: center; }
+  .acts button, .acts a { font-family: inherit; font-size: 14px; font-weight: 700; border-radius: 12px; padding: 11px 20px; border: 1px solid #cc0000; background: #cc0000; color: #fff; cursor: pointer; text-decoration: none; }
+  .acts a { background: #fff; color: #cc0000; }
+  .msg { max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #eee; border-radius: 16px; padding: 28px; text-align: center; color: #666; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .sheet { border: 0; border-radius: 0; padding: 0; max-width: none; }
+    .acts { display: none; }
+    .pill { border: 1px solid #ddd; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet" id="sheet" hidden>
+  <div class="head">
+    <div class="brand">
+      <img src="assets/logo.svg?v=9" alt="">
+      <div><b>MG SCRUB</b><small>الزي التمريضي · كلية التمريض</small></div>
+    </div>
+    <h1>إيصال طلب</h1>
+  </div>
+  <span class="pill pending" id="pill"><i></i><span id="pillText">جاري المراجعة</span></span>
+  <dl>
+    <div><dt>رقم الطلب</dt><dd class="mono" id="rNo">—</dd></div>
+    <div><dt>الرقم المرجعي</dt><dd class="mono" id="rRef">—</dd></div>
+    <div><dt>اسم الطالب</dt><dd id="rName">—</dd></div>
+    <div><dt>الكود الجامعي</dt><dd class="mono" id="rCode">—</dd></div>
+    <div><dt>الفرقة الدراسية</dt><dd id="rYear">—</dd></div>
+    <div><dt>المقاس</dt><dd class="mono" id="rSize">—</dd></div>
+    <div><dt>الأكمام</dt><dd id="rSleeves">—</dd></div>
+    <div><dt>نوع الطلب</dt><dd id="rItems">—</dd></div>
+    <div><dt>الإجمالي</dt><dd id="rPrice">—</dd></div>
+    <div><dt>طريقة الدفع</dt><dd id="rMethod">—</dd></div>
+    <div><dt>تاريخ الطلب</dt><dd id="rDate">—</dd></div>
+    <div><dt>التسليم</dt><dd id="rDelivery">—</dd></div>
+  </dl>
+  <div class="codes">
+    <div class="qr" id="qrBox"></div>
+    <div class="handover">
+      <small>كود التسليم</small>
+      <b id="rHandover">—</b>
+      <small>يُطلب عند استلام الزي من الكلية</small>
+    </div>
+  </div>
+  <div class="foot">خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية · 0121 265 4956<br>امسح رمز التحقق للتحقق من صدور الطلب عن المتجر.</div>
+</main>
+<div class="msg" id="msg">جارٍ تحميل الإيصال…</div>
+<div class="acts" id="acts" hidden>
+  <button type="button" id="printBtn">طباعة / حفظ PDF</button>
+  <a href="order.html" id="backLink">صفحة التتبع</a>
+</div>
+<script src="assets/qr.js?v=8" defer></script>
+<script src="assets/receipt.js?v=1" defer></script>
+</body>
+</html>

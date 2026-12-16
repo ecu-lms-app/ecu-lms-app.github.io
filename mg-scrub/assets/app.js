@@ -149,6 +149,52 @@ function validate() {
   return ok;
 }
 
+/* ---------- report a code that is already taken ---------- */
+$('#reportCode').addEventListener('click', async () => {
+  const btn = $('#reportCode');
+  const code = $('#code').value.trim().replace(/[\s-]/g, '');
+  const phone = $('#phone').value.trim().replace(/[\s-]/g, '');
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/api/orders/report`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, phone, note: '' }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      toast('تم إبلاغ الإدارة، وسنتواصل معك');
+      btn.hidden = true;
+    } else {
+      toast('تعذّر إرسال البلاغ، يُرجى التواصل مع خدمة العملاء');
+    }
+  } catch {
+    toast('تعذّر الاتصال، يُرجى المحاولة مرة أخرى');
+  }
+  btn.disabled = false;
+});
+$('#code').addEventListener('input', () => { $('#reportCode').hidden = true; });
+
+/* ---------- Turnstile (only when the server publishes a site key) ---------- */
+let tsWidget = null;
+const loadScript = (src) => new Promise((res, rej) => {
+  const el = document.createElement('script');
+  el.src = src;
+  el.onload = res;
+  el.onerror = rej;
+  document.head.appendChild(el);
+});
+(async () => {
+  try {
+    const cfg = await (await fetch(API + '/')).json();
+    if (!cfg || !cfg.turnstile_site_key) return;
+    await loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+    const box = $('#turnstile');
+    box.hidden = false;
+    tsWidget = window.turnstile.render(box, { sitekey: cfg.turnstile_site_key, language: 'ar', theme: 'light' });
+  } catch {}
+})();
+
 /* ---------- submit ---------- */
 const form = $('#orderForm');
 
@@ -247,6 +293,7 @@ async function submitOrder() {
   btn.disabled = true;
   btn.textContent = 'جارٍ الإرسال…';
   const payload = buildPayload();
+  if (tsWidget !== null && window.turnstile) payload.turnstile = window.turnstile.getResponse(tsWidget);
 
   try {
     const res = await fetch(`${API}/api/orders`, {
@@ -266,7 +313,12 @@ async function submitOrder() {
         closeReview();
         setError('code', 'هذا الكود الجامعي مسجَّل بطلب سابق، ولا يُسمح بأكثر من طلب واحد لكل كود');
         toast('هذا الكود الجامعي مسجَّل بطلب سابق');
+        const rb = $('#reportCode');
+        if (rb) rb.hidden = false;
         document.querySelector('[data-field="code"]').scrollIntoView({ block: 'center' });
+      } else if (data.error === 'turnstile_failed') {
+        toast('تعذّر التحقق من المتصفح، يُرجى إعادة المحاولة');
+        if (window.turnstile && tsWidget !== null) window.turnstile.reset(tsWidget);
       } else if (data.error === 'rate_limited') {
         toast('تجاوزت عدد المحاولات المسموح به، يُرجى المحاولة لاحقًا');
       } else {

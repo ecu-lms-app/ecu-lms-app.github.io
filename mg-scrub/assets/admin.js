@@ -229,6 +229,66 @@ $('#clearSearch').addEventListener('click', () => {
   query = '';
   load(true);
 });
+$('#sheetBtn').addEventListener('click', async () => {
+  try {
+    const data = await api('/api/admin/orders?limit=200&status=all');
+    const rows = (data.orders || []).filter((o) => o.status === 'paid' && !o.delivered_at);
+    if (!rows.length) { toast('لا توجد طلبات مدفوعة بانتظار التسليم'); return; }
+    printDeliverySheet(rows);
+  } catch {
+    toast('تعذّر تجهيز كشف التسليم');
+  }
+});
+
+function printDeliverySheet(rows) {
+  const sizes = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+  const sorted = rows.slice().sort((a, b) => {
+    const d = sizes.indexOf(a.size) - sizes.indexOf(b.size);
+    return d !== 0 ? d : String(a.name).localeCompare(String(b.name), 'ar');
+  });
+  const w = window.open('', '_blank');
+  if (!w) { toast('اسمح بالنوافذ المنبثقة لطباعة الكشف'); return; }
+  const today = new Date().toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'long', timeStyle: 'short' });
+  const body = sorted.map((o, i) => `<tr>
+      <td>${i + 1}</td>
+      <td>${esc(o.name)}</td>
+      <td class="mono">${esc(o.code)}</td>
+      <td class="mono">${esc(o.no)}</td>
+      <td>${esc(o.size)}</td>
+      <td>${o.sleeves === 'with' ? 'بأكمام' : 'بدون'}</td>
+      <td>${o.labcoat ? 'سكرب + بالطو' : 'سكرب'}</td>
+      <td class="mono">${esc(o.delivery_code || '—')}</td>
+      <td class="sign"></td>
+    </tr>`).join('');
+  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+    <title>كشف التسليم</title>
+    <style>
+      @page { size: A4; margin: 12mm; }
+      body { font-family: Tajawal, system-ui, sans-serif; color: #111; margin: 0; }
+      h1 { font-size: 18px; margin: 0 0 2px; color: #cc0000; }
+      p { margin: 0 0 10px; font-size: 11px; color: #666; }
+      table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+      th, td { border: 1px solid #ddd; padding: 5px 6px; text-align: right; }
+      th { background: #f4f4f4; font-weight: 700; }
+      tr { break-inside: avoid; }
+      .mono { font-family: ui-monospace, monospace; direction: ltr; text-align: left; }
+      .sign { width: 90px; }
+      tfoot td { border: 0; font-size: 10.5px; color: #777; padding-top: 10px; }
+    </style></head><body>
+    <h1>MG SCRUB — كشف تسليم</h1>
+    <p>${esc(today)} · عدد الطلبات: ${sorted.length} · الطلبات المؤكدة الدفع وغير المسلَّمة</p>
+    <table>
+      <thead><tr><th>#</th><th>الاسم</th><th>الكود</th><th>رقم الطلب</th><th>المقاس</th><th>الأكمام</th><th>الطلب</th><th>كود التسليم</th><th>التوقيع</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+    <tfoot><tr><td colspan="9">يُطابَق كود التسليم مع ما يظهر في صفحة الطالب قبل التسليم.</td></tr></tfoot>
+    </body></html>`;
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+  setTimeout(() => { try { w.focus(); w.print(); } catch {} }, 500);
+}
+
 $('#exportCsv').addEventListener('click', async () => {
   try {
     const res = await fetch(API + '/api/admin/orders.csv', { headers: { Authorization: 'Bearer ' + token, 'X-Device': DEVICE } });
