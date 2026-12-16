@@ -18,7 +18,7 @@ function toast(msg) {
 
 const fmt = (iso) => {
   if (!iso) return '—';
-  try { return new Date(iso).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }); }
+  try { return new Date(iso).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }); }
   catch { return iso; }
 };
 
@@ -116,11 +116,15 @@ function render() {
     el.type = 'button';
     el.style.animation = `fadeUp .45s cubic-bezier(.16,1,.3,1) ${Math.min(i * 45, 300)}ms both`;
     el.innerHTML = `
-      <span class="order__name">${esc(o.name)}</span>
-      <span class="order__no">${esc(o.no)}</span>
-      <span class="order__meta">${esc(o.size)} · ${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'} · ${fmt(o.created_at)}</span>
-      <span class="order__price">${Number(o.price).toLocaleString('en-US')} ج.م</span>
-      <span class="badge ${o.status === 'paid' ? 'badge--paid' : 'badge--pending'}" style="justify-self:start">${o.status === 'paid' ? 'تم الدفع' : 'قيد المراجعة'}</span>
+      <span class="order__main">
+        <span class="order__name">${esc(o.name)}</span>
+        <span class="order__meta">${esc(o.size)} · ${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'} · ${fmt(o.created_at)}</span>
+      </span>
+      <span class="order__side">
+        <span class="order__no">${esc(o.no)}</span>
+        <span class="order__price">${Number(o.price).toLocaleString('en-US')} ج.م</span>
+      </span>
+      <span class="badge ${o.status === 'paid' ? 'badge--paid' : 'badge--pending'}">${o.status === 'paid' ? 'تم الدفع' : 'قيد المراجعة'}</span>
     `;
     el.addEventListener('click', () => openSheet(o.no));
     box.appendChild(el);
