@@ -123,7 +123,7 @@ function validate() {
   if (!/^01\d{9}$/.test(v('#phone').replace(/[\s-]/g, ''))) fail('phone', 'رقم الهاتف يجب أن يتكوّن من 11 رقمًا ويبدأ بـ 01');
   else setError('phone', '');
 
-  if (!/^\d{4,12}$/.test(v('#code'))) fail('code', 'الكود الجامعي يتكوّن من أرقام فقط');
+  if (!/^(129250|129260)\d{3}$/.test(v('#code'))) fail('code', 'يجب أن يبدأ الكود الجامعي بـ 129250 أو 129260 ويتبعه ثلاثة أرقام');
   else setError('code', '');
 
   if (!$('input[name="year"]:checked')) fail('year', 'اختيار الفرقة الدراسية');
