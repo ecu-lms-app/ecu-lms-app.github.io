@@ -1,0 +1,214 @@
+/* MG SCRUB — admin panel */
+const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+let token = sessionStorage.getItem('mg_admin_token') || '';
+let orders = [];
+let filter = 'all';
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('is-on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('is-on'), 2600);
+}
+
+const fmt = (iso) => {
+  if (!iso) return '—';
+  try { return new Date(iso).toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }); }
+  catch { return iso; }
+};
+
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(opts.headers || {}) },
+  });
+  if (res.status === 401) { logout(true); throw new Error('unauthorized'); }
+  return res.json();
+}
+
+/* ---------- auth ---------- */
+function showAuth() {
+  $('#authView').hidden = false;
+  $('#dashView').hidden = true;
+}
+function showDash() {
+  $('#authView').hidden = true;
+  $('#dashView').hidden = false;
+}
+function logout(silent) {
+  token = '';
+  sessionStorage.removeItem('mg_admin_token');
+  showAuth();
+  if (!silent) toast('تم الخروج');
+}
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#loginBtn');
+  const err = $('#loginErr');
+  err.textContent = '';
+  btn.disabled = true;
+  btn.textContent = 'جارٍ الدخول…';
+  try {
+    const res = await fetch(`${API}/api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: $('#password').value }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      if (data.error === 'locked') err.textContent = `محاولات كثيرة. انتظر ${Math.ceil((data.retry_after || 60) / 60)} دقيقة.`;
+      else if (data.error === 'not_configured') err.textContent = 'لم تُضبط كلمة المرور بعد.';
+      else err.textContent = 'كلمة المرور غير صحيحة.';
+      return;
+    }
+    token = data.token;
+    sessionStorage.setItem('mg_admin_token', token);
+    $('#password').value = '';
+    showDash();
+    load();
+  } catch {
+    err.textContent = 'تعذر الاتصال بالخادم.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'دخول';
+  }
+});
+
+$('#logout').addEventListener('click', () => logout(false));
+
+/* ---------- data ---------- */
+async function load() {
+  const box = $('#orders');
+  box.innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  try {
+    const data = await api('/api/admin/orders');
+    orders = data.orders || [];
+    $('#lastSync').textContent = 'آخر تحديث · ' + fmt(new Date().toISOString());
+    render();
+  } catch {
+    box.innerHTML = '<div class="empty">تعذر تحميل الطلبات</div>';
+  }
+}
+
+function render() {
+  const wait = orders.filter((o) => o.status !== 'paid').length;
+  const paid = orders.filter((o) => o.status === 'paid').length;
+  $('#stWait').textContent = wait;
+  $('#stPaid').textContent = paid;
+  $('#stTotal').textContent = orders.length;
+
+  const list = orders.filter((o) => filter === 'all' || (filter === 'paid' ? o.status === 'paid' : o.status !== 'paid'));
+  const box = $('#orders');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">لا توجد طلبات في هذا القسم</div>';
+    return;
+  }
+  box.innerHTML = '';
+  list.forEach((o, i) => {
+    const el = document.createElement('button');
+    el.className = 'order';
+    el.type = 'button';
+    el.style.animation = `fadeUp .45s cubic-bezier(.16,1,.3,1) ${Math.min(i * 45, 300)}ms both`;
+    el.innerHTML = `
+      <span class="order__name">${esc(o.name)}</span>
+      <span class="order__no">${esc(o.no)}</span>
+      <span class="order__meta">${esc(o.size)} · ${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'} · ${fmt(o.created_at)}</span>
+      <span class="order__price">${Number(o.price).toLocaleString('en-US')} ج.م</span>
+      <span class="badge ${o.status === 'paid' ? 'badge--paid' : 'badge--pending'}" style="justify-self:start">${o.status === 'paid' ? 'تم الدفع' : 'قيد المراجعة'}</span>
+    `;
+    el.addEventListener('click', () => openSheet(o.no));
+    box.appendChild(el);
+  });
+}
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+$$('.filter[data-filter]').forEach((b) => {
+  b.addEventListener('click', () => {
+    $$('.filter[data-filter]').forEach((x) => x.classList.toggle('is-on', x === b));
+    filter = b.dataset.filter;
+    render();
+  });
+});
+$('#refresh').addEventListener('click', load);
+
+/* ---------- detail sheet ---------- */
+const sheetWrap = $('#sheetWrap');
+const sheet = $('#sheet');
+
+function closeSheet() {
+  sheetWrap.classList.remove('is-on');
+  document.body.style.overflow = '';
+}
+sheetWrap.addEventListener('click', (e) => { if (e.target === sheetWrap) closeSheet(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+async function openSheet(no) {
+  sheet.innerHTML = '<div class="sheet__bar"></div><div class="sk" style="height:220px"></div>';
+  sheetWrap.classList.add('is-on');
+  document.body.style.overflow = 'hidden';
+  try {
+    const data = await api('/api/admin/orders/' + encodeURIComponent(no));
+    const o = data.order;
+    const paid = o.status === 'paid';
+    sheet.innerHTML = `
+      <div class="sheet__bar"></div>
+      <div class="sheet__head">
+        <h2>${esc(o.no)}</h2>
+        <button class="sheet__close" id="closeSheet" aria-label="إغلاق">✕</button>
+      </div>
+      <span class="badge ${paid ? 'badge--paid' : 'badge--pending'}">${paid ? 'تم الدفع' : 'قيد المراجعة'}</span>
+      <img class="sheet__img" src="${o.image || ''}" alt="إثبات التحويل">
+      <div class="kv">
+        <div><dt>الطالب</dt><dd>${esc(o.name)}</dd></div>
+        <div><dt>الكود الجامعي</dt><dd class="mono">${esc(o.code)}</dd></div>
+        <div><dt>الهاتف</dt><dd class="mono" dir="ltr">${esc(o.phone)}</dd></div>
+        <div><dt>الفرقة</dt><dd>${esc({1:'الأولى',2:'الثانية',3:'الثالثة',4:'الرابعة'}[o.year] || o.year)}</dd></div>
+        <div><dt>المقاس</dt><dd>${esc(o.size)}</dd></div>
+        <div><dt>الأكمام</dt><dd>${o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'}</dd></div>
+        <div><dt>الطلب</dt><dd>${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}</dd></div>
+        <div><dt>الإجمالي</dt><dd>${Number(o.price).toLocaleString('en-US')} ج.م</dd></div>
+        <div class="wide"><dt>الدفع</dt><dd>${o.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي'} · من <span class="mono" dir="ltr">${esc(o.transfer)}</span></dd></div>
+      </div>
+      <div class="sheet__actions">
+        <button class="btn" id="togglePaid">${paid ? 'إرجاع إلى قيد المراجعة' : 'تأكيد استلام الدفع'}</button>
+      </div>
+      <p class="sheet__time">${paid ? 'تم التأكيد · ' + fmt(o.paid_at) : 'أُرسل · ' + fmt(o.created_at)}</p>
+    `;
+    $('#closeSheet').addEventListener('click', closeSheet);
+    $('#togglePaid').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = 'جارٍ الحفظ…';
+      try {
+        await api(`/api/admin/orders/${encodeURIComponent(o.no)}/status`, {
+          method: 'POST',
+          body: JSON.stringify({ status: paid ? 'pending' : 'paid' }),
+        });
+        toast(paid ? 'أُعيد الطلب إلى قيد المراجعة' : 'تم تأكيد استلام الدفع');
+        closeSheet();
+        load();
+      } catch {
+        toast('تعذر الحفظ');
+        btn.disabled = false;
+        btn.textContent = paid ? 'إرجاع إلى قيد المراجعة' : 'تأكيد استلام الدفع';
+      }
+    });
+  } catch {
+    sheet.innerHTML = '<div class="sheet__bar"></div><div class="empty">تعذر تحميل الطلب</div>';
+  }
+}
+
+/* keyframe used inline above */
+const style = document.createElement('style');
+style.textContent = '@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}';
+document.head.appendChild(style);
+
+/* ---------- boot ---------- */
+if (token) { showDash(); load(); } else { showAuth(); }
