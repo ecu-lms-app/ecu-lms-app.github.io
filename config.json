@@ -1,5 +1,5 @@
 {
-  "configVersion": 70,
+  "configVersion": 71,
   "announcement": {
     "show": false,
     "text": "",
@@ -15,10 +15,10 @@
     "url": ""
   },
   "update": {
-    "versionCode": 238,
+    "versionCode": 243,
     "versionName": "6.5.5",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-b238/ECU-LMS-v6.5.5-238.apk",
-    "notes": "تحديث 6.5.5 (نسخة 238): المواعيد اللي مالها ساعة بقت تنبّه الساعة ٩ صبح يوم الموعد بنص بيقول إن الساعة مش ظاهرة، وتنبيه مرة واحدة لو الإشعارات مقفولة أو البطارية بتمنع التطبيق، وإصلاح بسيط في عارض الصور.",
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.5.5-b243/ECU-LMS-v6.5.5-243.apk",
+    "notes": "تحديث 6.5.5 (نسخة 243): صفحة التذكيرات بتحفظ المواعيد على الموبايل أول ما تقراها، وتشتغل من غير نت، والمواعيد اللي مالها ساعة بتنبه الساعة ٩ صبح يوم الموعد، والعنصر المسلَّم بيظهر بعلامة صح ومفيش تنبيه ليه.",
     "force": false
   },
   "maintenance": {
