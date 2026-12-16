@@ -506,7 +506,6 @@ $('#findForm').addEventListener('submit', async (e) => {
       method: 'POST',
       body: JSON.stringify({
         code: $('#fCode').value.trim(),
-        no: $('#fNo').value.trim(),
         ref: $('#fRef').value.trim(),
       }),
     });
