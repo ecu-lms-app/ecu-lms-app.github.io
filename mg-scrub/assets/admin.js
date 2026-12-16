@@ -802,3 +802,20 @@ $('#findForm').addEventListener('submit', async (e) => {
   }
 });
 
+
+/* ---------- last seven days: views, lookups, orders ---------- */
+async function loadFunnel() {
+  const el = $('#stFunnel');
+  if (!el) return;
+  try {
+    const d = await api('/api/admin/metrics');
+    if (!d || !d.ok) return;
+    const t = d.total || { view: 0, lookup: 0, order: 0 };
+    const pct = t.view ? Math.round((t.order / t.view) * 100) : 0;
+    el.textContent = `${t.view} زيارة · ${t.lookup} بحث · ${t.order} طلب · ${pct}% أكملوا الطلب`;
+  } catch {
+    el.textContent = '—';
+  }
+}
+loadFunnel();
+setInterval(loadFunnel, 120000);

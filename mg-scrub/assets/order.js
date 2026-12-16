@@ -108,6 +108,7 @@ function render(data) {
   if (wa) wa.href = 'https://wa.me/201212654956?text=' + encodeURIComponent(`استفسار عن الطلب ${o.no}`);
   lastQr = data.qr;
   lastOrder = data.order;
+  startWatching(data.order, { no: o.no, ref: o.ref, code: o.code });
   const box = $('#qrBox');
   const cv = MGQr.canvas(data.qr, 720);
   cv.className = 'qr__canvas';
@@ -489,3 +490,77 @@ if (forgotBtn) {
     }
   });
 }
+
+/* ---------- tell the student when the payment is confirmed ---------- */
+let watchStatus = null;
+let watchTimer = null;
+let watchCreds = null;
+
+function paidBanner() {
+  if ($('#paidBanner')) return;
+  const box = document.createElement('div');
+  box.id = 'paidBanner';
+  box.setAttribute('role', 'status');
+  box.style.cssText = 'margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#e8f7ee;color:#0a7a3d;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+  box.innerHTML = '<span>✓ تم تأكيد الدفع. الزي جاهز للاستلام من الكلية في المواعيد المعلنة.</span>' +
+    '<a class="btn btn--ghost btn--sm" href="https://wa.me/201212654956?text=' + encodeURIComponent('تم تأكيد دفع طلبي، متى أستلم الزي؟') + '" target="_blank" rel="noopener">اسأل عن الاستلام</a>';
+  const card = $('#result');
+  if (card) card.insertBefore(box, card.firstChild);
+}
+
+function checkStatus() {
+  if (!watchCreds) return;
+  fetch(API + '/api/orders/lookup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(watchCreds),
+  }).then((r) => r.json()).then((data) => {
+    if (!data || !data.ok || !data.order) return;
+    const next = data.order.status;
+    if (watchStatus && next !== watchStatus) {
+      const st = statusOf(data.order);
+      $('#pillText') && ($('#pillText').textContent = st.label);
+      toast(next === 'paid' ? 'تم تأكيد الدفع ✓' : 'تحدّثت حالة الطلب: ' + st.label);
+      document.title = (next === 'paid' ? '✓ ' : '') + 'طلب ' + data.order.no + ' — MG SCRUB';
+      if (next === 'paid') {
+        paidBanner();
+        try {
+          if (window.Notification && Notification.permission === 'granted') {
+            new Notification('MG SCRUB', { body: 'تم تأكيد دفع طلبك ' + data.order.no + '، الزي جاهز للاستلام من الكلية.' });
+          }
+        } catch {}
+      }
+    }
+    watchStatus = next;
+    if (next === 'paid' && watchTimer) { clearInterval(watchTimer); watchTimer = null; }
+  }).catch(() => {});
+}
+
+function startWatching(order, creds) {
+  watchCreds = creds;
+  watchStatus = order.status;
+  if (watchTimer) clearInterval(watchTimer);
+  watchTimer = setInterval(checkStatus, 45000);
+  if (order.status === 'paid') paidBanner();
+}
+
+const notifBtn = $('#notifBtn');
+if (notifBtn) {
+  if (!('Notification' in window) || Notification.permission === 'granted') notifBtn.hidden = true;
+  notifBtn.addEventListener('click', async () => {
+    try {
+      const r = await Notification.requestPermission();
+      notifBtn.hidden = r === 'granted';
+      toast(r === 'granted' ? 'تم تفعيل الإشعارات' : 'لم يتم تفعيل الإشعارات');
+    } catch { toast('تعذّر تفعيل الإشعارات على هذا المتصفح'); }
+  });
+}
+
+/* ---------- aggregate counters ---------- */
+try {
+  const k = 'mg_seen_' + new Date().toISOString().slice(0, 10);
+  if (!sessionStorage.getItem(k)) {
+    sessionStorage.setItem(k, '1');
+    fetch(API + '/api/metrics', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'view' }), keepalive: true }).catch(() => {});
+  }
+} catch {}
