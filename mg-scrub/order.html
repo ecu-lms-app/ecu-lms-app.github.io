@@ -519,6 +519,13 @@ h1, h2 { color: var(--red); }
 .retry { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: var(--r-md); background: #fdf3e6; border: 1px solid #f0dcc2; font-size: 13px; color: #8a4b00; }
 .retry button { margin-inline-start: auto; flex: 0 0 auto; }
 
+
+/* ---------- keep segmented labels on one line at phone width ---------- */
+.seg label { white-space: nowrap; }
+@media (max-width: 430px) {
+  .seg label { font-size: 13px; padding: 0 6px; }
+  .chips--two .chip span { font-size: 13px; }
+}
 </style>
 </head>
 <body>
