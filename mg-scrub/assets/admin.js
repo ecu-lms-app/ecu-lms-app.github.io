@@ -139,13 +139,13 @@ function render() {
     el.innerHTML = `
       <span class="order__main">
         <span class="order__name">${esc(o.name)}</span>
-        <span class="order__meta">${esc(o.size)} · ${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'} · ${fmt(o.created_at)}${o.updated_at ? ' · عُدّل' : ''}${o.delivered_at ? ' · سُلّم' : ''}</span>
+        <span class="order__meta">${esc(o.size)} · ${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'} · ${fmt(o.created_at)}${o.updated_at ? ' · عُدّل' : ''}</span>
       </span>
       <span class="order__side">
         <span class="order__no">${esc(o.no)}</span>
         <span class="order__price">${Number(o.price).toLocaleString('en-US')} ج.م</span>
       </span>
-      <span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>
+      <span class="order__badges"><span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>${o.delivered_at ? '<span class="badge badge--delivered">تم التسليم</span>' : ''}</span>
     `;
     el.addEventListener('click', () => openSheet(o.no));
     box.appendChild(el);
@@ -195,7 +195,7 @@ async function openSheet(no) {
         <div><dt>الطالب</dt><dd>${esc(o.name)}</dd></div>
         <div><dt>الكود الجامعي</dt><dd class="mono">${esc(o.code)}</dd></div>
         <div><dt>الهاتف</dt><dd class="mono" dir="ltr">${esc(o.phone)}</dd></div>
-        <div><dt>الفرقة</dt><dd>${esc({1:'الأولى',2:'الثانية',3:'الثالثة',4:'الرابعة'}[o.year] || o.year)}</dd></div>
+        <div><dt>الفرقة</dt><dd>${esc({1:'الأولى',2:'الثانية'}[o.year] || o.year)}</dd></div>
         <div><dt>المقاس</dt><dd>${esc(o.size)}</dd></div>
         <div><dt>الأكمام</dt><dd>${o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'}</dd></div>
         <div><dt>الطلب</dt><dd>${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}</dd></div>
