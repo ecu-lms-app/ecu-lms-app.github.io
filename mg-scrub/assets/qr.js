@@ -47,7 +47,9 @@
     const n = qr.size;
     const quiet = 4;
     const total = n + quiet * 2;
-    const cell = px / total;
+    /* whole-pixel modules: fractional cells blur the edges and break decoders */
+    const cell = Math.max(2, Math.floor(px / total));
+    px = cell * total;
     const c = document.createElement('canvas');
     c.width = c.height = px;
     const g = c.getContext('2d');
