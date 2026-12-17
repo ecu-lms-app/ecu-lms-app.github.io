@@ -342,8 +342,10 @@ const syncSegs = () => {
     if (!thumb || idx < 0) return;
     const label = seg.querySelector('label[for="' + inputs[idx].id + '"]');
     if (!label) return;
-    thumb.style.setProperty('--seg-w', label.offsetWidth + 'px');
-    thumb.style.setProperty('--seg-x', (label.offsetLeft - thumb.offsetLeft) + 'px');
+    const w = label.offsetWidth;
+    const rest = seg.clientWidth - 4 - w;
+    thumb.style.setProperty('--seg-w', w + 'px');
+    thumb.style.setProperty('--seg-x', (label.offsetLeft - rest) + 'px');
   });
 };
 /* the sender field follows the chosen method; cash needs neither it nor a proof */
