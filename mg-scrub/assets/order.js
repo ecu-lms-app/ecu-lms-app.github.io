@@ -128,32 +128,59 @@ function render(data) {
 }
 
 /* the search lives in its own view, never unfolded inside the page */
-function setTab(tab) {
+const REDUCE_MOTION = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
+let svCloseTimer = 0;
+
+function setTab(tab, animate) {
   $$('.searchtab').forEach((b) => {
     const on = b.dataset.tab === tab;
     b.classList.toggle('is-on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  $$('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab; });
+  $$('[data-panel]').forEach((p) => {
+    const show = p.dataset.panel === tab;
+    p.hidden = !show;
+    p.classList.remove('is-in');
+    if (show && animate && !REDUCE_MOTION) {
+      void p.offsetWidth; /* restart the animation on a repeated switch */
+      p.classList.add('is-in');
+    }
+  });
 }
 function openSearch(tab) {
   const v = $('#searchView');
   if (!v) return;
-  setTab(tab || 'lookup');
+  clearTimeout(svCloseTimer);
+  setTab(tab || 'lookup', false);
   const back = $('#searchClose');
   if (back) back.hidden = !lastOrder; /* no way back to a page that has no order */
   v.hidden = false;
+  v.classList.remove('is-closing');
+  if (!REDUCE_MOTION) {
+    v.classList.remove('is-open');
+    void v.offsetWidth;
+    v.classList.add('is-open');
+  }
   document.body.classList.add('is-searching');
   const first = tab === 'find' ? $('#findPhone') : $('#code');
-  if (first) setTimeout(() => { try { first.focus({ preventScroll: true }); } catch {} }, 60);
+  if (first) setTimeout(() => { try { first.focus({ preventScroll: true }); } catch {} }, REDUCE_MOTION ? 60 : 130);
 }
 function closeSearch() {
   const v = $('#searchView');
-  if (v) v.hidden = true;
+  if (!v) return;
   document.body.classList.remove('is-searching');
-  if (lastOrder) $('#result').hidden = false;
+  const finish = () => {
+    v.hidden = true;
+    v.classList.remove('is-open', 'is-closing');
+    if (lastOrder) $('#result').hidden = false;
+  };
+  if (v.hidden || REDUCE_MOTION) { finish(); return; }
+  v.classList.add('is-closing');
+  v.classList.remove('is-open');
+  clearTimeout(svCloseTimer);
+  svCloseTimer = setTimeout(finish, 170);
 }
-$$('.searchtab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+$$('.searchtab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab, true)));
 $('#searchClose').addEventListener('click', () => { closeSearch(); });
 
 function showForm() {

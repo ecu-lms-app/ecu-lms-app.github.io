@@ -231,9 +231,15 @@ h1, h2 { color: var(--red); }
 .motion-on .btn:active, .motion-on .tool:active, .motion-on .filter:active, .motion-on .code:active, .motion-on .order:active { transform: scale(0.982); }
 .motion-on .opt.is-on, .motion-on .seg__opt.is-on { animation: optPop 0.26s cubic-bezier(0.22, 0.8, 0.3, 1); }
 
+/* leaving for another page: short compositor-only fade, then the next page paints */
+@keyframes pageOut { to { opacity: 0; transform: translate3d(0, -6px, 0); } }
+.motion-on.page-out main, .motion-on.page-out .wrap, .motion-on.page-out .doc { animation: pageOut 0.16s ease-in forwards; }
+.motion-on.page-out .foot, .motion-on.page-out .topbar { pointer-events: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .motion-on main, .motion-on .wrap { animation: none; }
+  .motion-on main, .motion-on .wrap, .motion-on .doc { animation: none; }
   .motion-on .rv { opacity: 1; transform: none; }
+  .motion-on.page-out main, .motion-on.page-out .wrap, .motion-on.page-out .doc { animation: none; }
 }
 
 /* assets/app.css */
@@ -554,7 +560,7 @@ input, textarea, select, [contenteditable="true"], .copyable, #transferNum, .cop
 img, svg.logo { -webkit-user-drag: none; user-drag: none; }
 img { pointer-events: none; }
 @media print { html, body { -webkit-user-select: text; user-select: text; } }
-.foot__links { margin-top: 10px; display: flex; gap: 0 10px; justify-content: center; flex-wrap: nowrap; }
+.foot__links { margin-top: 10px; display: flex; gap: 0 10px; justify-content: center; flex-wrap: wrap; }
 .foot__link {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; padding: 6px 2px; background: none; border: 0;
@@ -847,7 +853,7 @@ img { pointer-events: none; }
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=10" defer></script>
 <script src="assets/app.js?v=33" defer></script>
-<script src="assets/motion.js?v=2" defer></script>
+<script src="assets/motion.js?v=3" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>
 </body>
