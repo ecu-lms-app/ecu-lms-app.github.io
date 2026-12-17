@@ -30,6 +30,10 @@
 
   /* ---- page exit: a same-origin link fades this page out before the next one paints ---- */
   var leaving = false;
+  var clearOut = function () {
+    leaving = false;
+    root.classList.remove('page-out');
+  };
   document.addEventListener('click', function (e) {
     if (leaving || e.defaultPrevented || e.button !== 0) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -44,7 +48,15 @@
     leaving = true;
     e.preventDefault();
     root.classList.add('page-out');
-    setTimeout(function () { location.href = a.href; }, 165);
+    /* the page must never stay blank: if the navigation does not happen (blocked,
+       slow, or the connection drops) the content comes back on its own */
+    setTimeout(clearOut, 700);
+    window.addEventListener('pageshow', clearOut, { once: true });
+    window.addEventListener('popstate', clearOut, { once: true });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) clearOut();
+    }, { once: true });
+    setTimeout(function () { location.assign(a.href); }, 150);
   }, true);
 
   window.addEventListener('pageshow', function () {
