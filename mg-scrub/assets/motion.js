@@ -26,4 +26,6 @@
     });
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
   els.forEach(function (el) { io.observe(el); });
+  /* safety: if the observer never fires (animations off, odd viewport), show everything */
+  setTimeout(function () { els.forEach(function (el) { el.classList.add('rv-in'); }); }, 1200);
 })();
