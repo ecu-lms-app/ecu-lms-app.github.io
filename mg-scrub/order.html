@@ -560,8 +560,10 @@ img { pointer-events: none; }
 .searchview > * { max-width: 520px; margin-inline: auto; }
 .searchview { display: flex; flex-direction: column; }
 .searchview__head { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; gap: 10px; padding: 4px 0 20px; }
-.searchview__head b { font-size: 19px; font-weight: 800; color: var(--red); text-align: center; letter-spacing: 0.01em; }
+.searchview__head b { grid-column: 2; font-size: 19px; font-weight: 800; color: var(--red); text-align: center; letter-spacing: 0.01em; }
+.searchview__head .searchview__back { grid-column: 1; }
 .searchview__body { margin-block: auto; width: 100%; }
+.searchview .foot { padding: 10px 0 4px; }
 .searchview__back { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; }
 .searchtabs { display: flex; gap: 8px; margin: 0 0 14px; }
 .searchtab { flex: 1; font-family: inherit; font-size: 13px; font-weight: 700; padding: 11px 10px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
