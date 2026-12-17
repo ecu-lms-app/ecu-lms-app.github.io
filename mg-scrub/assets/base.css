@@ -121,6 +121,15 @@ h1, h2 { color: var(--red); }
 .btn:active { background: var(--red-dark); }
 .btn:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .btn[disabled] { opacity: 0.65; cursor: default; }
+.btn[aria-busy="true"] { cursor: progress; }
+.btn[aria-busy="true"]::after {
+  content: ""; display: inline-block; width: 13px; height: 13px; flex: 0 0 auto;
+  margin-inline-start: 8px; vertical-align: -2px; border-radius: 50%;
+  border: 2px solid currentColor; border-top-color: transparent;
+  animation: btn-spin 0.7s linear infinite;
+}
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .btn[aria-busy="true"]::after { animation-duration: 1.8s; } }
 .btn--ghost { background: #fff; color: var(--red); border: 1px solid var(--line); }
 .btn--ghost:active { background: var(--red-tint); }
 .btn--sm { min-height: 42px; font-size: 14px; border-radius: 11px; padding: 0 14px; width: auto; }

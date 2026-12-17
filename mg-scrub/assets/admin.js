@@ -115,6 +115,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
   const err = $('#loginErr');
   err.textContent = '';
   btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
   btn.textContent = 'جارٍ الدخول…';
   try {
     const res = await fetch(`${API}/api/admin/login`, {
@@ -139,6 +140,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
     err.textContent = 'تعذّر الاتصال بالخادم.';
   } finally {
     btn.disabled = false;
+    btn.removeAttribute('aria-busy');
     btn.textContent = 'دخول';
   }
 });
@@ -581,7 +583,7 @@ async function openSheet(no) {
     `;
     $('#closeSheet').addEventListener('click', closeSheet);
     const setStatus = async (status, okMsg) => {
-      document.querySelectorAll('.sheet__actions .btn').forEach((b) => { b.disabled = true; });
+      document.querySelectorAll('.sheet__actions .btn').forEach((b) => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
       try {
         await api(`/api/admin/orders/${encodeURIComponent(o.no)}/status`, { method: 'POST', body: JSON.stringify({ status }) });
         toast(okMsg);
@@ -589,7 +591,7 @@ async function openSheet(no) {
         load(true);
       } catch {
         toast('تعذّر حفظ التغييرات');
-        document.querySelectorAll('.sheet__actions .btn').forEach((b) => { b.disabled = false; });
+        document.querySelectorAll('.sheet__actions .btn').forEach((b) => { b.disabled = false; b.removeAttribute('aria-busy'); });
       }
     };
     const bPaid = $('#setPaid');

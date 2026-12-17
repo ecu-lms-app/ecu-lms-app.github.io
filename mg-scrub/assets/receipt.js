@@ -15,7 +15,12 @@ const fmt = (iso) => {
 const normRef = (v) => String(v || '').trim().toUpperCase().replace(/[\s-]/g, '');
 const params = new URLSearchParams(location.search);
 const saved = (() => {
-  try { return JSON.parse(localStorage.getItem('mgscrub_track') || 'null'); } catch { return null; }
+  try {
+    const v = JSON.parse(localStorage.getItem('mgscrub_track') || 'null');
+    if (!v) return null;
+    if (v.at && Date.now() - Number(v.at) > 30 * 864e5) { localStorage.removeItem('mgscrub_track'); return null; }
+    return v;
+  } catch { return null; }
 })();
 const cred = {
   no: (params.get('no') || (saved && saved.no) || '').trim().toUpperCase(),

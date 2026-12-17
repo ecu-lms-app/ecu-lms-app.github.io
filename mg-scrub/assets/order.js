@@ -32,10 +32,14 @@ const fmt = (iso) => {
   } catch { return iso; }
 };
 
+const SAVED_DAYS = 30;
 const readSaved = () => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (v && v.code && v.no && v.ref) return v;
+    if (v && v.code && v.no && v.ref) {
+      if (v.at && Date.now() - Number(v.at) > SAVED_DAYS * 864e5) { clearSaved(); return null; }
+      return v;
+    }
   } catch {}
   return null;
 };
@@ -57,7 +61,7 @@ async function lookup(no, ref, code, quiet) {
       if (!quiet) toast(res.status === 429 ? 'تجاوزت عدد المحاولات المسموح به، يُرجى المحاولة لاحقًا' : 'لا يوجد طلب مطابق للبيانات المدخلة');
       return 'notfound';
     }
-    saveSaved({ code, no, ref });
+    saveSaved({ code, no, ref, at: Date.now() });
     render(data);
     return 'ok';
   } catch {
@@ -235,9 +239,11 @@ $('#lookupForm').addEventListener('submit', async (e) => {
   if (ref.length < 6) return setErr('ref', 'يُرجى إدخال الرقم المرجعي كاملًا');
 
   btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
   btn.textContent = 'جارٍ البحث…';
   const r = await lookup(no, ref, code, false);
   btn.disabled = false;
+  btn.removeAttribute('aria-busy');
   btn.textContent = 'عرض الطلب';
   if (r === 'offline') showRetry();
   else if (r === 'gone') setErr('no', 'هذا الطلب لم يعد موجودًا على المتجر');
@@ -479,6 +485,7 @@ $('#editForm').addEventListener('submit', async (ev) => {
   if (!saved) return toast('تعذّر تحديد الطلب، يُرجى فتح الطلب من جديد');
   const btn = $('#editSave');
   btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
   btn.textContent = 'جارٍ الحفظ…';
 
   const phoneV = $('#ePhone').value.trim().replace(/[\s-]/g, '');
@@ -487,18 +494,21 @@ $('#editForm').addEventListener('submit', async (ev) => {
   if (!/^01\d{9}$/.test(phoneV)) {
     toast('رقم الهاتف يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا');
     btn.disabled = false;
+    btn.removeAttribute('aria-busy');
     btn.textContent = 'حفظ التعديل';
     return;
   }
   if (methodV !== 'cash' && methodV === 'wallet' && !/^01\d{9}$/.test(transferV)) {
     toast('رقم المحفظة يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا');
     btn.disabled = false;
+    btn.removeAttribute('aria-busy');
     btn.textContent = 'حفظ التعديل';
     return;
   }
   if (methodV !== 'cash' && methodV === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transferV)) {
     toast('يُرجى إدخال رقم هاتف أو بريد إلكتروني أو اسم مستخدم صحيح');
     btn.disabled = false;
+    btn.removeAttribute('aria-busy');
     btn.textContent = 'حفظ التعديل';
     return;
   }
@@ -543,6 +553,7 @@ $('#editForm').addEventListener('submit', async (ev) => {
   } catch {
     toast('تعذّر الاتصال، يُرجى المحاولة مرة أخرى');
     btn.disabled = false;
+    btn.removeAttribute('aria-busy');
     btn.textContent = 'حفظ التعديل';
   }
 });
@@ -560,6 +571,7 @@ if (findBtn) {
     if (!code) return toast('أدخل الكود الجامعي');
     const btn = $('#findBtn');
     btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
     const old = btn.textContent;
     btn.textContent = 'جارٍ البحث…';
     try {
@@ -583,6 +595,7 @@ if (findBtn) {
       toast('تعذّر الاتصال، جرّب مرة أخرى');
     } finally {
       btn.disabled = false;
+      btn.removeAttribute('aria-busy');
       btn.textContent = old;
     }
   });

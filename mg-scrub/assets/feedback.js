@@ -2,6 +2,27 @@
 const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
 let kind = 'question';
 
+/* ---------- Turnstile (only when the server publishes a site key) ---------- */
+let tsWidget = null;
+const loadScript = (src) => new Promise((res, rej) => {
+  const el = document.createElement('script');
+  el.src = src;
+  el.onload = res;
+  el.onerror = rej;
+  document.head.appendChild(el);
+});
+const tsReady = (async () => {
+  try {
+    const cfg = await (await fetch(API + '/')).json();
+    if (!cfg || !cfg.turnstile_site_key) return;
+    await loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+    const box = document.getElementById('fbTurnstile');
+    if (!box || !window.turnstile) return;
+    box.hidden = false;
+    tsWidget = window.turnstile.render(box, { sitekey: cfg.turnstile_site_key, language: 'ar', theme: 'light' });
+  } catch {}
+})();
+
 document.querySelectorAll('#kindSeg button').forEach((b) => {
   b.addEventListener('click', () => {
     kind = b.dataset.kind;
@@ -99,6 +120,7 @@ document.getElementById('fbForm').addEventListener('submit', async (e) => {
     return;
   }
   btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
   btn.textContent = 'جارٍ الإرسال…';
   try {
     const res = await fetch(API + '/api/feedback', {
@@ -111,13 +133,20 @@ document.getElementById('fbForm').addEventListener('submit', async (e) => {
         order_no: readField('fbOrder').toUpperCase(),
         message: readField('fbMsg'),
         images: shots,
+        turnstile: (tsWidget !== null && window.turnstile) ? (window.turnstile.getResponse(tsWidget) || '') : '',
       }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) {
-      err.textContent = res.status === 429 ? 'بعتها كتير، جرّب بعد شوية' : 'تعذّر الإرسال، جرّب تاني';
+      if (data.error === 'turnstile_failed' && window.turnstile && tsWidget !== null) window.turnstile.reset(tsWidget);
+      err.textContent = res.status === 429
+        ? 'بعتها كتير، جرّب بعد شوية'
+        : data.error === 'turnstile_failed'
+          ? 'تعذّر التحقق من المتصفح، اعمل تحديث للصفحة وجرّب تاني'
+          : 'تعذّر الإرسال، جرّب تاني';
       err.hidden = false;
       btn.disabled = false;
+      btn.removeAttribute('aria-busy');
       btn.textContent = 'إرسال';
       return;
     }

@@ -9,6 +9,14 @@
 <meta name="theme-color" content="#f7f4ec">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' https://challenges.cloudflare.com; connect-src https://ecu-scrubs-api.ecu-lms.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="description" content="تتبّع طلب الزي التمريضي من MG SCRUB: رقم الطلب والرقم المرجعي والكود الجامعي، وتشوف حالة الطلب وكود التسليم.">
+<meta property="og:title" content="تتبّع الطلب — MG SCRUB">
+<meta property="og:description" content="تابع حالة طلبك واستلم كود التسليم من صفحة التتبّع.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mgscrub-ecu.pages.dev/order">
+<meta property="og:image" content="https://mgscrub-ecu.pages.dev/assets/icon-512.png">
+<meta property="og:site_name" content="MG SCRUB">
+<meta property="og:locale" content="ar_EG">
 <title>تتبّع الطلب — MG SCRUB</title>
 <link rel="icon" href="assets/logo.svg?v=9" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -790,11 +798,11 @@ body.is-searching { overflow: hidden; }
 
         <div class="grid grid--2">
           <div class="field">
-            <label>رقم الهاتف <span class="req">*</span></label>
+            <label for="ePhone">رقم الهاتف <span class="req">*</span></label>
             <input class="input" id="ePhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel">
           </div>
           <div class="field" id="eTransferField">
-            <label><span id="eTransferLabel">رقم المحفظة المحوّل منه</span> <span class="req">*</span></label>
+            <label for="eTransfer"><span id="eTransferLabel">رقم المحفظة المحوّل منه</span> <span class="req">*</span></label>
             <input class="input" id="eTransfer" inputmode="numeric" maxlength="45" autocomplete="off">
           </div>
         </div>
@@ -802,7 +810,7 @@ body.is-searching { overflow: hidden; }
         <div class="field">
           <label>تغيير صورة التحويل <span class="hint">(اختياري)</span></label>
           <div class="upload" id="eUpload">
-            <input type="file" accept="image/*" id="eImage">
+            <input type="file" accept="image/*" id="eImage" aria-label="صورة التحويل الجديدة">
             <div class="upload__box">
               <b>اختيار صورة جديدة</b>
               <small>تُترك الصورة الحالية كما هي إذا لم تختر غيرها</small>
@@ -870,7 +878,7 @@ body.is-searching { overflow: hidden; }
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=16" defer></script>
-<script src="assets/order.js?v=42" defer></script>
+<script src="assets/order.js?v=43" defer></script>
 <script src="assets/motion.js?v=3" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>

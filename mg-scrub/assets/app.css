@@ -9,12 +9,12 @@
   background: #fff;
   border-bottom: 1px solid var(--line-2);
 }
-.brand { display: flex; align-items: center; gap: 9px; color: var(--ink); }
+.brand { display: flex; align-items: center; gap: 9px; color: var(--ink); min-height: 44px; padding-block: 5px; margin-block: -5px; }
 .brand__mark { width: 34px; height: 34px; flex: 0 0 auto; }
 .brand__txt { display: grid; line-height: 1.15; }
 .brand__txt b { font-size: 14px; font-weight: 800; letter-spacing: 0.16em; }
 .brand__txt i { font-style: normal; font-size: 10.5px; letter-spacing: 0.12em; color: var(--muted); }
-.topbar__link { font-size: 13px; font-weight: 700; color: var(--red); padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line); }
+.topbar__link { font-size: 13px; font-weight: 700; color: var(--red); padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line); min-height: 40px; display: inline-flex; align-items: center; }
 
 /* ---------- intro ---------- */
 .intro { padding: 20px 0 4px; }

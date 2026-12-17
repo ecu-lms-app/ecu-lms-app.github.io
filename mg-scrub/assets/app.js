@@ -477,6 +477,7 @@ form.addEventListener('submit', (e) => {
 async function submitOrder() {
   const btn = $('#rvSend');
   btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
   btn.textContent = 'جارٍ الإرسال…';
   const payload = buildPayload();
   const hpEl = $('#hp');
@@ -486,6 +487,7 @@ async function submitOrder() {
     payload.form_token = await ensureFormToken();
   } catch {
     btn.disabled = false;
+    btn.removeAttribute('aria-busy');
     btn.textContent = 'تأكيد وإرسال';
     toast('تعذّر الاتصال، يُرجى المحاولة مرة أخرى');
     return;
@@ -500,6 +502,7 @@ async function submitOrder() {
     const data = await res.json();
     if (!res.ok || !data.ok) {
       btn.disabled = false;
+      btn.removeAttribute('aria-busy');
       btn.textContent = 'تأكيد وإرسال';
       if (data.errors) {
         closeReview();
@@ -558,7 +561,7 @@ async function submitOrder() {
     box.innerHTML = '';
     box.appendChild(cv);
     try {
-      localStorage.setItem('mgscrub_track', JSON.stringify({ code: payload.code, no: data.order.no, ref: data.order.ref }));
+      localStorage.setItem('mgscrub_track', JSON.stringify({ code: payload.code, no: data.order.no, ref: data.order.ref, at: Date.now() }));
     } catch {}
 
     closeReview();
@@ -570,6 +573,7 @@ async function submitOrder() {
   } catch {
     toast('تعذّر الاتصال بالشبكة، يُرجى التحقق من الاتصال');
     btn.disabled = false;
+    btn.removeAttribute('aria-busy');
     btn.textContent = 'تأكيد وإرسال';
   }
 }
