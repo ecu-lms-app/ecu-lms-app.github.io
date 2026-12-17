@@ -355,7 +355,8 @@ h1, h2 { color: var(--red); }
   padding: 14px; display: grid; gap: 10px; text-align: right;
 }
 .qr h3 { margin-bottom: 8px; }
-.qr p.qr__warn { display: flex; align-items: flex-start; gap: 8px; margin: 12px auto 0; max-width: 322px; text-align: right; font-size: 12px; line-height: 1.85; font-weight: 600; color: #b3261e; }
+.qr p.qr__warn { display: flex; align-items: flex-start; gap: 8px; margin: 12px auto 0; max-width: 340px; text-align: center; font-size: 12px; line-height: 1.85; font-weight: 600; color: #b3261e; }
+.qr p.qr__warn span { flex: 1 1 auto; }
 .qr p.qr__warn svg { flex: 0 0 auto; width: 17px; height: 17px; margin-top: 1px; }
 .support b { display: block; font-size: 14.5px; color: #b3261e; }
 .support p { font-size: 12.5px; color: #8a4a4a; margin: 0; }
@@ -794,9 +795,14 @@ body.is-searching { overflow: hidden; }
       </dl>
     </div>
 
-        <button class="btn btn--ghost" type="button" id="saveReceipt" style="margin-top:14px">حفظ إيصال الدفع</button>
-    <button class="btn btn--ghost" type="button" id="clearTrack" style="margin-top:10px">متابعة طلب آخر</button>
-    <a class="btn btn--ghost btn--sm" id="receiptLink" href="#" target="_blank" rel="noopener" style="margin-top:12px">إيصال PDF</a>
+        <button class="btn" type="button" id="saveReceipt" style="margin-top:14px">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.2A1.7 1.7 0 0 1 6.2 4.5h9.1l4.2 4.2v9.1a1.7 1.7 0 0 1-1.7 1.7H6.2a1.7 1.7 0 0 1-1.7-1.7Z"/><path d="M8.4 4.5v4.1h6.2V4.5"/><path d="M7.9 19.5v-5.2h8.2v5.2"/></svg>
+      حفظ إيصال الدفع
+    </button>
+    <button class="btn" type="button" id="clearTrack" style="margin-top:10px">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.4 15.4 20 20"/></svg>
+      متابعة طلب آخر
+    </button>
   </section>
 
   <footer class="foot">
@@ -805,8 +811,8 @@ body.is-searching { overflow: hidden; }
   </footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/qr.js?v=11" defer></script>
-<script src="assets/order.js?v=35" defer></script>
+<script src="assets/qr.js?v=12" defer></script>
+<script src="assets/order.js?v=36" defer></script>
 <script src="assets/motion.js?v=2" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>

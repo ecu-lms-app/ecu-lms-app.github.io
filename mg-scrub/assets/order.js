@@ -110,8 +110,6 @@ function render(data) {
       if (j && j.ok && j.delivery_code) { dc.textContent = j.delivery_code; $('#deliveryBox').hidden = false; }
     }).catch(() => {});
   }
-  const rl = $('#receiptLink');
-  if (rl) rl.href = `receipt.html?no=${encodeURIComponent(o.no)}&ref=${encodeURIComponent(o.ref)}&code=${encodeURIComponent(o.code)}`;
   const wa = $('#waSupport');
   if (wa) wa.href = 'https://wa.me/201212654956?text=' + encodeURIComponent(`استفسار عن الطلب ${o.no}`);
   lastQr = data.qr;

@@ -186,7 +186,7 @@
     const iconS = 34, iconGap = 14;
     const textRight = W - P - iconS - iconGap;
     const maxW = textRight - P;
-    g.textAlign = 'right';
+    g.textAlign = 'center';
     g.fillStyle = WARN_RED;
     g.font = font(700, 24);
     const warn = 'هذا الرمز هو وسيلة استلام الطلب، فلا تشاركه مع أحد. المتجر غير مسؤول عن مشاركته أو عن استلام يتم بواسطة شخص آخر مكان الطالب.';
@@ -199,7 +199,8 @@
     });
     if (line) lines.push(line);
     const wy0 = qrTop + qrBox + 76;
-    lines.forEach((ln, i) => g.fillText(ln, textRight, wy0 + i * 38));
+    const textMid = (P + textRight) / 2;
+    lines.forEach((ln, i) => g.fillText(ln, textMid, wy0 + i * 38));
     /* icon: same 24 grid and 1.8 stroke weight as the store's line icons */
     g.save();
     g.translate(W - P - iconS, wy0 - 26);
