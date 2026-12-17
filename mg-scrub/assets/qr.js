@@ -182,13 +182,13 @@
     /* cold load: the asset may land after this card is drawn, so copy the code again once it has */
     if (!markReady) markQueue.push(function () { try { g.drawImage(qcv, qx, qrTop, qrBox, qrBox); } catch (e) {} });
     /* collection warning: red, line icon beside the first line, right-aligned like the rows */
-    const WARN_RED = '#b3261e';
+    const WARN_RED = '#cc0000';
     const iconS = 34, iconGap = 26;
     const textRight = W - P - iconS - iconGap;
     const maxW = textRight - P;
     g.textAlign = 'center';
     g.fillStyle = WARN_RED;
-    g.font = font(700, 24);
+    g.font = font(800, 26);
     const warn = 'هذا الرمز هو وسيلة استلام الطلب، فلا تشاركه مع أحد. المتجر غير مسؤول عن مشاركته أو عن استلام يتم بواسطة شخص آخر مكان الطالب.';
     const lines = [];
     let line = '';
