@@ -113,20 +113,15 @@ function applyPlan() {
     else { sum.hidden = false; sum.innerHTML = `تدفع <b>${fmt(split.total)} ج.م</b> كاملة الآن`; }
   }
   const cnow = $('#checkoutNow');
-  const half = planOf() === 'half';
   if (cnow) {
-    if (split && half) { cnow.hidden = false; cnow.innerHTML = `ويتبقى عليك <b>${fmt(split.later)} ج.م</b> تُدفع عند الاستلام`; }
+    if (split) { cnow.hidden = false; cnow.innerHTML = `يتبقى عليك <b>${fmt(split.later)}</b> ج.م تُدفع عند الاستلام`; }
     else cnow.hidden = true;
   }
-  const ckLabel = $('#checkoutLabel');
-  if (ckLabel) ckLabel.textContent = half ? 'تدفع الآن' : 'الإجمالي';
 }
 $$('input[name="pay_plan"]').forEach((i) => i.addEventListener('change', () => renderPrice()));
 function renderPrice() {
   const p = currentPrice();
-  const split = planSplit();
-  const shown = split ? split.now : p;
-  $('#total').innerHTML = shown === null ? '— <small>ج.م</small>' : `${shown.toLocaleString('en-US')} <small>ج.م</small>`;
+  $('#total').innerHTML = p === null ? '— <small>ج.م</small>' : `${p.toLocaleString('en-US')} <small>ج.م</small>`;
   applyPlan();
 }
 $$('input[name="labcoat"]').forEach((i) => i.addEventListener('change', renderPrice));
@@ -410,7 +405,7 @@ const fillReview = () => {
   $('#rvPlan').textContent = p.pay_plan === 'half' ? 'ديبوزيت نصف المبلغ' : p.pay_plan === 'full' ? 'المبلغ كامل' : '—';
   $('#rvNow').textContent = split ? fmtN(split.now) : '—';
   const laterRow = $('#rvLaterRow');
-  if (laterRow) laterRow.hidden = p.pay_plan !== 'half';
+  if (laterRow) laterRow.hidden = false;
   $('#rvLater').textContent = split ? fmtN(split.later) : '—';
   $('#rvMethod').textContent = methodLabels[p.method] || '—';
   const rvK = $('#rvTransferK');
@@ -418,14 +413,8 @@ const fillReview = () => {
   $('#rvTransfer').textContent = p.method === 'cash' ? 'يُدفع نقدًا عند الطلب' : (p.transfer || '—');
   const proofGroup = $('#rvProofGroup');
   if (proofGroup) proofGroup.hidden = p.method === 'cash' || !p.image;
-  const splitTop = planSplit();
-  const halfTop = p.pay_plan === 'half';
-  $('#rvTotal').textContent = (splitTop ? splitTop.now : currentPrice()).toLocaleString('en-US') + ' ج.م';
+  $('#rvTotal').textContent = currentPrice().toLocaleString('en-US') + ' ج.م';
   $('#rvTotalTop').textContent = $('#rvTotal').textContent;
-  const sumK = $('#rvSumK');
-  if (sumK) sumK.textContent = halfTop ? 'تدفع الآن' : 'الإجمالي';
-  const topK = $('#rvTotalTopK');
-  if (topK) topK.textContent = halfTop ? 'المستحق الآن' : 'الإجمالي المستحق';
   const img = $('#rvImg');
   if (p.image) { img.src = p.image; img.hidden = false; }
   else { img.hidden = true; }
