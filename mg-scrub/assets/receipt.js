@@ -67,8 +67,10 @@ function render(data) {
   $('#rSize').textContent = (o.items && o.items.length > 1) ? `${o.items.length} قطع` : o.size;
   $('#rSleeves').textContent = (o.items && o.items.length > 1) ? '—' : (o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام');
   $('#rPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
-  $('#rMethod').textContent = o.method === 'instapay' ? 'إنستاباي' : 'محفظة إلكترونية';
+  $('#rMethod').textContent = o.method === 'cash' ? 'نقدي · عند الاستلام' : o.method === 'instapay' ? 'إنستاباي' : 'محفظة إلكترونية';
   if ($('#rTransfer')) $('#rTransfer').textContent = o.transfer || '—';
+  if ($('#rTransferRow')) $('#rTransferRow').hidden = o.method === 'cash';
+  if ($('#rTransferK')) $('#rTransferK').textContent = o.method === 'instapay' ? 'الحساب المحوّل منه' : 'الرقم المحوّل منه';
   $('#rDate').textContent = fmt(o.created_at);
   $('#rDelivery').textContent = o.delivered_at ? 'تم التسليم · ' + fmt(o.delivered_at) : 'لم يُسلَّم بعد';
   if (o.paid_at && $('#rPaidAt')) { $('#rPaidAt').textContent = fmt(o.paid_at); $('#rPaidRow').hidden = false; }

@@ -93,7 +93,7 @@ img { pointer-events: none; }
     <div><dt>نوع الطلب</dt><dd id="rItems">—</dd></div>
     <div><dt>الإجمالي</dt><dd id="rPrice">—</dd></div>
     <div><dt>طريقة الدفع</dt><dd id="rMethod">—</dd></div>
-    <div><dt>الرقم المحوّل منه</dt><dd class="mono" id="rTransfer">—</dd></div>
+    <div id="rTransferRow"><dt id="rTransferK">الرقم المحوّل منه</dt><dd class="mono" id="rTransfer">—</dd></div>
     <div><dt>تاريخ الطلب</dt><dd id="rDate">—</dd></div>
     <div id="rPaidRow" hidden><dt>تأكيد الدفع</dt><dd id="rPaidAt">—</dd></div>
     <div><dt>التسليم</dt><dd id="rDelivery">—</dd></div>
@@ -114,8 +114,8 @@ img { pointer-events: none; }
   <button type="button" id="printBtn">طباعة / حفظ PDF</button>
   <a href="order.html" id="backLink">صفحة التتبع</a>
 </div>
-<script src="assets/qr.js?v=13" defer></script>
-<script src="assets/receipt.js?v=31" defer></script>
+<script src="assets/qr.js?v=14" defer></script>
+<script src="assets/receipt.js?v=32" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>
 </body>

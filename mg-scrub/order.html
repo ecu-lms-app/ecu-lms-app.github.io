@@ -183,12 +183,12 @@ h1, h2 { color: var(--red); }
 }
 .seg input:checked + label { color: #fff; }
 .seg__thumb {
-  position: absolute; z-index: 1; top: 4px; bottom: 4px; right: 4px; width: calc(50% - 4px);
+  position: absolute; z-index: 1; top: 4px; bottom: 4px; right: 4px;
+  width: var(--seg-w, calc(50% - 4px)); transform: translateX(var(--seg-x, 0px));
   background: var(--red); border-radius: 10px; box-shadow: 0 3px 10px -4px rgba(204, 0, 0, 0.55);
-  opacity: 0; transition: transform 0.18s ease, opacity 0.12s ease;
+  opacity: 0; transition: transform 0.18s ease, width 0.18s ease, opacity 0.12s ease;
 }
 .seg[data-on="1"] .seg__thumb { opacity: 1; }
-.seg[data-active="1"] .seg__thumb { transform: translateX(-100%); }
 
 /* ---------- chips (sizes) ---------- */
 .chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
@@ -758,10 +758,12 @@ body.is-searching { overflow: hidden; }
           <label>وسيلة الدفع <span class="req">*</span></label>
           <div class="seg" data-seg="e-method">
             <span class="seg__thumb" aria-hidden="true"></span>
-            <input type="radio" id="e-m-wallet" name="e-method" value="wallet">
-            <label for="e-m-wallet">محفظة إلكترونية</label>
             <input type="radio" id="e-m-instapay" name="e-method" value="instapay">
             <label for="e-m-instapay">إنستاباي</label>
+            <input type="radio" id="e-m-wallet" name="e-method" value="wallet">
+            <label for="e-m-wallet">محفظة إلكترونية</label>
+            <input type="radio" id="e-m-cash" name="e-method" value="cash">
+            <label for="e-m-cash">نقدي</label>
           </div>
         </div>
 
@@ -770,8 +772,8 @@ body.is-searching { overflow: hidden; }
             <label>رقم الهاتف <span class="req">*</span></label>
             <input class="input" id="ePhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel">
           </div>
-          <div class="field">
-            <label>رقم التحويل <span class="req">*</span></label>
+          <div class="field" id="eTransferField">
+            <label><span id="eTransferLabel">رقم المحفظة المحوّل منه</span> <span class="req">*</span></label>
             <input class="input" id="eTransfer" inputmode="numeric" maxlength="45" autocomplete="off">
           </div>
         </div>
@@ -817,7 +819,7 @@ body.is-searching { overflow: hidden; }
         <div><dt>المقاس</dt><dd id="dSize">—</dd></div>
         <div><dt>الأكمام</dt><dd id="dSleeves">—</dd></div>
         <div><dt>طريقة الدفع</dt><dd id="dMethod">—</dd></div>
-        <div><dt>الرقم المحوّل منه</dt><dd id="dTransfer" dir="ltr" style="text-align:left">—</dd></div>
+        <div id="dTransferRow"><dt id="dTransferK">الرقم المحوّل منه</dt><dd id="dTransfer" dir="ltr" style="text-align:left">—</dd></div>
         <div><dt>الإجمالي</dt><dd id="dPrice">—</dd></div>
         <div><dt>التسليم</dt><dd id="dDelivery">—</dd></div>
       </dl>
@@ -843,8 +845,8 @@ body.is-searching { overflow: hidden; }
   </footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/qr.js?v=13" defer></script>
-<script src="assets/order.js?v=37" defer></script>
+<script src="assets/qr.js?v=14" defer></script>
+<script src="assets/order.js?v=38" defer></script>
 <script src="assets/motion.js?v=3" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>

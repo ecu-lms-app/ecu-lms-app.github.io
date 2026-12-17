@@ -94,8 +94,13 @@ function render(data) {
   $('#dSize').textContent = o.size;
   $('#dSleeves').textContent = o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
   $('#dPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
+  const isCash = o.method === 'cash';
   const dm = document.getElementById('dMethod');
-  if (dm) dm.textContent = o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : '—';
+  if (dm) dm.textContent = isCash ? 'نقدي · عند الاستلام' : o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : '—';
+  const dRow = document.getElementById('dTransferRow');
+  if (dRow) dRow.hidden = isCash;
+  const dK = document.getElementById('dTransferK');
+  if (dK) dK.textContent = o.method === 'instapay' ? 'الحساب المحوّل منه' : 'الرقم المحوّل منه';
   const dt = document.getElementById('dTransfer');
   if (dt) dt.textContent = o.transfer || '—';
   const dc = $('#deliveryCode');
@@ -332,12 +337,30 @@ const syncSegs = () => {
   $$('.seg').forEach((seg) => {
     const inputs = $$('input', seg);
     const idx = inputs.findIndex((i) => i.checked);
-    seg.dataset.active = String(Math.max(idx, 0));
     seg.dataset.on = idx >= 0 ? '1' : '0';
+    const thumb = seg.querySelector('.seg__thumb');
+    if (!thumb || idx < 0) return;
+    const label = seg.querySelector('label[for="' + inputs[idx].id + '"]');
+    if (!label) return;
+    thumb.style.setProperty('--seg-w', label.offsetWidth + 'px');
+    thumb.style.setProperty('--seg-x', (label.offsetLeft - thumb.offsetLeft) + 'px');
   });
 };
+/* the sender field follows the chosen method; cash needs neither it nor a proof */
+function applyEMethod() {
+  const m = val('e-method');
+  const field = document.getElementById('eTransferField');
+  if (field) field.hidden = m === 'cash';
+  const lbl = document.getElementById('eTransferLabel');
+  if (lbl) lbl.textContent = m === 'instapay' ? 'الحساب المحوّل منه' : 'رقم المحفظة المحوّل منه';
+  const inp = document.getElementById('eTransfer');
+  if (inp) {
+    inp.placeholder = m === 'instapay' ? 'رقم موبايل أو إيميل أو يوزرنيم' : '01xxxxxxxxx';
+    inp.setAttribute('inputmode', m === 'instapay' ? 'text' : 'numeric');
+  }
+}
 $$('.seg').forEach((seg) => {
-  $$('input', seg).forEach((i) => i.addEventListener('change', syncSegs));
+  $$('input', seg).forEach((i) => i.addEventListener('change', () => { syncSegs(); if (seg.dataset.seg === 'e-method') applyEMethod(); }));
 });
 
 let editImage = null;
@@ -401,10 +424,11 @@ $('#editOpen').addEventListener('click', () => {
   pick('e-size', String(o.size || 'M'));
   pick('e-sleeves', o.sleeves === 'without' ? 'without' : 'with');
   pick('e-labcoat', o.labcoat ? 'true' : 'false');
-  pick('e-method', o.method === 'instapay' ? 'instapay' : 'wallet');
+  pick('e-method', o.method === 'cash' ? 'cash' : o.method === 'instapay' ? 'instapay' : 'wallet');
   $('#ePhone').value = o.phone || '';
   $('#eTransfer').value = o.transfer || '';
   syncSegs();
+  applyEMethod();
   updateETotal();
   $('#editForm').hidden = false;
   $('#editBox').classList.add('is-open');
@@ -453,14 +477,14 @@ $('#editForm').addEventListener('submit', async (ev) => {
     btn.textContent = 'حفظ التعديل';
     return;
   }
-  if (methodV === 'wallet' && !/^01\d{9}$/.test(transferV)) {
+  if (methodV !== 'cash' && methodV === 'wallet' && !/^01\d{9}$/.test(transferV)) {
     toast('رقم المحفظة يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا');
     btn.disabled = false;
     btn.textContent = 'حفظ التعديل';
     return;
   }
-  if (methodV === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transferV)) {
-    toast('يُرجى إدخال رقم أو عنوان إنستاباي صحيح');
+  if (methodV !== 'cash' && methodV === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transferV)) {
+    toast('يُرجى إدخال رقم موبايل أو إيميل أو يوزرنيم صحيح');
     btn.disabled = false;
     btn.textContent = 'حفظ التعديل';
     return;
@@ -474,9 +498,9 @@ $('#editForm').addEventListener('submit', async (ev) => {
     size: val('e-size'),
     sleeves: val('e-sleeves'),
     labcoat: val('e-labcoat') === 'true',
-    method: val('e-method'),
+    method: methodV,
     phone: $('#ePhone').value.trim(),
-    transfer: $('#eTransfer').value.trim(),
+    transfer: methodV === 'cash' ? '' : $('#eTransfer').value.trim(),
   };
   if (editImage) payload.image = editImage;
 

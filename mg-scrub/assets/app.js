@@ -26,14 +26,47 @@ function toast(msg) {
 /* ---------- segmented controls ---------- */
 $$('.seg').forEach((seg) => {
   const inputs = $$('input', seg);
+  const thumb = seg.querySelector('.seg__thumb');
   const sync = () => {
     const idx = inputs.findIndex((i) => i.checked);
-    seg.dataset.active = String(Math.max(idx, 0));
     seg.dataset.on = idx >= 0 ? '1' : '0';
+    if (!thumb || idx < 0) return;
+    const label = seg.querySelector('label[for="' + inputs[idx].id + '"]');
+    if (!label) return;
+    thumb.style.setProperty('--seg-w', label.offsetWidth + 'px');
+    thumb.style.setProperty('--seg-x', (label.offsetLeft - thumb.offsetLeft) + 'px');
   };
   inputs.forEach((i) => i.addEventListener('change', sync));
   sync();
+  window.addEventListener('resize', sync);
 });
+
+/* ---------- payment method: the transfer details appear only after a choice ---------- */
+const METHOD_FIELD = {
+  instapay: { label: 'الحساب المحوّل منه', ph: 'رقم موبايل أو إيميل أو يوزرنيم', mode: 'text' },
+  wallet: { label: 'رقم المحفظة المحوّل منه', ph: '01xxxxxxxxx', mode: 'numeric' },
+};
+const methodOf = () => { const el = $('input[name="method"]:checked'); return el ? el.value : ''; };
+function applyMethod() {
+  const m = methodOf();
+  const details = $('#payDetails');
+  const cash = $('#payCashNote');
+  const isTransfer = m === 'wallet' || m === 'instapay';
+  if (details) details.hidden = !isTransfer;
+  if (cash) cash.hidden = m !== 'cash';
+  const input = $('#transfer');
+  if (isTransfer && input) {
+    const meta = METHOD_FIELD[m];
+    const labelText = $('#transferLabelText');
+    if (labelText) labelText.textContent = meta.label;
+    input.placeholder = meta.ph;
+    input.setAttribute('inputmode', meta.mode);
+    input.value = input.value.replace(/\s/g, '');
+  }
+}
+$$('input[name="method"]').forEach((i) => i.addEventListener('change', applyMethod));
+window.addEventListener('pageshow', applyMethod);
+applyMethod();
 
 /* ---------- price ---------- */
 const PRICES = { scrub: 1000, coat: 1300 };
@@ -199,13 +232,18 @@ function validate() {
   if (!$('input[name="size"]:checked')) fail('size', 'يُرجى اختيار المقاس');
   else setError('size', '');
 
-  const method = $('input[name="method"]:checked').value;
+  const method = methodOf();
+  if (!method) fail('method', 'اختر وسيلة الدفع');
+  else setError('method', '');
+
   const transfer = v('#transfer').replace(/\s/g, '');
-  if (method === 'wallet' && !/^01\d{9}$/.test(transfer)) fail('transfer', 'رقم المحفظة يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا');
-  else if (method === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transfer)) fail('transfer', 'يُرجى إدخال رقم أو عنوان إنستاباي');
+  if (method === 'cash') setError('transfer', '');
+  else if (method === 'wallet' && !/^01\d{9}$/.test(transfer)) fail('transfer', 'رقم المحفظة يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا');
+  else if (method === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transfer)) fail('transfer', 'يُرجى إدخال رقم موبايل أو إيميل أو يوزرنيم صحيح');
   else setError('transfer', '');
 
-  if (!imageData) fail('image', 'يُرجى إرفاق صورة إثبات التحويل');
+  if (method === 'cash') setError('image', '');
+  else if (!imageData) fail('image', 'يُرجى إرفاق صورة إثبات التحويل');
   else setError('image', '');
 
   return ok;
@@ -304,9 +342,9 @@ const buildPayload = () => ({
   sleeves: $('input[name="sleeves"]:checked').value,
   labcoat: $('input[name="labcoat"]:checked').value === 'true',
   items: collectItems(),
-  method: $('input[name="method"]:checked').value,
-  transfer: $('#transfer').value.trim(),
-  image: imageData,
+  method: methodOf(),
+  transfer: methodOf() === 'cash' ? '' : $('#transfer').value.trim(),
+  image: methodOf() === 'cash' ? '' : imageData,
 });
 
 /* ---------- review sheet ---------- */
@@ -324,8 +362,14 @@ const fillReview = () => {
   $('#rvSleeves').textContent = p.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
   const itemText = (it) => `${it.size} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`;
   $('#rvItems').textContent = (p.items && p.items.length ? p.items : [{ size: p.size, sleeves: p.sleeves, labcoat: p.labcoat }]).map(itemText).join('  +  ');
-  $('#rvMethod').textContent = p.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي';
-  $('#rvTransfer').textContent = p.transfer;
+  const methodLabels = { instapay: 'إنستاباي', wallet: 'محفظة إلكترونية', cash: 'نقدي (عند الاستلام)' };
+  const methodKeys = { instapay: 'الحساب المحوّل منه', wallet: 'رقم المحفظة المحوّل منه', cash: 'الدفع' };
+  $('#rvMethod').textContent = methodLabels[p.method] || '—';
+  const rvK = $('#rvTransferK');
+  if (rvK) rvK.textContent = methodKeys[p.method] || 'الحساب المحوّل منه';
+  $('#rvTransfer').textContent = p.method === 'cash' ? 'عند الاستلام من الكلية' : (p.transfer || '—');
+  const proofGroup = $('#rvProofGroup');
+  if (proofGroup) proofGroup.hidden = p.method === 'cash' || !p.image;
   $('#rvTotal').textContent = currentPrice().toLocaleString('en-US') + ' ج.م';
   $('#rvTotalTop').textContent = $('#rvTotal').textContent;
   const img = $('#rvImg');

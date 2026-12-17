@@ -188,12 +188,12 @@ h1, h2 { color: var(--red); }
 }
 .seg input:checked + label { color: #fff; }
 .seg__thumb {
-  position: absolute; z-index: 1; top: 4px; bottom: 4px; right: 4px; width: calc(50% - 4px);
+  position: absolute; z-index: 1; top: 4px; bottom: 4px; right: 4px;
+  width: var(--seg-w, calc(50% - 4px)); transform: translateX(var(--seg-x, 0px));
   background: var(--red); border-radius: 10px; box-shadow: 0 3px 10px -4px rgba(204, 0, 0, 0.55);
-  opacity: 0; transition: transform 0.18s ease, opacity 0.12s ease;
+  opacity: 0; transition: transform 0.18s ease, width 0.18s ease, opacity 0.12s ease;
 }
 .seg[data-on="1"] .seg__thumb { opacity: 1; }
-.seg[data-active="1"] .seg__thumb { transform: translateX(-100%); }
 
 /* ---------- chips (sizes) ---------- */
 .chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
@@ -292,18 +292,34 @@ h1, h2 { color: var(--red); }
 .req { color: var(--red); }
 
 /* ---------- payment ---------- */
+/* transfer number: one light card, the whole card is the copy target */
 .paybox {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 13px 14px; border-radius: var(--r-md); background: var(--red-tint);
-  border: 1px solid #f6d9d9; margin-bottom: 13px;
+  display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box;
+  padding: 12px 14px; margin-bottom: 13px; border-radius: 16px;
+  background: #fff; border: 1px solid #f0e7e7;
+  box-shadow: 0 10px 26px -22px rgba(20, 20, 20, 0.5);
+  font: inherit; color: inherit; text-align: right; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
 }
-.paybox .label { font-size: 11.5px; color: #8a4a4a; }
-.paybox .num { font-size: 19px; font-weight: 800; color: var(--red); letter-spacing: 0.05em; text-align: right; }
-.copy {
-  border: 1px solid #f0c9c9; background: #fff; color: var(--red);
-  border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+.paybox:active { transform: scale(0.99); border-color: #e8c7c7; }
+.paybox__ico {
+  flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px;
+  background: var(--red-tint); color: var(--red);
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.copy:active { background: var(--red); color: #fff; }
+.paybox__ico svg { width: 19px; height: 19px; }
+.paybox__body { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.paybox__k { font-size: 11.5px; color: var(--muted); letter-spacing: 0.01em; }
+.paybox__n { font-size: 21px; font-weight: 800; color: var(--ink); letter-spacing: 0.07em; font-variant-numeric: tabular-nums; }
+.paybox__c { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; color: var(--red); font-size: 12px; font-weight: 700; }
+.paybox__c svg { width: 15px; height: 15px; }
+/* cash: what replaces the transfer details */
+.paycash { display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; border-radius: 16px; background: #fbf8f8; border: 1px solid #f1e7e7; }
+.paycash__ico { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; background: #fff; border: 1px solid #f0e2e2; color: var(--red); display: inline-flex; align-items: center; justify-content: center; }
+.paycash__ico svg { width: 19px; height: 19px; }
+.paycash b { display: block; font-size: 13.5px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
+.paycash span { display: block; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
 
 /* ---------- upload ---------- */
 .upload { position: relative; }
@@ -665,7 +681,7 @@ img { pointer-events: none; }
         </div>
 
         <div class="field" data-field="labcoat">
-          <label>الطلب <span class="req">*</span> <span class="hint hint--inline">البالطو لا يُطلب منفردًا</span></label>
+          <label>الطلب <span class="req">*</span></label>
           <div class="seg" data-seg="labcoat">
             <span class="seg__thumb" aria-hidden="true"></span>
             <input type="radio" id="coat-yes" name="labcoat" value="true" checked>
@@ -678,56 +694,69 @@ img { pointer-events: none; }
       </div>
       <div id="extraItems"></div>
       <button class="btn btn--ghost btn--sm" type="button" id="addItem" style="margin-top:14px">+ أضف قطعة أخرى</button>
-      <p class="hint" id="itemsHint" style="margin-top:8px">تقدر تطلب أكتر من قطعة في نفس الطلب، والسعر بيجمع تلقائيًا.</p>
+      <p class="hint" id="itemsHint" style="margin-top:8px">تقدر تطلب أكتر من قطعة في نفس الطلب.</p>
     </section>
 
     <section class="card">
       <header class="card__head">
         <span class="step">03</span>
-        <div><h2>الدفع</h2><p>حوّل المبلغ ثم أرفق صورة التحويل</p></div>
+        <div><h2>الدفع</h2><p>حوّل المبلغ أو ادفع نقدًا عند الاستلام</p></div>
       </header>
       <div class="grid">
         <div class="field" data-field="method">
           <label>وسيلة الدفع <span class="req">*</span></label>
-          <div class="seg" data-seg="method">
+          <div class="seg" data-seg="method" role="radiogroup" aria-label="وسيلة الدفع">
             <span class="seg__thumb" aria-hidden="true"></span>
-            <input type="radio" id="m-wallet" name="method" value="wallet" checked>
-            <label for="m-wallet">محفظة إلكترونية</label>
             <input type="radio" id="m-instapay" name="method" value="instapay">
             <label for="m-instapay">إنستاباي</label>
+            <input type="radio" id="m-wallet" name="method" value="wallet">
+            <label for="m-wallet">محفظة إلكترونية</label>
+            <input type="radio" id="m-cash" name="method" value="cash">
+            <label for="m-cash">نقدي</label>
           </div>
           <span class="err" data-err role="alert"></span>
         </div>
 
-        <div class="paybox">
+        <div id="payDetails" hidden>
+          <button class="paybox" type="button" data-copy-text="01212654956" aria-label="نسخ رقم التحويل 0121 265 4956">
+            <span class="paybox__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3.2"/><path d="M2.5 10h19"/><path d="M6.2 15h3.2"/></svg></span>
+            <span class="paybox__body">
+              <span class="paybox__k">رقم التحويل</span>
+              <span class="paybox__n mono" dir="ltr">0121 265 4956</span>
+            </span>
+            <span class="paybox__c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11.5" height="11.5" rx="2.6"/><path d="M15.2 5.6A2.6 2.6 0 0 0 12.6 3H5.6A2.6 2.6 0 0 0 3 5.6v7a2.6 2.6 0 0 0 2.6 2.6"/></svg><b>نسخ</b></span>
+          </button>
+
+          <div class="field" data-field="transfer">
+            <label for="transfer"><span id="transferLabelText">الحساب المحوّل منه</span> <span class="req">*</span></label>
+            <input class="input" id="transfer" name="transfer" type="text" inputmode="text" maxlength="45" placeholder="رقم موبايل أو إيميل أو يوزرنيم" autocomplete="off">
+            <span class="err" data-err role="alert"></span>
+          </div>
+
+          <div class="field" data-field="image">
+            <label for="image">صورة إثبات التحويل <span class="req">*</span></label>
+            <div class="upload" id="upload">
+              <input type="file" id="image" name="image" accept="image/*">
+              <div class="upload__box">
+                <svg class="upload__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <b>إرفاق صورة إثبات التحويل</b>
+                <small>JPG أو PNG · تُضغط تلقائيًا</small>
+              </div>
+              <div class="upload__preview">
+                <img id="preview" alt="معاينة إثبات التحويل">
+                <button type="button" id="clearImage">إزالة</button>
+              </div>
+            </div>
+            <span class="err" data-err role="alert"></span>
+          </div>
+        </div>
+
+        <div class="paycash" id="payCashNote" hidden>
+          <span class="paycash__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.6"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01"/><path d="M18 14.5v.01"/></svg></span>
           <div>
-            <div class="label">رقم التحويل</div>
-            <div class="num mono copyable" dir="ltr">0121 265 4956</div>
+            <b>الدفع نقدًا عند الاستلام</b>
+            <span>مش محتاج رقم تحويل ولا صورة إثبات. هتدفع المبلغ وقت استلام الزي من الكلية.</span>
           </div>
-          <button class="copy" type="button" data-copy-text="01212654956">نسخ الرقم</button>
-        </div>
-
-        <div class="field" data-field="transfer">
-          <label for="transfer">الرقم المحوّل منه <span class="req">*</span></label>
-          <input class="input" id="transfer" name="transfer" type="text" inputmode="numeric" maxlength="45" placeholder="رقم المحفظة أو حساب إنستاباي" required>
-          <span class="err" data-err role="alert"></span>
-        </div>
-
-        <div class="field" data-field="image">
-          <label for="image">صورة إثبات التحويل <span class="req">*</span></label>
-          <div class="upload" id="upload">
-            <input type="file" id="image" name="image" accept="image/*" required>
-            <div class="upload__box">
-              <svg class="upload__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-              <b>إرفاق صورة إثبات التحويل</b>
-              <small>JPG أو PNG · تُضغط تلقائيًا</small>
-            </div>
-            <div class="upload__preview">
-              <img id="preview" alt="معاينة إثبات التحويل">
-              <button type="button" id="clearImage">إزالة</button>
-            </div>
-          </div>
-          <span class="err" data-err role="alert"></span>
         </div>
       </div>
     </section>
@@ -742,7 +771,6 @@ img { pointer-events: none; }
           <button class="btn" type="submit" id="submitBtn">إرسال الطلب</button>
         </div>
       </div>
-      <p class="checkout__note">كل الحقول مطلوبة · الاستلام من الكلية</p>
     </div>
   </form>
 
@@ -830,10 +858,10 @@ img { pointer-events: none; }
       <div class="rv-group">
         <h3>الدفع</h3>
         <div class="rv-row"><span>وسيلة الدفع</span><b id="rvMethod">—</b></div>
-        <div class="rv-row"><span>رقم التحويل</span><b id="rvTransfer" class="mono">—</b></div>
+        <div class="rv-row"><span id="rvTransferK">الحساب المحوّل منه</span><b id="rvTransfer" class="mono">—</b></div>
       </div>
 
-      <div class="rv-group">
+      <div class="rv-group" id="rvProofGroup">
         <h3>إثبات التحويل</h3>
         <img class="rv-proof" id="rvImg" alt="إثبات التحويل" hidden>
       </div>
@@ -851,8 +879,8 @@ img { pointer-events: none; }
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/qr.js?v=10" defer></script>
-<script src="assets/app.js?v=33" defer></script>
+<script src="assets/qr.js?v=11" defer></script>
+<script src="assets/app.js?v=34" defer></script>
 <script src="assets/motion.js?v=3" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>
