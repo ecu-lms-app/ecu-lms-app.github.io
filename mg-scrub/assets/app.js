@@ -525,7 +525,7 @@ async function submitOrder() {
             link.textContent = 'افتح طلبي الحالي';
             box.appendChild(link);
           }
-          link.href = 'order.html?find=1&phone=' + encodeURIComponent($('#phone').value.trim()) + '&code=' + encodeURIComponent($('#code').value.trim());
+          link.href = 'order?find=1&phone=' + encodeURIComponent($('#phone').value.trim()) + '&code=' + encodeURIComponent($('#code').value.trim());
           link.hidden = false;
           box.scrollIntoView({ block: 'center' });
         }
