@@ -9,10 +9,53 @@ document.querySelectorAll('#kindSeg button').forEach((b) => {
   });
 });
 
+/* ---------- optional photos, up to five, compressed on the phone ---------- */
+const MAX_SHOTS = 5;
+const shots = [];
+const shotsWrap = document.getElementById('fbShots');
+const addTile = document.getElementById('fbAddShot');
+const filesInput = document.getElementById('fbFiles');
+
+async function compressShot(file) {
+  const bitmap = await createImageBitmap(file);
+  const maxSide = 1200;
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  let q = 0.85;
+  let out = canvas.toDataURL('image/jpeg', q);
+  while (out.length > 300000 && q > 0.4) { q -= 0.1; out = canvas.toDataURL('image/jpeg', q); }
+  return out;
+}
+
+function renderShots() {
+  shotsWrap.querySelectorAll('.fb-shot').forEach((n) => n.remove());
+  shots.forEach((src, i) => {
+    const box = document.createElement('div');
+    box.className = 'fb-shot';
+    box.innerHTML = `<img alt="صورة ${i + 1}" src="${src}"><button type="button" class="fb-shot__x" aria-label="إزالة الصورة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>`;
+    box.querySelector('button').addEventListener('click', () => { shots.splice(i, 1); renderShots(); });
+    shotsWrap.insertBefore(box, addTile);
+  });
+  addTile.hidden = shots.length >= MAX_SHOTS;
+}
+
+addTile.addEventListener('click', () => filesInput.click());
+filesInput.addEventListener('change', async () => {
+  const room = MAX_SHOTS - shots.length;
+  const files = [...filesInput.files].filter((f) => f.type.startsWith('image/')).slice(0, room);
+  for (const f of files) {
+    try { shots.push(await compressShot(f)); } catch {}
+  }
+  filesInput.value = '';
+  renderShots();
+});
+
 const FIELDS = {
   fbName: (v) => (v.length < 3 ? 'اكتب الاسم بالكامل' : (v.length > 70 ? 'الاسم طويل جدًا' : '')),
   fbPhone: (v) => (/^01\d{9}$/.test(v) ? '' : 'رقم الموبايل يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا'),
-  fbNo: (v) => (/^SC-\d{4}-\d{4,5}$/i.test(v) ? '' : 'رقم الطلب بالصيغة SC-2026-0001'),
   fbMsg: (v) => (v.length < 5 ? 'اكتب رسالتك بتفصيل أكبر شوية' : ''),
 };
 
@@ -65,8 +108,8 @@ document.getElementById('fbForm').addEventListener('submit', async (e) => {
         kind,
         name: readField('fbName'),
         phone: readField('fbPhone').replace(/[\s-]/g, ''),
-        order_no: readField('fbNo').toUpperCase(),
         message: readField('fbMsg'),
+        images: shots,
       }),
     });
     const data = await res.json().catch(() => ({}));

@@ -1012,10 +1012,23 @@ async function openInbox(kind) {
              <b>${esc(KIND_LABEL[it.kind] || 'رسالة')}${it.name ? ' · ' + esc(it.name) : ''}</b>
              <span>${fmt(it.at)}${it.phone ? ' · <span class="mono" dir="ltr">' + esc(it.phone) + '</span>' : ''}${it.order_no ? ' · <span class="mono" dir="ltr">' + esc(it.order_no) + '</span>' : ''}</span>
              <p style="margin:6px 0;line-height:1.8">${esc(it.message)}</p>
+             ${it.image_count ? `<button class="btn btn--ghost btn--sm" type="button" data-imgs="${esc(it.id)}">الصور (${it.image_count})</button><div class="fb-thumbs" data-thumbs="${esc(it.id)}"></div>` : ''}
              <button class="btn btn--ghost btn--sm" type="button" data-del="${esc(it.id)}">حذف</button>
            </div>`).join('') : '<div class="empty">لا يوجد شيء هنا</div>'}`;
     document.body.style.overflow = 'hidden';
     $('#closeSheet').addEventListener('click', closeSheet);
+    sheet.querySelectorAll('[data-imgs]').forEach((b) => b.addEventListener('click', async () => {
+      const id = b.dataset.imgs;
+      const box = sheet.querySelector(`[data-thumbs="${id}"]`);
+      if (!box || box.dataset.loaded) return;
+      b.disabled = true;
+      try {
+        const r = await api('/api/admin/feedback/' + encodeURIComponent(id) + '/images');
+        box.innerHTML = (r.images || []).map((src, i) => `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="صورة ${i + 1}"></a>`).join('');
+        box.dataset.loaded = '1';
+        b.hidden = true;
+      } catch { toast('تعذّر تحميل الصور'); b.disabled = false; }
+    }));
     sheet.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
       b.disabled = true;
       try {
