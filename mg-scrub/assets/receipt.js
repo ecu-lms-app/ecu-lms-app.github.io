@@ -67,6 +67,10 @@ function render(data) {
   $('#rSize').textContent = (o.items && o.items.length > 1) ? `${o.items.length} قطع` : o.size;
   $('#rSleeves').textContent = (o.items && o.items.length > 1) ? '—' : (o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام');
   $('#rPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
+  $('#rPlan').textContent = o.pay_plan === 'half' ? 'ديبوزيت نصف المبلغ' : 'المبلغ كامل';
+  $('#rNow').textContent = `${Number(o.paid_now || o.price).toLocaleString('en-US')} ج.م`;
+  if ($('#rLaterRow')) $('#rLaterRow').hidden = o.pay_plan !== 'half';
+  if ($('#rLater')) $('#rLater').textContent = `${Number(o.due_later || 0).toLocaleString('en-US')} ج.م`;
   $('#rMethod').textContent = o.method === 'cash' ? 'نقدي · يُدفع عند الطلب' : o.method === 'instapay' ? 'إنستاباي' : 'محفظة إلكترونية';
   if ($('#rTransfer')) $('#rTransfer').textContent = o.transfer || '—';
   if ($('#rTransferRow')) $('#rTransferRow').hidden = o.method === 'cash';

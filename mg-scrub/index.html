@@ -314,6 +314,36 @@ h1, h2 { color: var(--red); }
 .paybox__n { font-size: 21px; font-weight: 800; color: var(--ink); letter-spacing: 0.07em; font-variant-numeric: tabular-nums; }
 .paybox__c { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; color: var(--red); font-size: 12px; font-weight: 700; }
 .paybox__c svg { width: 15px; height: 15px; }
+/* ---------- payment plan: full amount or half deposit ---------- */
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.plan { display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.plan input { position: absolute; opacity: 0; pointer-events: none; }
+.plan__box {
+  display: grid; gap: 6px; height: 100%; box-sizing: border-box;
+  padding: 13px 12px 12px; border-radius: 16px; background: #fff;
+  border: 1.5px solid #eee7e7;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+}
+.plan:active .plan__box { transform: scale(0.99); }
+.plan input:checked + .plan__box { border-color: var(--red); background: #fffafa; box-shadow: 0 14px 30px -26px rgba(204, 0, 0, 0.6); }
+.plan input:focus-visible + .plan__box { outline: 2px solid var(--red); outline-offset: 2px; }
+.plan__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan__t { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.plan__tick {
+  width: 18px; height: 18px; flex: 0 0 auto; border-radius: 50%;
+  border: 1.5px solid #e6dcdc; display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; transition: background 0.16s ease, border-color 0.16s ease;
+}
+.plan__tick svg { width: 11px; height: 11px; opacity: 0; transition: opacity 0.16s ease; }
+.plan input:checked + .plan__box .plan__tick { background: var(--red); border-color: var(--red); }
+.plan input:checked + .plan__box .plan__tick svg { opacity: 1; }
+.plan__amt { font-size: 20px; font-weight: 800; color: var(--red); font-variant-numeric: tabular-nums; }
+.plan__amt small { font-size: 11px; font-weight: 700; color: var(--muted); }
+.plan__note { font-size: 11px; line-height: 1.65; color: var(--muted); }
+.plan__note b { color: var(--ink); font-weight: 800; }
+.plans__sum { margin: 10px 2px 0; font-size: 12px; color: var(--muted); text-align: center; }
+.plans__sum b { color: var(--red); font-weight: 800; }
+@media (max-width: 340px) { .plan__t { font-size: 11.5px; } .plan__amt { font-size: 18px; } }
 /* cash: what replaces the transfer details */
 .paycash { display: flex; gap: 12px; align-items: flex-start; padding: 13px 14px; border-radius: 16px; background: #fbf8f8; border: 1px solid #f1e7e7; }
 .paycash__ico { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; background: #fff; border: 1px solid #f0e2e2; color: var(--red); display: inline-flex; align-items: center; justify-content: center; }
@@ -351,6 +381,8 @@ h1, h2 { color: var(--red); }
 .checkout__total { font-size: 21px; font-weight: 800; }
 .checkout__total small { font-size: 12px; font-weight: 600; color: var(--muted); margin-inline-start: 3px; }
 .checkout__note { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 6px; }
+.checkout__now { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.checkout__now b { color: var(--red); font-weight: 800; }
 
 /* ---------- success ---------- */
 .success { padding: 18px 0 40px; display: grid; gap: 14px; }
@@ -703,6 +735,30 @@ img { pointer-events: none; }
         <div><h2>الدفع</h2><p>حوّل المبلغ أو ادفع نقدًا عند الطلب</p></div>
       </header>
       <div class="grid">
+        <div class="field" data-field="payplan">
+          <label>طريقة السداد <span class="req">*</span></label>
+          <div class="plans" id="payPlans" role="radiogroup" aria-label="طريقة السداد">
+            <label class="plan">
+              <input type="radio" id="plan-full" name="pay_plan" value="full">
+              <span class="plan__box">
+                <span class="plan__top"><span class="plan__t">المبلغ كامل</span><span class="plan__tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></span>
+                <span class="plan__amt" data-plan-amt="full">— <small>ج.م</small></span>
+                <span class="plan__note">يُدفع كامل المبلغ الآن</span>
+              </span>
+            </label>
+            <label class="plan">
+              <input type="radio" id="plan-half" name="pay_plan" value="half">
+              <span class="plan__box">
+                <span class="plan__top"><span class="plan__t">ديبوزيت نصف المبلغ</span><span class="plan__tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span></span>
+                <span class="plan__amt" data-plan-amt="half">— <small>ج.م الآن</small></span>
+                <span class="plan__note">والباقي <b data-plan-rest>—</b> ج.م عند الاستلام</span>
+              </span>
+            </label>
+          </div>
+          <p class="plans__sum" id="planSum" hidden></p>
+          <span class="err" data-err role="alert"></span>
+        </div>
+
         <div class="field" data-field="method">
           <label>وسيلة الدفع <span class="req">*</span></label>
           <div class="seg" data-seg="method" role="radiogroup" aria-label="وسيلة الدفع">
@@ -766,6 +822,7 @@ img { pointer-events: none; }
         <div>
           <div class="checkout__label">الإجمالي</div>
           <div class="checkout__total" id="total">— <small>ج.م</small></div>
+          <div class="checkout__now" id="checkoutNow" hidden></div>
         </div>
         <div style="flex:1;max-width:220px">
           <button class="btn" type="submit" id="submitBtn">إرسال الطلب</button>
@@ -857,6 +914,9 @@ img { pointer-events: none; }
 
       <div class="rv-group">
         <h3>الدفع</h3>
+        <div class="rv-row"><span>طريقة السداد</span><b id="rvPlan">—</b></div>
+        <div class="rv-row" id="rvNowRow"><span>تدفع الآن</span><b id="rvNow" class="mono">—</b></div>
+        <div class="rv-row" id="rvLaterRow" hidden><span>الباقي عند الاستلام</span><b id="rvLater" class="mono">—</b></div>
         <div class="rv-row"><span>وسيلة الدفع</span><b id="rvMethod">—</b></div>
         <div class="rv-row"><span id="rvTransferK">الحساب المحوّل منه</span><b id="rvTransfer" class="mono">—</b></div>
       </div>
@@ -879,8 +939,8 @@ img { pointer-events: none; }
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/qr.js?v=12" defer></script>
-<script src="assets/app.js?v=36" defer></script>
+<script src="assets/qr.js?v=13" defer></script>
+<script src="assets/app.js?v=37" defer></script>
 <script src="assets/motion.js?v=3" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>

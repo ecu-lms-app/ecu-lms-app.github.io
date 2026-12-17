@@ -97,6 +97,17 @@ function render(data) {
   const isCash = o.method === 'cash';
   const dm = document.getElementById('dMethod');
   if (dm) dm.textContent = isCash ? 'نقدي · يُدفع عند الطلب' : o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : '—';
+  const dPlan = document.getElementById('dPlan');
+  if (dPlan) dPlan.textContent = o.pay_plan === 'half' ? 'ديبوزيت نصف المبلغ' : 'المبلغ كامل';
+  const dNowRow = document.getElementById('dNowRow');
+  const dLaterRow = document.getElementById('dLaterRow');
+  const isHalf = o.pay_plan === 'half';
+  if (dNowRow) dNowRow.hidden = false;
+  if (dLaterRow) dLaterRow.hidden = !isHalf;
+  const dNow = document.getElementById('dNow');
+  if (dNow) dNow.textContent = `${Number(o.paid_now || o.price).toLocaleString('en-US')} ج.م`;
+  const dLater = document.getElementById('dLater');
+  if (dLater) dLater.textContent = isHalf ? `${Number(o.due_later || 0).toLocaleString('en-US')} ج.م` : '—';
   const dRow = document.getElementById('dTransferRow');
   if (dRow) dRow.hidden = isCash;
   const dK = document.getElementById('dTransferK');

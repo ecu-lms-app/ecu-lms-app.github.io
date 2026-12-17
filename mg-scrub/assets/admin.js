@@ -543,6 +543,7 @@ async function openSheet(no) {
         <div><dt>الأكمام</dt><dd>${o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'}</dd></div>
         <div><dt>الطلب</dt><dd>${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}</dd></div>
         <div><dt>الإجمالي</dt><dd>${Number(o.price).toLocaleString('en-US')} ج.م</dd></div>
+        <div class="wide"><dt>السداد</dt><dd>${o.pay_plan === 'half' ? `ديبوزيت نصف المبلغ · دُفع ${Number(o.paid_now || 0).toLocaleString('en-US')} ج.م · الباقي ${Number(o.due_later || 0).toLocaleString('en-US')} ج.م عند الاستلام` : `المبلغ كامل · ${Number(o.price).toLocaleString('en-US')} ج.م`}</dd></div>
         <div class="wide"><dt>الدفع</dt><dd>${o.method === 'cash' ? 'نقدي · يُدفع عند الطلب' : `${o.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي'} · من <span class="mono" dir="ltr">${esc(o.transfer)}</span>`}</dd></div>
       </div>
       ${(o.edits && o.edits.length) ? `<div class="edits">

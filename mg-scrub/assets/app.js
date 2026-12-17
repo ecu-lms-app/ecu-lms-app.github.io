@@ -91,9 +91,38 @@ function currentPrice() {
   if (!items.length) return null;
   return items.reduce((sum, it) => sum + (it.labcoat ? PRICES.coat : PRICES.scrub), 0);
 }
+/* payment plan: full amount now, or half now and half at pickup */
+const planOf = () => { const el = $('input[name="pay_plan"]:checked'); return el ? el.value : ''; };
+const planSplit = () => {
+  const total = currentPrice();
+  if (total === null) return null;
+  const now = planOf() === 'half' ? Math.round(total / 2) : total;
+  return { total, now, later: total - now };
+};
+function applyPlan() {
+  const split = planSplit();
+  const fmt = (n) => n.toLocaleString('en-US');
+  $$('[data-plan-amt="full"]').forEach((el) => { el.innerHTML = split ? `${fmt(split.total)} <small>ج.م</small>` : '— <small>ج.م</small>'; });
+  $$('[data-plan-amt="half"]').forEach((el) => { el.innerHTML = split ? `${fmt(Math.round(split.total / 2))} <small>ج.م الآن</small>` : '— <small>ج.م الآن</small>'; });
+  $$('[data-plan-rest]').forEach((el) => { el.textContent = split ? fmt(split.total - Math.round(split.total / 2)) : '—'; });
+  const sum = $('#planSum');
+  if (sum) {
+    const plan = planOf();
+    if (!split || !plan) { sum.hidden = true; }
+    else if (plan === 'half') { sum.hidden = false; sum.innerHTML = `تدفع الآن <b>${fmt(split.now)} ج.م</b> · والباقي <b>${fmt(split.later)} ج.م</b> عند الاستلام`; }
+    else { sum.hidden = false; sum.innerHTML = `تدفع <b>${fmt(split.total)} ج.م</b> كاملة الآن`; }
+  }
+  const cnow = $('#checkoutNow');
+  if (cnow) {
+    if (split && planOf() === 'half') { cnow.hidden = false; cnow.innerHTML = `تدفع الآن <b>${fmt(split.now)} ج.م</b> · الباقي ${fmt(split.later)} عند الاستلام`; }
+    else cnow.hidden = true;
+  }
+}
+$$('input[name="pay_plan"]').forEach((i) => i.addEventListener('change', applyPlan));
 function renderPrice() {
   const p = currentPrice();
   $('#total').innerHTML = p === null ? '— <small>ج.م</small>' : `${p.toLocaleString('en-US')} <small>ج.م</small>`;
+  applyPlan();
 }
 $$('input[name="labcoat"]').forEach((i) => i.addEventListener('change', renderPrice));
 renderPrice();
@@ -234,6 +263,10 @@ function validate() {
   if (!$('input[name="size"]:checked')) fail('size', 'يُرجى اختيار المقاس');
   else setError('size', '');
 
+  const plan = planOf();
+  if (!plan) fail('payplan', 'اختر طريقة السداد');
+  else setError('payplan', '');
+
   const method = methodOf();
   if (!method) fail('method', 'اختر وسيلة الدفع');
   else setError('method', '');
@@ -344,6 +377,7 @@ const buildPayload = () => ({
   sleeves: $('input[name="sleeves"]:checked').value,
   labcoat: $('input[name="labcoat"]:checked').value === 'true',
   items: collectItems(),
+  pay_plan: planOf(),
   method: methodOf(),
   transfer: methodOf() === 'cash' ? '' : $('#transfer').value.trim(),
   image: methodOf() === 'cash' ? '' : imageData,
@@ -366,6 +400,13 @@ const fillReview = () => {
   $('#rvItems').textContent = (p.items && p.items.length ? p.items : [{ size: p.size, sleeves: p.sleeves, labcoat: p.labcoat }]).map(itemText).join('  +  ');
   const methodLabels = { instapay: 'إنستاباي', wallet: 'محفظة إلكترونية', cash: 'نقدي (يُدفع عند الطلب)' };
   const methodKeys = { instapay: 'الحساب المحوّل منه', wallet: 'رقم المحفظة المحوّل منه', cash: 'الدفع' };
+  const split = planSplit();
+  const fmtN = (n) => `${Number(n).toLocaleString('en-US')} ج.م`;
+  $('#rvPlan').textContent = p.pay_plan === 'half' ? 'ديبوزيت نصف المبلغ' : p.pay_plan === 'full' ? 'المبلغ كامل' : '—';
+  $('#rvNow').textContent = split ? fmtN(split.now) : '—';
+  const laterRow = $('#rvLaterRow');
+  if (laterRow) laterRow.hidden = p.pay_plan !== 'half';
+  $('#rvLater').textContent = split ? fmtN(split.later) : '—';
   $('#rvMethod').textContent = methodLabels[p.method] || '—';
   const rvK = $('#rvTransferK');
   if (rvK) rvK.textContent = methodKeys[p.method] || 'الحساب المحوّل منه';
