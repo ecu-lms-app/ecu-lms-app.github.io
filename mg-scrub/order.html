@@ -386,6 +386,10 @@ h1, h2 { color: var(--red); }
 /* ---------- footer ---------- */
 .foot { padding: 26px 0 34px; text-align: center; font-size: 11.5px; color: var(--muted); }
 .foot b { letter-spacing: 0.18em; color: var(--red); font-size: 13px; }
+/* the footer holds the bottom of the screen: short pages push it down, long pages keep it after the content */
+body { display: flex; flex-direction: column; }
+body > main, body > .wrap { flex: 1 1 auto; display: flex; flex-direction: column; }
+body > main > footer.foot, body > .wrap > footer.foot { margin-top: auto; }
 .foot__links { margin-top: 10px; display: flex; gap: 0 10px; justify-content: center; flex-wrap: wrap; }
 .foot__link {
   display: inline-flex; align-items: center; justify-content: center;
@@ -556,14 +560,13 @@ img, svg.logo { -webkit-user-drag: none; user-drag: none; }
 img { pointer-events: none; }
 @media print { html, body { -webkit-user-select: text; user-select: text; } }
 /* ---------- dedicated search view ---------- */
-.searchview { position: fixed; inset: 0; z-index: 70; background: var(--bg); padding: 12px 16px 40px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.searchview { position: fixed; inset: 0; z-index: 70; background: var(--bg); padding: 12px 16px 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .searchview > * { max-width: 520px; margin-inline: auto; }
 .searchview { display: flex; flex-direction: column; }
 .searchview__head { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; gap: 10px; padding: 8px 0 18px; }
 .searchview__head b { grid-column: 2; font-size: 21px; font-weight: 800; color: var(--red); text-align: center; letter-spacing: 0.01em; }
 .searchview__head .searchview__back { grid-column: 1; }
 .searchview__body { margin: clamp(28px, 11vh, 92px) 0 auto; width: 100%; } /* fixed offset, not vertical centring: centring moved the title up and down as the tab panels changed height */
-.searchview .foot { padding: 10px 0 4px; }
 .searchview__back { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; }
 .searchtabs { display: flex; gap: 8px; margin: 0 0 14px; }
 .searchtab { flex: 1; font-family: inherit; font-size: 13px; font-weight: 700; padding: 11px 10px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }

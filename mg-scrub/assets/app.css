@@ -142,6 +142,10 @@
 /* ---------- footer ---------- */
 .foot { padding: 26px 0 34px; text-align: center; font-size: 11.5px; color: var(--muted); }
 .foot b { letter-spacing: 0.18em; color: var(--red); font-size: 13px; }
+/* the footer holds the bottom of the screen: short pages push it down, long pages keep it after the content */
+body { display: flex; flex-direction: column; }
+body > main, body > .wrap { flex: 1 1 auto; display: flex; flex-direction: column; }
+body > main > footer.foot, body > .wrap > footer.foot { margin-top: auto; }
 
 /* ---------- toast ---------- */
 .toast {
