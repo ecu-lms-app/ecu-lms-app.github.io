@@ -257,6 +257,41 @@ const loadScript = (src) => new Promise((res, rej) => {
   } catch {}
 })();
 
+/* ---------- form token and device id (spam protection, invisible to the student) ---------- */
+const DEV_KEY = 'mgscrub_dev';
+const deviceId = (() => {
+  try {
+    let v = localStorage.getItem(DEV_KEY);
+    if (!v || v.length < 12) {
+      v = window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+      localStorage.setItem(DEV_KEY, v);
+    }
+    return v;
+  } catch {
+    return '';
+  }
+})();
+let formToken = null;
+let formTokenTs = 0;
+const fetchFormToken = async () => {
+  const r = await fetch(API + '/api/form-token', { cache: 'no-store' });
+  const d = await r.json();
+  if (!d || !d.ok || !d.token) throw new Error('token');
+  formToken = d.token;
+  formTokenTs = Number(String(d.token).split('.')[0]) || Date.now();
+  return formToken;
+};
+const ensureFormToken = async () => {
+  if (!formToken || Date.now() - formTokenTs > 20 * 60 * 1000) await fetchFormToken();
+  const age = Date.now() - formTokenTs;
+  if (age < 4300) await new Promise((r) => setTimeout(r, 4300 - age));
+  return formToken;
+};
+fetchFormToken().catch(() => {});
+setInterval(() => {
+  if (formToken && Date.now() - formTokenTs > 10 * 60 * 1000) fetchFormToken().catch(() => {});
+}, 5 * 60 * 1000);
+
 /* ---------- submit ---------- */
 const form = $('#orderForm');
 
@@ -357,12 +392,22 @@ async function submitOrder() {
   btn.disabled = true;
   btn.textContent = 'جارٍ الإرسال…';
   const payload = buildPayload();
+  const hpEl = $('#hp');
+  payload.website = hpEl ? hpEl.value : '';
   if (tsWidget !== null && window.turnstile) payload.turnstile = window.turnstile.getResponse(tsWidget);
+  try {
+    payload.form_token = await ensureFormToken();
+  } catch {
+    btn.disabled = false;
+    btn.textContent = 'تأكيد وإرسال';
+    toast('تعذّر الاتصال، يُرجى المحاولة مرة أخرى');
+    return;
+  }
 
   try {
     const res = await fetch(`${API}/api/orders`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Device-Id': deviceId },
       body: JSON.stringify(payload),
     });
     const data = await res.json();
@@ -406,6 +451,9 @@ async function submitOrder() {
         if (window.turnstile && tsWidget !== null) window.turnstile.reset(tsWidget);
       } else if (data.error === 'rate_limited') {
         toast('تجاوزت عدد المحاولات المسموح به، يُرجى المحاولة لاحقًا');
+      } else if (data.error === 'form_expired' || data.error === 'too_fast' || data.error === 'rejected') {
+        fetchFormToken().catch(() => {});
+        toast(data.message || 'انتهت صلاحية الصفحة، اعمل تحديث للصفحة وجرّب تاني.');
       } else {
         toast('تعذّر إرسال الطلب، يُرجى المحاولة مرة أخرى');
       }

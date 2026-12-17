@@ -563,6 +563,7 @@ img { pointer-events: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .foot__link:active { opacity: .65; }
+.hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 </style>
 </head>
 <body>
@@ -583,6 +584,10 @@ img { pointer-events: none; }
   </section>
 
   <form class="form" id="orderForm" novalidate autocomplete="on">
+    <div class="hp" aria-hidden="true">
+      <label for="hp">الموقع الإلكتروني</label>
+      <input type="text" id="hp" name="website" tabindex="-1" autocomplete="off">
+    </div>
     <section class="card">
       <header class="card__head">
         <span class="step">01</span>
@@ -842,7 +847,7 @@ img { pointer-events: none; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=8" defer></script>
-<script src="assets/app.js?v=32" defer></script>
+<script src="assets/app.js?v=33" defer></script>
 <script src="assets/motion.js?v=1" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>
