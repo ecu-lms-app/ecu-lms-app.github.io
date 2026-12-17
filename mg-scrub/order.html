@@ -548,6 +548,7 @@ img { pointer-events: none; }
 .searchtabs { display: flex; gap: 8px; margin: 0 0 14px; }
 .searchtab { flex: 1; font-family: inherit; font-size: 13px; font-weight: 700; padding: 11px 10px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
 .searchtab.is-on { background: var(--red); border-color: var(--red); color: #fff; }
+@media (max-width: 370px) { .searchtab { font-size: 12px; padding: 11px 6px; } }
 body.is-searching { overflow: hidden; }
 </style>
 </head>
