@@ -17,29 +17,29 @@
     }
   }
 
-  /* the MG mark, same geometry as logo.svg (viewBox 96) */
-  function mark(g, x, y, size, color) {
-    const s = size / 96;
-    g.save();
-    g.translate(x, y);
-    g.scale(s, s);
-    g.strokeStyle = color || RED;
-    g.lineJoin = 'miter';
-    g.lineCap = 'square';
-    g.lineWidth = 3.6;
-    rr(g, 4.4, 4.4, 87.2, 87.2, 17.4);
-    g.stroke();
-    g.lineWidth = 6.4;
-    g.beginPath();
-    g.moveTo(24, 69); g.lineTo(24, 27); g.lineTo(37, 44.5); g.lineTo(50, 27); g.lineTo(50, 69);
-    g.stroke();
-    g.beginPath();
-    g.arc(64, 48, 16, -(50 * Math.PI) / 180, 0, true);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(80, 48); g.lineTo(66, 48);
-    g.stroke();
-    g.restore();
+  /* the MG mark: the real asset, inlined as a data URL so nothing can drift from the header
+     and there is no network dependency at draw time */
+  var MARK_SVG = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+PHJlY3QgeD0iMi42IiB5PSIyLjYiIHdpZHRoPSI5MC44IiBoZWlnaHQ9IjkwLjgiIHJ4PSIxOSIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjQuNCIgeT0iNC40IiB3aWR0aD0iODcuMiIgaGVpZ2h0PSI4Ny4yIiByeD0iMTcuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjY2MwMDAwIiBzdHJva2Utd2lkdGg9IjMuNiIvPjxwYXRoIGQ9Ik0yNCA2OVYyN2wxMyAxNy41TDUwIDI3djQyIiBmaWxsPSJub25lIiBzdHJva2U9IiNjYzAwMDAiIHN0cm9rZS13aWR0aD0iNi40IiBzdHJva2UtbGluZWNhcD0ic3F1YXJlIi8+PHBhdGggZD0iTTc0LjMgMzUuNyBBMTYuMCAxNi4wIDAgMSAwIDgwLjAgNDguMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjY2MwMDAwIiBzdHJva2Utd2lkdGg9IjYuNCIvPjxwYXRoIGQ9Ik04MC4wIDQ4SDY2IiBzdHJva2U9IiNjYzAwMDAiIHN0cm9rZS13aWR0aD0iNi40Ii8+PC9zdmc+';
+  var markImg = new Image();
+  var markReady = false;
+  var markQueue = [];
+  markImg.onload = function () {
+    markReady = true;
+    var q = markQueue.splice(0);
+    for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) {} }
+  };
+  markImg.src = MARK_SVG;
+
+  /* draw the asset at (x,y,size). If it is not decoded yet, paint it the moment it is. */
+  function mark(g, x, y, size) {
+    var paint = function () {
+      try {
+        g.save();
+        g.drawImage(markImg, x, y, size, size);
+        g.restore();
+      } catch (e) {}
+    };
+    if (markReady) paint(); else markQueue.push(paint);
   }
 
   /* draw a QR matrix as a designed code: rounded modules, brand red, mark in the middle */
@@ -110,6 +110,7 @@
       ['نوع الطلب', o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط', 'rtl'],
       ['الإجمالي', `${Number(o.price).toLocaleString('en-US')} ج.م`, 'rtl'],
       ['طريقة الدفع', o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : '—', 'rtl'],
+      ['الرقم المحوّل منه', o.transfer || '—', 'ltr'],
       ['رقم الطلب', o.no, 'ltr'],
       ['الرقم المرجعي', o.ref, 'ltr'],
       ['الحالة', pillText, 'rtl'],
@@ -119,7 +120,7 @@
     const top = 70;
     const headEnd = top + 132 + 54;
     const qrTop = headEnd + 150;
-    const rowsTop = qrTop + qrBox + 150;
+    const rowsTop = qrTop + qrBox + 268;
     const rowH = 84;
     const H = rowsTop + rows.length * rowH + 210;
 
@@ -182,6 +183,18 @@
     g.fillStyle = '#777777';
     g.font = font(500, 26);
     g.fillText('امسح الرمز للتحقق من صدور الطلب عن المتجر', W / 2, qrTop + qrBox + 62);
+    /* quiet warning under the caption */
+    g.fillStyle = '#8a4a4a';
+    g.font = font(500, 24);
+    const warn = 'هذا الرمز هو وسيلة استلام الطلب، فلا تشاركه مع أحد. المتجر غير مسؤول عن مشاركته أو عن استلام يتم بواسطة شخص آخر مكان الطالب.';
+    const maxW = W - 2 * P;
+    let line = '', wy = qrTop + qrBox + 108;
+    warn.split(' ').forEach((word) => {
+      const t = line ? line + ' ' + word : word;
+      if (g.measureText(t).width > maxW && line) { g.fillText(line, W / 2, wy); wy += 38; line = word; }
+      else line = t;
+    });
+    if (line) g.fillText(line, W / 2, wy);
 
     /* detail rows */
     let ry = rowsTop;
@@ -208,9 +221,9 @@
     g.beginPath(); g.moveTo(P, H - 196); g.lineTo(W - P, H - 196); g.stroke();
     g.textAlign = 'center';
     g.direction = 'ltr';
-    g.fillStyle = '#111111';
-    g.font = font(800, 34);
-    g.fillText('0121 265 4956', W / 2, H - 128);
+    g.fillStyle = RED;
+    g.font = font(800, 46);
+    g.fillText('MG SCRUB', W / 2, H - 124);
     g.direction = 'rtl';
     g.fillStyle = '#777777';
     g.font = font(500, 25);

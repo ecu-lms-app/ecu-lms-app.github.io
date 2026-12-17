@@ -354,6 +354,7 @@ h1, h2 { color: var(--red); }
   background: #fdecec; border: 1px solid #f3cfcf; border-radius: var(--r-lg);
   padding: 14px; display: grid; gap: 10px; text-align: right;
 }
+.qr__warn { margin-top: 6px; font-size: 12px; line-height: 1.9; color: #8a4a4a; }
 .support b { display: block; font-size: 14.5px; color: #b3261e; }
 .support p { font-size: 12.5px; color: #8a4a4a; margin: 0; }
 .support .contact a { background: #fff; }
@@ -761,6 +762,8 @@ img { pointer-events: none; }
         <div><dt>الطلب</dt><dd id="dItems">—</dd></div>
         <div><dt>المقاس</dt><dd id="dSize">—</dd></div>
         <div><dt>الأكمام</dt><dd id="dSleeves">—</dd></div>
+        <div><dt>طريقة الدفع</dt><dd id="dMethod">—</dd></div>
+        <div><dt>الرقم المحوّل منه</dt><dd id="dTransfer" dir="ltr" style="text-align:left">—</dd></div>
         <div><dt>الإجمالي</dt><dd id="dPrice">—</dd></div>
         <div><dt>التسليم</dt><dd id="dDelivery">—</dd></div>
       </dl>
@@ -770,6 +773,7 @@ img { pointer-events: none; }
       <div class="qr__box" id="qrBox"></div>
       <h3>رمز التحقق</h3>
       <p>يُمكن مسح الرمز للتحقق من صدور الطلب عن المتجر.</p>
+      <p class="qr__warn">هذا الرمز هو وسيلة استلام الطلب، فلا تشاركه مع أحد. المتجر غير مسؤول عن مشاركته أو عن استلام يتم بواسطة شخص آخر مكان الطالب.</p>
     </div>
 
     <a class="btn btn--ghost" id="receiptLink" href="#" target="_blank" rel="noopener" style="margin-top:14px">إيصال PDF</a>
@@ -794,8 +798,8 @@ img { pointer-events: none; }
   </footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/qr.js?v=9" defer></script>
-<script src="assets/order.js?v=33" defer></script>
+<script src="assets/qr.js?v=10" defer></script>
+<script src="assets/order.js?v=34" defer></script>
 <script src="assets/motion.js?v=2" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>

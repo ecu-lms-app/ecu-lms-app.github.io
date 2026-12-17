@@ -145,6 +145,10 @@ function render(data) {
   $('#dSize').textContent = o.size;
   $('#dSleeves').textContent = o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
   $('#dPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
+  const dm = document.getElementById('dMethod');
+  if (dm) dm.textContent = o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : '—';
+  const dt = document.getElementById('dTransfer');
+  if (dt) dt.textContent = o.transfer || '—';
   const dc = $('#deliveryCode');
   if (dc) {
     dc.textContent = '—';
