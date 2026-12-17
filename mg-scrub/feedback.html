@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="assets/app.css?v=14">
 <style>
   .doc { max-width: 640px; margin: 0 auto; padding: 26px 18px 0; }
+  .doc__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .doc .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .02em; }
   .doc h1 { font-size: 26px; line-height: 1.25; letter-spacing: -.2px; margin: 20px 0 8px; }
   .doc p.lead { color: #5c5c5c; font-size: 15px; line-height: 1.85; margin: 0 0 22px; max-width: 34em; }
@@ -89,9 +90,12 @@ img { pointer-events: none; }
 </head>
 <body>
 <main class="doc">
-  <a class="brand" href="./" aria-label="MG SCRUB">
-    <img src="assets/logo-mark.svg" alt="" width="30" height="30"><span>MG SCRUB</span>
-  </a>
+  <div class="doc__head">
+    <a class="brand" href="./" aria-label="MG SCRUB">
+      <img src="assets/logo-mark.svg" alt="" width="30" height="30"><span>MG SCRUB</span>
+    </a>
+    <a class="topbar__link" href="./">رجوع للطلب</a>
+  </div>
   <h1>شكوى أو استفسار</h1>
   <p class="lead">اكتب لنا مشكلتك أو سؤالك، ويوصل للإدارة مباشرة. يمكنك إرفاق صور توضّح المشكلة، وهي اختيارية.</p>
 
@@ -143,7 +147,6 @@ img { pointer-events: none; }
     <b>MG SCRUB</b><br>
     خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية
     <nav class="foot__links" aria-label="روابط">
-      <a class="foot__link" href="./">رجوع للطلب</a>
       <a class="foot__link" href="terms.html">الشروط والاسترجاع</a>
       <a class="foot__link" href="feedback.html" aria-current="page">شكوى أو استفسار</a>
     </nav>
