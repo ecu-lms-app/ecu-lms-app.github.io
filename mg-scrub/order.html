@@ -354,7 +354,9 @@ h1, h2 { color: var(--red); }
   background: #fdecec; border: 1px solid #f3cfcf; border-radius: var(--r-lg);
   padding: 14px; display: grid; gap: 10px; text-align: right;
 }
-.qr__warn { margin-top: 6px; font-size: 12px; line-height: 1.9; color: #8a4a4a; }
+.qr h3 { margin-bottom: 8px; }
+.qr p.qr__warn { display: flex; align-items: flex-start; gap: 8px; margin: 12px auto 0; max-width: 322px; text-align: right; font-size: 12px; line-height: 1.85; font-weight: 600; color: #b3261e; }
+.qr p.qr__warn svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 2px; }
 .support b { display: block; font-size: 14.5px; color: #b3261e; }
 .support p { font-size: 12.5px; color: #8a4a4a; margin: 0; }
 .support .contact a { background: #fff; }
@@ -771,10 +773,9 @@ img { pointer-events: none; }
     </div>
 
     <div class="qr">
-      <div class="qr__box" id="qrBox"></div>
       <h3>رمز التحقق</h3>
-      <p>يُمكن مسح الرمز للتحقق من صدور الطلب عن المتجر.</p>
-      <p class="qr__warn">هذا الرمز هو وسيلة استلام الطلب، فلا تشاركه مع أحد. المتجر غير مسؤول عن مشاركته أو عن استلام يتم بواسطة شخص آخر مكان الطالب.</p>
+      <div class="qr__box" id="qrBox"></div>
+      <p class="qr__warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.6 21 20H3L12 4.6Z"/><path d="M12 10.2v4.2"/><path d="M12 17.4v.05"/></svg><span>هذا الرمز هو وسيلة استلام الطلب، فلا تشاركه مع أحد. المتجر غير مسؤول عن مشاركته أو عن استلام يتم بواسطة شخص آخر مكان الطالب.</span></p>
     </div>
 
     <a class="btn btn--ghost" id="receiptLink" href="#" target="_blank" rel="noopener" style="margin-top:14px">إيصال PDF</a>

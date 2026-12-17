@@ -179,22 +179,37 @@
     g.stroke();
     const qcv = qrCanvas(qr, 720);
     g.drawImage(qcv, qx, qrTop, qrBox, qrBox);
-    g.textAlign = 'center';
-    g.fillStyle = '#777777';
-    g.font = font(500, 26);
-    g.fillText('امسح الرمز للتحقق من صدور الطلب عن المتجر', W / 2, qrTop + qrBox + 62);
-    /* quiet warning under the caption */
-    g.fillStyle = '#8a4a4a';
-    g.font = font(500, 24);
+    /* collection warning: red, line icon beside the first line, right-aligned like the rows */
+    const WARN_RED = '#b3261e';
+    const iconS = 30, iconGap = 14;
+    const textRight = W - P - iconS - iconGap;
+    const maxW = textRight - P;
+    g.textAlign = 'right';
+    g.fillStyle = WARN_RED;
+    g.font = font(700, 24);
     const warn = 'هذا الرمز هو وسيلة استلام الطلب، فلا تشاركه مع أحد. المتجر غير مسؤول عن مشاركته أو عن استلام يتم بواسطة شخص آخر مكان الطالب.';
-    const maxW = W - 2 * P;
-    let line = '', wy = qrTop + qrBox + 108;
+    const lines = [];
+    let line = '';
     warn.split(' ').forEach((word) => {
       const t = line ? line + ' ' + word : word;
-      if (g.measureText(t).width > maxW && line) { g.fillText(line, W / 2, wy); wy += 38; line = word; }
+      if (g.measureText(t).width > maxW && line) { lines.push(line); line = word; }
       else line = t;
     });
-    if (line) g.fillText(line, W / 2, wy);
+    if (line) lines.push(line);
+    const wy0 = qrTop + qrBox + 76;
+    lines.forEach((ln, i) => g.fillText(ln, textRight, wy0 + i * 38));
+    /* icon: same 24 grid and 1.8 stroke weight as the store's line icons */
+    g.save();
+    g.translate(W - P - iconS, wy0 - 22);
+    g.scale(iconS / 24, iconS / 24);
+    g.strokeStyle = WARN_RED;
+    g.lineWidth = 1.8;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(12, 4.6); g.lineTo(21, 20); g.lineTo(3, 20); g.closePath(); g.stroke();
+    g.beginPath(); g.moveTo(12, 10.2); g.lineTo(12, 14.4); g.stroke();
+    g.beginPath(); g.moveTo(12, 17.3); g.lineTo(12, 17.7); g.stroke();
+    g.restore();
 
     /* detail rows */
     let ry = rowsTop;
