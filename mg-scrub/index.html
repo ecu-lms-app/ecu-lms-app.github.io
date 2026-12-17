@@ -327,8 +327,8 @@ h1, h2 { color: var(--red); }
 .plan:active .plan__box { transform: scale(0.99); }
 .plan input:checked + .plan__box { border-color: var(--red); background: #fffafa; box-shadow: 0 14px 30px -26px rgba(204, 0, 0, 0.6); }
 .plan input:focus-visible + .plan__box { outline: 2px solid var(--red); outline-offset: 2px; }
-.plan__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.plan__t { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.plan__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 38px; }
+.plan__t { font-size: 12.5px; font-weight: 800; color: var(--ink); line-height: 1.45; }
 .plan__tick {
   width: 18px; height: 18px; flex: 0 0 auto; border-radius: 50%;
   border: 1.5px solid #e6dcdc; display: inline-flex; align-items: center; justify-content: center;
@@ -940,7 +940,7 @@ img { pointer-events: none; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=13" defer></script>
-<script src="assets/app.js?v=37" defer></script>
+<script src="assets/app.js?v=38" defer></script>
 <script src="assets/motion.js?v=3" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>
