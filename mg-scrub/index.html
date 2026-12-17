@@ -377,6 +377,14 @@ h1, h2 { color: var(--red); }
   background: #fff; border-top: 1px solid var(--line);
 }
 .checkout__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.checkout__act { flex: 1 1 auto; min-width: 0; display: flex; justify-content: flex-start; }
+.checkout__act .btn { white-space: nowrap; width: 100%; padding-inline: 10px; }
+@media (max-width: 380px) {
+  .checkout__row { gap: 8px; }
+  .checkout__total { font-size: 19px; }
+  .checkout__act { flex: 0 1 auto; }
+  .checkout__act .btn { width: auto; }
+}
 .checkout__label { font-size: 12px; color: var(--muted); }
 .checkout__total { font-size: 21px; font-weight: 800; }
 .checkout__total small { font-size: 12px; font-weight: 600; color: var(--muted); margin-inline-start: 3px; }
@@ -826,7 +834,7 @@ img { pointer-events: none; }
           <div class="checkout__total" id="total">— <small>ج.م</small></div>
           <div class="checkout__now" id="checkoutNow" hidden></div>
         </div>
-        <div style="flex:1;max-width:220px">
+        <div class="checkout__act">
           <button class="btn" type="submit" id="submitBtn">إرسال الطلب</button>
         </div>
       </div>
@@ -942,7 +950,7 @@ img { pointer-events: none; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=13" defer></script>
-<script src="assets/app.js?v=41" defer></script>
+<script src="assets/app.js?v=42" defer></script>
 <script src="assets/motion.js?v=3" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>
