@@ -88,11 +88,27 @@ const copyText = async (text) => {
     return false;
   }
 };
-$$('[data-copy]').forEach((btn) => {
+/* one handler for every copy button:
+   data-copy-text holds the literal text to copy,
+   data-copy holds the id of the element whose text to copy. */
+const copyValueOf = (btn) => {
+  if (btn.dataset.copyText != null) return btn.dataset.copyText.trim();
+  const el = btn.dataset.copy ? document.getElementById(btn.dataset.copy) : null;
+  return el ? el.textContent.trim() : '';
+};
+$$('[data-copy], [data-copy-text]').forEach((btn) => {
   btn.addEventListener('click', async () => {
-    const ok = await copyText(btn.dataset.copy);
-    if (ok) toast('تم نسخ الرقم');
-    else toast('يُرجى نسخ الرقم يدويًا: ' + btn.dataset.copy);
+    const v = copyValueOf(btn);
+    if (!v || v === '—') return;
+    if (!window.MGQr || !window.MGQr.copyText) {
+      const ok = await copyText(v);
+      toast(ok ? 'تم نسخ الرقم' : 'يُرجى نسخ الرقم يدويًا: ' + v);
+      return;
+    }
+    const msg = btn.dataset.copyText != null
+      ? 'تم نسخ الرقم'
+      : btn.dataset.copy === 'oNo' ? 'تم نسخ رقم الطلب' : 'تم نسخ الرقم المرجعي';
+    toast(await window.MGQr.copyText(v, msg));
   });
 });
 
@@ -433,15 +449,6 @@ $$('.input').forEach((el) => {
   });
 });
 
-/* ---------- copy the codes ---------- */
-$$('[data-copy]').forEach((btn) => {
-  btn.addEventListener('click', async () => {
-    const v = $('#' + btn.dataset.copy).textContent.trim();
-    if (!v || v === '—') return;
-    const msg = await MGQr.copyText(v, btn.dataset.copy === 'oNo' ? 'تم نسخ رقم الطلب' : 'تم نسخ الرقم المرجعي');
-    toast(msg);
-  });
-});
 
 /* ---------- save the QR and the card ---------- */
 $('#saveQr').addEventListener('click', async () => {

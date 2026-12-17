@@ -297,13 +297,15 @@ const boot = async () => {
 };
 boot();
 
-/* copy the codes */
-$$('[data-copy]').forEach((btn) => {
+/* copy the codes: data-copy holds an element id, data-copy-text holds literal text */
+$$('[data-copy], [data-copy-text]').forEach((btn) => {
   btn.addEventListener('click', async () => {
-    const v = $('#' + btn.dataset.copy).textContent.trim();
+    const el = btn.dataset.copy ? document.getElementById(btn.dataset.copy) : null;
+    const v = (btn.dataset.copyText != null ? btn.dataset.copyText : el ? el.textContent : '').trim();
     if (!v || v === '—') return;
-    const msg = await MGQr.copyText(v, btn.dataset.copy === 'oNo' ? 'تم نسخ رقم الطلب' : 'تم نسخ الرقم المرجعي');
-    toast(msg);
+    const msg = btn.dataset.copyText != null ? 'تم نسخ الرقم'
+      : btn.dataset.copy === 'oNo' ? 'تم نسخ رقم الطلب' : 'تم نسخ الرقم المرجعي';
+    toast(await MGQr.copyText(v, msg));
   });
 });
 
