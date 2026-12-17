@@ -222,11 +222,19 @@
       g.fillStyle = '#777777';
       g.font = font(500, 27);
       g.fillText(k, W - P, ry);
+      const labelLeft = W - P - g.measureText(k).width;
       g.direction = dir;
       g.textAlign = 'left';
       g.fillStyle = '#111111';
       g.font = font(800, 32);
-      g.fillText(v, P, ry);
+      /* a long value stops short of its label instead of running into it */
+      const avail = labelLeft - 40 - P;
+      let vv = String(v);
+      if (g.measureText(vv).width > avail) {
+        while (vv.length > 1 && g.measureText(vv + '…').width > avail) vv = vv.slice(0, -1);
+        vv = vv.replace(/\s+$/, '') + '…';
+      }
+      g.fillText(vv, P, ry);
       ry += rowH;
     });
 
