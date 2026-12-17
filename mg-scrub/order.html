@@ -558,8 +558,10 @@ img { pointer-events: none; }
 /* ---------- dedicated search view ---------- */
 .searchview { position: fixed; inset: 0; z-index: 70; background: var(--bg); padding: 12px 16px 40px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .searchview > * { max-width: 520px; margin-inline: auto; }
-.searchview__head { display: flex; align-items: center; gap: 10px; padding: 4px 0 14px; }
-.searchview__head b { font-size: 16.5px; font-weight: 800; }
+.searchview { display: flex; flex-direction: column; }
+.searchview__head { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; gap: 10px; padding: 4px 0 20px; }
+.searchview__head b { font-size: 19px; font-weight: 800; color: var(--red); text-align: center; letter-spacing: 0.01em; }
+.searchview__body { margin-block: auto; width: 100%; }
 .searchview__back { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; }
 .searchtabs { display: flex; gap: 8px; margin: 0 0 14px; }
 .searchtab { flex: 1; font-family: inherit; font-size: 13px; font-weight: 700; padding: 11px 10px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
@@ -602,6 +604,7 @@ body.is-searching { overflow: hidden; }
       <b>البحث عن طلب</b>
     </div>
 
+    <div class="searchview__body">
     <div class="searchtabs" role="tablist">
       <button class="searchtab is-on" type="button" data-tab="lookup" role="tab" aria-selected="true">بيانات الطلب</button>
       <button class="searchtab" type="button" data-tab="find" role="tab" aria-selected="false">نسيت الرقم المرجعي</button>
@@ -627,7 +630,6 @@ body.is-searching { overflow: hidden; }
         </div>
         </div>
         <button class="btn" type="submit" id="lookupBtn" style="margin-top:16px">عرض الطلب</button>
-        <p class="hint" style="margin:12px 2px 0">تُحفظ بياناتك على هذا الجهاز فقط لتسهيل المتابعة، ويمكن حذفها في أي وقت.</p>
         <div class="retry" id="retryRow" hidden>
           <span id="retryMsg">تعذّر الاتصال بالخادم.</span>
           <button class="btn btn--ghost btn--sm" type="button" id="retryBtn">إعادة المحاولة</button>
@@ -647,6 +649,16 @@ body.is-searching { overflow: hidden; }
         <button class="btn" type="button" id="findBtn" style="margin-top:16px">ابحث عن طلبي</button>
       </section>
     </div>
+    </div>
+
+    <footer class="foot">
+      <b>MG SCRUB</b><br>
+      خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية
+      <div class="foot__links">
+        <a class="foot__link" href="terms.html#s5">سياسة الخصوصية</a>
+        <a class="foot__link" href="feedback.html">شكوى أو استفسار</a>
+      </div>
+    </footer>
   </section>
 
   <section class="success" id="result" hidden>
