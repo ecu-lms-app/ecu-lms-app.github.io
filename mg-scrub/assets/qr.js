@@ -179,6 +179,8 @@
     g.stroke();
     const qcv = qrCanvas(qr, 720);
     g.drawImage(qcv, qx, qrTop, qrBox, qrBox);
+    /* cold load: the asset may land after this card is drawn, so copy the code again once it has */
+    if (!markReady) markQueue.push(function () { try { g.drawImage(qcv, qx, qrTop, qrBox, qrBox); } catch (e) {} });
     /* collection warning: red, line icon beside the first line, right-aligned like the rows */
     const WARN_RED = '#b3261e';
     const iconS = 34, iconGap = 14;
