@@ -142,6 +142,8 @@ function openSearch(tab) {
   const v = $('#searchView');
   if (!v) return;
   setTab(tab || 'lookup');
+  const back = $('#searchClose');
+  if (back) back.hidden = !lastOrder; /* no way back to a page that has no order */
   v.hidden = false;
   document.body.classList.add('is-searching');
   const first = tab === 'find' ? $('#findPhone') : $('#code');
@@ -151,6 +153,7 @@ function closeSearch() {
   const v = $('#searchView');
   if (v) v.hidden = true;
   document.body.classList.remove('is-searching');
+  if (lastOrder) $('#result').hidden = false;
 }
 $$('.searchtab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
 $('#searchClose').addEventListener('click', () => { closeSearch(); });
