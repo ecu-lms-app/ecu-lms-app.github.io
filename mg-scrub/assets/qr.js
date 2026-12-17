@@ -181,7 +181,7 @@
     g.drawImage(qcv, qx, qrTop, qrBox, qrBox);
     /* collection warning: red, line icon beside the first line, right-aligned like the rows */
     const WARN_RED = '#b3261e';
-    const iconS = 30, iconGap = 14;
+    const iconS = 34, iconGap = 14;
     const textRight = W - P - iconS - iconGap;
     const maxW = textRight - P;
     g.textAlign = 'right';
@@ -200,7 +200,7 @@
     lines.forEach((ln, i) => g.fillText(ln, textRight, wy0 + i * 38));
     /* icon: same 24 grid and 1.8 stroke weight as the store's line icons */
     g.save();
-    g.translate(W - P - iconS, wy0 - 22);
+    g.translate(W - P - iconS, wy0 - 26);
     g.scale(iconS / 24, iconS / 24);
     g.strokeStyle = WARN_RED;
     g.lineWidth = 1.8;
