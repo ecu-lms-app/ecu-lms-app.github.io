@@ -287,7 +287,7 @@
   async function save(qr, order, pillText, pillTone, onMsg) {
     try { await document.fonts.ready; } catch {}
     const [qrBlob, cardBlob] = await Promise.all([
-      toBlob(qrCanvas(qr, 1024)),
+      toBlob(qrCanvas(qr, 1440)),
       toBlob(cardCanvas(order, qr, pillText, pillTone)),
     ]);
     const name = 'MG-SCRUB-' + order.no;

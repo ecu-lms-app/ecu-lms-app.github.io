@@ -41,57 +41,6 @@ const readSaved = () => {
 };
 const saveSaved = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
 
-/* ---------- «طلباتي»: every order placed from this phone ---------- */
-const MINE_KEY = 'mgscrub_mine';
-const readMine = () => { try { return JSON.parse(localStorage.getItem(MINE_KEY) || '[]') || []; } catch { return []; } };
-const saveMine = (o) => {
-  try {
-    const list = readMine().filter((x) => x.no !== o.no);
-    list.unshift({ no: o.no, ref: o.ref, code: o.code, at: o.created_at || new Date().toISOString(), size: o.size, price: o.price });
-    localStorage.setItem(MINE_KEY, JSON.stringify(list.slice(0, 10)));
-  } catch {}
-};
-const dropMine = (no) => {
-  try {
-    localStorage.setItem(MINE_KEY, JSON.stringify(readMine().filter((x) => x.no !== no)));
-  } catch {}
-  renderMine();
-};
-function renderMine() {
-  const box = $('#mineList');
-  if (!box) return;
-  const list = readMine();
-  box.innerHTML = '';
-  $('#mineBox').hidden = !list.length;
-  list.forEach((m) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'mine__row';
-    b.innerHTML = `<span><b class="mono" dir="ltr">${m.no}</b><small>${m.size ? esc(m.size) + ' · ' : ''}${new Date(m.at).toLocaleDateString('ar-EG')}</small></span><span class="mine__open">فتح ›</span><span class="mine__del" role="button" aria-label="حذف من القائمة" data-del="${esc(m.no)}">×</span>`;
-    b.addEventListener('click', (ev) => {
-      if (ev.target && ev.target.dataset && ev.target.dataset.del) {
-        ev.stopPropagation();
-        dropMine(ev.target.dataset.del);
-        toast('أُزيل من القائمة');
-        return;
-      }
-      $('#code').value = m.code;
-      $('#no').value = m.no;
-      $('#ref').value = m.ref;
-      $('#lookupForm').requestSubmit();
-    });
-    box.appendChild(b);
-  });
-}
-const clearDevice = () => {
-  try { localStorage.removeItem(KEY); } catch {}
-  try { localStorage.removeItem(MINE_KEY); } catch {}
-  renderMine();
-  toast('تم مسح البيانات المحفوظة على هذا الجهاز');
-};
-const clearBtn = document.getElementById('clearDevice');
-if (clearBtn) clearBtn.addEventListener('click', clearDevice);
-function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const clearSaved = () => { try { localStorage.removeItem(KEY); } catch {} };
 
 async function lookup(no, ref, code, quiet) {
@@ -167,8 +116,6 @@ function render(data) {
   if (wa) wa.href = 'https://wa.me/201212654956?text=' + encodeURIComponent(`استفسار عن الطلب ${o.no}`);
   lastQr = data.qr;
   lastOrder = data.order;
-  saveMine(data.order);
-  renderMine();
   startWatching(data.order, { no: o.no, ref: o.ref, code: o.code });
   const box = $('#qrBox');
   const cv = MGQr.canvas(data.qr, 720);
@@ -177,16 +124,42 @@ function render(data) {
   box.innerHTML = '';
   box.appendChild(cv);
 
-  $('#lookupForm').hidden = true;
   $('#result').hidden = false;
+  closeSearch();
   setupEdit(o);
 }
 
+/* the search lives in its own view, never unfolded inside the page */
+function setTab(tab) {
+  $$('.searchtab').forEach((b) => {
+    const on = b.dataset.tab === tab;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $$('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab; });
+}
+function openSearch(tab) {
+  const v = $('#searchView');
+  if (!v) return;
+  setTab(tab || 'lookup');
+  v.hidden = false;
+  document.body.classList.add('is-searching');
+  const first = tab === 'find' ? $('#findPhone') : $('#code');
+  if (first) setTimeout(() => { try { first.focus({ preventScroll: true }); } catch {} }, 60);
+}
+function closeSearch() {
+  const v = $('#searchView');
+  if (v) v.hidden = true;
+  document.body.classList.remove('is-searching');
+}
+$$('.searchtab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+$('#searchClose').addEventListener('click', () => { closeSearch(); });
+
 function showForm() {
   $('#result').hidden = true;
-  $('#lookupForm').hidden = false;
   $('#lookupBtn').disabled = false;
   $('#lookupBtn').textContent = 'عرض الطلب';
+  openSearch('lookup');
 }
 
 $('#lookupForm').addEventListener('submit', async (e) => {
@@ -223,7 +196,7 @@ $('#lookupForm').addEventListener('submit', async (e) => {
   btn.disabled = false;
   btn.textContent = 'عرض الطلب';
   if (r === 'offline') showRetry();
-  else if (r === 'gone') { dropMine(no); setErr('no', 'هذا الطلب لم يعد موجودًا على المتجر، أُزيل من قائمتك'); }
+  else if (r === 'gone') setErr('no', 'هذا الطلب لم يعد موجودًا على المتجر');
   else if (r === 'notfound') setErr('no', 'يُرجى التحقق من الكود الجامعي ورقم الطلب والرقم المرجعي');
 });
 
@@ -239,15 +212,14 @@ $('#retryBtn').addEventListener('click', async () => {
   else if (r === 'notfound') showForm();
 });
 
-/* clear the saved device data — one order per university code */
+/* «متابعة طلب آخر»: forget the saved order and open the search view */
 $('#clearTrack').addEventListener('click', () => {
   clearSaved();
   $('#code').value = '';
   $('#no').value = '';
   $('#ref').value = '';
-  showForm();
-  $('#code').focus();
-  toast('تم حذف البيانات المحفوظة على هذا الجهاز');
+  $('#result').hidden = true;
+  openSearch('lookup');
 });
 
 $$('.input').forEach((el) => {
@@ -297,7 +269,9 @@ const boot = async () => {
     if (r === 'ok') return;
     if (r === 'offline') showRetry();
     showForm();
+    return;
   }
+  openSearch('lookup');
 };
 boot();
 
@@ -313,8 +287,8 @@ $$('[data-copy], [data-copy-text]').forEach((btn) => {
   });
 });
 
-/* save the QR and the card */
-$('#saveQr').addEventListener('click', async () => {
+/* «حفظ إيصال الدفع»: the full receipt as one image and the code on its own */
+$('#saveReceipt').addEventListener('click', async () => {
   if (!lastQr || !lastOrder) return toast('لا يوجد طلب لعرضه');
   const st = statusOf(lastOrder);
   toast('جارٍ تجهيز الصور…');
@@ -512,14 +486,8 @@ $('#editForm').addEventListener('submit', async (ev) => {
 syncSegs();
 
 /* ---------- find an order with phone + university code ---------- */
-const forgotBtn = $('#forgotRef');
-if (forgotBtn) {
-  forgotBtn.addEventListener('click', () => {
-    const box = $('#findBox');
-    box.hidden = !box.hidden;
-    forgotBtn.textContent = box.hidden ? 'نسيت الرقم المرجعي؟' : 'إغلاق';
-    if (!box.hidden) $('#findPhone').focus();
-  });
+const findBtn = $('#findBtn');
+if (findBtn) {
   $('#findBtn').addEventListener('click', async () => {
     const phone = $('#findPhone').value.trim().replace(/[\s-]/g, '');
     const code = $('#findCode').value.trim().replace(/[\s-]/g, '');
@@ -658,14 +626,11 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
 
-/* ---------- open straight into «طلبي» when coming from the order page ---------- */
-(function initMine() {
-  renderMine();
+/* ---------- open straight into the search view when the link asks for it ---------- */
+(function initSearch() {
   const q = new URLSearchParams(location.search);
   if (q.get('find') === '1') {
-    const fb = document.getElementById('findBox');
-    const btn = document.getElementById('forgotRef');
-    if (fb) { fb.hidden = false; if (btn) btn.textContent = 'إغلاق'; }
+    openSearch('find');
     if (q.get('phone')) document.getElementById('findPhone').value = q.get('phone');
     if (q.get('code')) document.getElementById('findCode').value = q.get('code');
     if (q.get('phone') && q.get('code')) document.getElementById('findBtn').click();
