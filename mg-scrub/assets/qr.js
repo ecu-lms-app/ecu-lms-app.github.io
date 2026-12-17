@@ -31,10 +31,10 @@
     g.stroke();
     g.lineWidth = 6.4;
     g.beginPath();
-    g.moveTo(25, 69); g.lineTo(25, 27); g.lineTo(38.5, 44.5); g.lineTo(52, 27); g.lineTo(52, 69);
+    g.moveTo(24, 69); g.lineTo(24, 27); g.lineTo(37, 44.5); g.lineTo(50, 27); g.lineTo(50, 69);
     g.stroke();
     g.beginPath();
-    g.arc(64, 48, 16, (50 * Math.PI) / 180, 0, false);
+    g.arc(64, 48, 16, -(50 * Math.PI) / 180, 0, true);
     g.stroke();
     g.beginPath();
     g.moveTo(80, 48); g.lineTo(66, 48);
