@@ -822,7 +822,7 @@ img { pointer-events: none; }
     <div class="checkout">
       <div class="checkout__row">
         <div>
-          <div class="checkout__label">الإجمالي</div>
+          <div class="checkout__label" id="checkoutLabel">الإجمالي</div>
           <div class="checkout__total" id="total">— <small>ج.م</small></div>
           <div class="checkout__now" id="checkoutNow" hidden></div>
         </div>
@@ -895,7 +895,7 @@ img { pointer-events: none; }
       <p class="review__sub">راجع البيانات التالية قبل الإرسال. يمكنك الرجوع وتعديل أي شيء.</p>
 
       <div class="review__total">
-        <span>الإجمالي المستحق</span>
+        <span id="rvTotalTopK">الإجمالي المستحق</span>
         <b id="rvTotalTop">—</b>
       </div>
 
@@ -933,7 +933,7 @@ img { pointer-events: none; }
     </div>
 
     <footer class="review__foot">
-      <div class="review__sum"><span>الإجمالي</span><b id="rvTotal">—</b></div>
+      <div class="review__sum"><span id="rvSumK">الإجمالي</span><b id="rvTotal">—</b></div>
       <button class="btn" type="button" id="rvSend">تأكيد وإرسال</button>
       <button class="btn btn--ghost" type="button" data-close>تعديل الطلب</button>
     </footer>

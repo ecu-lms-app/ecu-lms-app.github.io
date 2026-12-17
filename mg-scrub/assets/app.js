@@ -113,15 +113,20 @@ function applyPlan() {
     else { sum.hidden = false; sum.innerHTML = `تدفع <b>${fmt(split.total)} ج.م</b> كاملة الآن`; }
   }
   const cnow = $('#checkoutNow');
+  const half = planOf() === 'half';
   if (cnow) {
-    if (split && planOf() === 'half') { cnow.hidden = false; cnow.innerHTML = `تدفع الآن <b>${fmt(split.now)} ج.م</b> · الباقي ${fmt(split.later)} عند الاستلام`; }
+    if (split && half) { cnow.hidden = false; cnow.innerHTML = `ويتبقى عليك <b>${fmt(split.later)} ج.م</b> تُدفع عند الاستلام`; }
     else cnow.hidden = true;
   }
+  const ckLabel = $('#checkoutLabel');
+  if (ckLabel) ckLabel.textContent = half ? 'تدفع الآن' : 'الإجمالي';
 }
 $$('input[name="pay_plan"]').forEach((i) => i.addEventListener('change', applyPlan));
 function renderPrice() {
   const p = currentPrice();
-  $('#total').innerHTML = p === null ? '— <small>ج.م</small>' : `${p.toLocaleString('en-US')} <small>ج.م</small>`;
+  const split = planSplit();
+  const shown = split ? split.now : p;
+  $('#total').innerHTML = shown === null ? '— <small>ج.م</small>' : `${shown.toLocaleString('en-US')} <small>ج.م</small>`;
   applyPlan();
 }
 $$('input[name="labcoat"]').forEach((i) => i.addEventListener('change', renderPrice));
@@ -413,8 +418,14 @@ const fillReview = () => {
   $('#rvTransfer').textContent = p.method === 'cash' ? 'يُدفع نقدًا عند الطلب' : (p.transfer || '—');
   const proofGroup = $('#rvProofGroup');
   if (proofGroup) proofGroup.hidden = p.method === 'cash' || !p.image;
-  $('#rvTotal').textContent = currentPrice().toLocaleString('en-US') + ' ج.م';
+  const splitTop = planSplit();
+  const halfTop = p.pay_plan === 'half';
+  $('#rvTotal').textContent = (splitTop ? splitTop.now : currentPrice()).toLocaleString('en-US') + ' ج.م';
   $('#rvTotalTop').textContent = $('#rvTotal').textContent;
+  const sumK = $('#rvSumK');
+  if (sumK) sumK.textContent = halfTop ? 'تدفع الآن' : 'الإجمالي';
+  const topK = $('#rvTotalTopK');
+  if (topK) topK.textContent = halfTop ? 'المستحق الآن' : 'الإجمالي المستحق';
   const img = $('#rvImg');
   if (p.image) { img.src = p.image; img.hidden = false; }
   else { img.hidden = true; }
