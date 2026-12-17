@@ -532,7 +532,7 @@ async function openSheet(no) {
         <div><b>كود التسليم</b><small>اطلبه من الطالب عند التسليم وقارنه</small></div>
         <span class="delivery__code">${esc(o.delivery_code || '—')}</span>
       </div>
-      ${o.image ? `<img class="sheet__img" src="${o.image}" alt="إثبات التحويل">` : `<p class="sheet__noimg">${o.method === 'cash' ? 'لا توجد صورة تحويل — الدفع نقدًا عند الاستلام' : 'لا توجد صورة تحويل'}</p>`}
+      ${o.image ? `<img class="sheet__img" src="${o.image}" alt="إثبات التحويل">` : `<p class="sheet__noimg">${o.method === 'cash' ? 'لا توجد صورة تحويل — الدفع نقدًا عند الطلب' : 'لا توجد صورة تحويل'}</p>`}
       ${prev.length ? `<p class="sheet__time">صور سابقة (${prev.length}):</p><div class="sheet__prev">${prev.map((x) => `<img src="${x.image}" alt="صورة تحويل سابقة">`).join('')}</div>` : ''}
       <div class="kv">
         <div><dt>الطالب</dt><dd>${esc(o.name)}</dd></div>
@@ -543,7 +543,7 @@ async function openSheet(no) {
         <div><dt>الأكمام</dt><dd>${o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'}</dd></div>
         <div><dt>الطلب</dt><dd>${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}</dd></div>
         <div><dt>الإجمالي</dt><dd>${Number(o.price).toLocaleString('en-US')} ج.م</dd></div>
-        <div class="wide"><dt>الدفع</dt><dd>${o.method === 'cash' ? 'نقدي · يُدفع عند الاستلام' : `${o.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي'} · من <span class="mono" dir="ltr">${esc(o.transfer)}</span>`}</dd></div>
+        <div class="wide"><dt>الدفع</dt><dd>${o.method === 'cash' ? 'نقدي · يُدفع عند الطلب' : `${o.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي'} · من <span class="mono" dir="ltr">${esc(o.transfer)}</span>`}</dd></div>
       </div>
       ${(o.edits && o.edits.length) ? `<div class="edits">
         <b>تعديلات الطالب (${o.edits.length})</b>

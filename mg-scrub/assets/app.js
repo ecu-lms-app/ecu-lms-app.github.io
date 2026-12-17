@@ -45,7 +45,7 @@ $$('.seg').forEach((seg) => {
 
 /* ---------- payment method: the transfer details appear only after a choice ---------- */
 const METHOD_FIELD = {
-  instapay: { label: 'الحساب المحوّل منه', ph: 'رقم موبايل أو إيميل أو يوزرنيم', mode: 'text' },
+  instapay: { label: 'الحساب المحوّل منه', ph: 'رقم هاتف أو بريد إلكتروني أو اسم مستخدم', mode: 'text' },
   wallet: { label: 'رقم المحفظة المحوّل منه', ph: '01xxxxxxxxx', mode: 'numeric' },
 };
 const methodOf = () => { const el = $('input[name="method"]:checked'); return el ? el.value : ''; };
@@ -241,7 +241,7 @@ function validate() {
   const transfer = v('#transfer').replace(/\s/g, '');
   if (method === 'cash') setError('transfer', '');
   else if (method === 'wallet' && !/^01\d{9}$/.test(transfer)) fail('transfer', 'رقم المحفظة يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا');
-  else if (method === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transfer)) fail('transfer', 'يُرجى إدخال رقم موبايل أو إيميل أو يوزرنيم صحيح');
+  else if (method === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transfer)) fail('transfer', 'يُرجى إدخال رقم هاتف أو بريد إلكتروني أو اسم مستخدم صحيح');
   else setError('transfer', '');
 
   if (method === 'cash') setError('image', '');
@@ -364,12 +364,12 @@ const fillReview = () => {
   $('#rvSleeves').textContent = p.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
   const itemText = (it) => `${it.size} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`;
   $('#rvItems').textContent = (p.items && p.items.length ? p.items : [{ size: p.size, sleeves: p.sleeves, labcoat: p.labcoat }]).map(itemText).join('  +  ');
-  const methodLabels = { instapay: 'إنستاباي', wallet: 'محفظة إلكترونية', cash: 'نقدي (عند الاستلام)' };
+  const methodLabels = { instapay: 'إنستاباي', wallet: 'محفظة إلكترونية', cash: 'نقدي (يُدفع عند الطلب)' };
   const methodKeys = { instapay: 'الحساب المحوّل منه', wallet: 'رقم المحفظة المحوّل منه', cash: 'الدفع' };
   $('#rvMethod').textContent = methodLabels[p.method] || '—';
   const rvK = $('#rvTransferK');
   if (rvK) rvK.textContent = methodKeys[p.method] || 'الحساب المحوّل منه';
-  $('#rvTransfer').textContent = p.method === 'cash' ? 'عند الاستلام من الكلية' : (p.transfer || '—');
+  $('#rvTransfer').textContent = p.method === 'cash' ? 'يُدفع نقدًا عند الطلب' : (p.transfer || '—');
   const proofGroup = $('#rvProofGroup');
   if (proofGroup) proofGroup.hidden = p.method === 'cash' || !p.image;
   $('#rvTotal').textContent = currentPrice().toLocaleString('en-US') + ' ج.م';

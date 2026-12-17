@@ -109,7 +109,7 @@
       ['الأكمام', o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام', 'rtl'],
       ['نوع الطلب', o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط', 'rtl'],
       ['الإجمالي', `${Number(o.price).toLocaleString('en-US')} ج.م`, 'rtl'],
-      ['طريقة الدفع', o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : o.method === 'cash' ? 'نقدي · عند الاستلام' : '—', 'rtl'],
+      ['طريقة الدفع', o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : o.method === 'cash' ? 'نقدي · يُدفع عند الطلب' : '—', 'rtl'],
       ...(o.method === 'cash' ? [] : [['الرقم المحوّل منه', o.transfer || '—', 'ltr']]),
       ['رقم الطلب', o.no, 'ltr'],
       ['الرقم المرجعي', o.ref, 'ltr'],

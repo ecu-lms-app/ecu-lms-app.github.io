@@ -96,7 +96,7 @@ function render(data) {
   $('#dPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
   const isCash = o.method === 'cash';
   const dm = document.getElementById('dMethod');
-  if (dm) dm.textContent = isCash ? 'نقدي · عند الاستلام' : o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : '—';
+  if (dm) dm.textContent = isCash ? 'نقدي · يُدفع عند الطلب' : o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : '—';
   const dRow = document.getElementById('dTransferRow');
   if (dRow) dRow.hidden = isCash;
   const dK = document.getElementById('dTransferK');
@@ -357,7 +357,7 @@ function applyEMethod() {
   if (lbl) lbl.textContent = m === 'instapay' ? 'الحساب المحوّل منه' : 'رقم المحفظة المحوّل منه';
   const inp = document.getElementById('eTransfer');
   if (inp) {
-    inp.placeholder = m === 'instapay' ? 'رقم موبايل أو إيميل أو يوزرنيم' : '01xxxxxxxxx';
+    inp.placeholder = m === 'instapay' ? 'رقم هاتف أو بريد إلكتروني أو اسم مستخدم' : '01xxxxxxxxx';
     inp.setAttribute('inputmode', m === 'instapay' ? 'text' : 'numeric');
   }
 }
@@ -486,7 +486,7 @@ $('#editForm').addEventListener('submit', async (ev) => {
     return;
   }
   if (methodV !== 'cash' && methodV === 'instapay' && !/^[A-Za-z0-9@._+-]{4,45}$/.test(transferV)) {
-    toast('يُرجى إدخال رقم موبايل أو إيميل أو يوزرنيم صحيح');
+    toast('يُرجى إدخال رقم هاتف أو بريد إلكتروني أو اسم مستخدم صحيح');
     btn.disabled = false;
     btn.textContent = 'حفظ التعديل';
     return;

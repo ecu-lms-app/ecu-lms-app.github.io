@@ -700,7 +700,7 @@ img { pointer-events: none; }
     <section class="card">
       <header class="card__head">
         <span class="step">03</span>
-        <div><h2>الدفع</h2><p>حوّل المبلغ أو ادفع نقدًا عند الاستلام</p></div>
+        <div><h2>الدفع</h2><p>حوّل المبلغ أو ادفع نقدًا عند الطلب</p></div>
       </header>
       <div class="grid">
         <div class="field" data-field="method">
@@ -729,7 +729,7 @@ img { pointer-events: none; }
 
           <div class="field" data-field="transfer">
             <label for="transfer"><span id="transferLabelText">الحساب المحوّل منه</span> <span class="req">*</span></label>
-            <input class="input" id="transfer" name="transfer" type="text" inputmode="text" maxlength="45" placeholder="رقم موبايل أو إيميل أو يوزرنيم" autocomplete="off">
+            <input class="input" id="transfer" name="transfer" type="text" inputmode="text" maxlength="45" placeholder="رقم هاتف أو بريد إلكتروني أو اسم مستخدم" autocomplete="off">
             <span class="err" data-err role="alert"></span>
           </div>
 
@@ -754,8 +754,8 @@ img { pointer-events: none; }
         <div class="paycash" id="payCashNote" hidden>
           <span class="paycash__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.6"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01"/><path d="M18 14.5v.01"/></svg></span>
           <div>
-            <b>الدفع نقدًا عند الاستلام</b>
-            <span>مش محتاج رقم تحويل ولا صورة إثبات. هتدفع المبلغ وقت استلام الزي من الكلية.</span>
+            <b>الدفع نقدًا عند الطلب</b>
+            <span>تُدفع قيمة الطلب نقدًا وقت تقديم الطلب، ويُؤكَّد الطلب بعد استلام المبلغ. لا يلزم رقم تحويل ولا صورة إثبات.</span>
           </div>
         </div>
       </div>
@@ -879,8 +879,8 @@ img { pointer-events: none; }
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/qr.js?v=11" defer></script>
-<script src="assets/app.js?v=35" defer></script>
+<script src="assets/qr.js?v=12" defer></script>
+<script src="assets/app.js?v=36" defer></script>
 <script src="assets/motion.js?v=3" defer></script>
 <script src="assets/errors.js?v=1" defer></script>
   <script src="assets/nocopy.js?v=1" defer></script>
