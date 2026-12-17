@@ -121,7 +121,7 @@ function applyPlan() {
   const ckLabel = $('#checkoutLabel');
   if (ckLabel) ckLabel.textContent = half ? 'تدفع الآن' : 'الإجمالي';
 }
-$$('input[name="pay_plan"]').forEach((i) => i.addEventListener('change', applyPlan));
+$$('input[name="pay_plan"]').forEach((i) => i.addEventListener('change', () => renderPrice()));
 function renderPrice() {
   const p = currentPrice();
   const split = planSplit();
