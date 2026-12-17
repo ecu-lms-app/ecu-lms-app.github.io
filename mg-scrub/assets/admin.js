@@ -1010,7 +1010,7 @@ async function openInbox(kind) {
            </div>`
         : `<div class="edits__row" style="margin-bottom:10px">
              <b>${esc(KIND_LABEL[it.kind] || 'رسالة')}${it.name ? ' · ' + esc(it.name) : ''}</b>
-             <span>${fmt(it.at)}${it.phone ? ' · <span class="mono" dir="ltr">' + esc(it.phone) + '</span>' : ''}${it.order_no ? ' · <span class="mono" dir="ltr">' + esc(it.order_no) + '</span>' : ''}</span>
+             <span>${fmt(it.at)}${it.phone ? ' · <span class="mono" dir="ltr">' + esc(it.phone) + '</span>' : ''}${it.order_no ? ' · رقم الطلب <span class="mono" dir="ltr">' + esc(it.order_no) + '</span>' : ''}</span>
              <p style="margin:6px 0;line-height:1.8">${esc(it.message)}</p>
              ${it.image_count ? `<button class="btn btn--ghost btn--sm" type="button" data-imgs="${esc(it.id)}">الصور (${it.image_count})</button><div class="fb-thumbs" data-thumbs="${esc(it.id)}"></div>` : ''}
              <button class="btn btn--ghost btn--sm" type="button" data-del="${esc(it.id)}">حذف</button>

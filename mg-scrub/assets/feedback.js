@@ -108,6 +108,7 @@ document.getElementById('fbForm').addEventListener('submit', async (e) => {
         kind,
         name: readField('fbName'),
         phone: readField('fbPhone').replace(/[\s-]/g, ''),
+        order_no: readField('fbOrder').toUpperCase(),
         message: readField('fbMsg'),
         images: shots,
       }),
