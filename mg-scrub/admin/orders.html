@@ -14,7 +14,7 @@
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/base.css?v=1ed7a0">
 <link rel="stylesheet" href="/assets/app.css?v=ce1039">
-<link rel="stylesheet" href="/assets/admin.css?v=6fe41f">
+<link rel="stylesheet" href="/assets/admin.css?v=bb7324">
 
 <link rel="prefetch" href="/admin">
 </head>
@@ -29,11 +29,6 @@
         <button class="iconbtn" id="soundBtn" type="button" aria-label="التنبيه الصوتي" title="التنبيه الصوتي"></button>
         <button class="iconbtn" id="refresh" type="button" aria-label="تحديث" title="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg></button>
       </div>
-    </div>
-
-    <div class="tabs" role="tablist" aria-label="حالة التأكيد">
-      <button class="tab is-on" type="button" role="tab" data-tab="pending">لسه ما اتأكدتش <span class="tab__n" id="tabPendingN">0</span></button>
-      <button class="tab" type="button" role="tab" data-tab="paid">تم تأكيدها <span class="tab__n" id="tabPaidN">0</span></button>
     </div>
 
     <div class="searchrow">
@@ -64,7 +59,6 @@
       <button class="filter" data-filter="unpaid">لم يتم استلام النقود</button>
       <button class="filter" data-filter="delivered">تم التسليم</button>
       <button class="filter" data-filter="undelivered">لم يُسلَّم</button>
-      <button class="filter" id="fOverdue" type="button">متأخرة (٪+24 ساعة)</button>
     </div>
     <div class="filters filters--more">
       <select class="input input--sm" id="fSize" aria-label="المقاس">
@@ -76,8 +70,8 @@
         <option value="1">الفرقة الأولى</option>
         <option value="2">الفرقة الثانية</option>
       </select>
-      <label class="filters__date">من <input class="input input--sm" type="date" id="fFrom"></label>
-      <label class="filters__date">إلى <input class="input input--sm" type="date" id="fTo"></label>
+      <label class="filters__date">من <input class="input input--sm" type="text" inputmode="numeric" maxlength="10" placeholder="يوم/شهر/سنة" id="fFrom" autocomplete="off"></label>
+      <label class="filters__date">إلى <input class="input input--sm" type="text" inputmode="numeric" maxlength="10" placeholder="يوم/شهر/سنة" id="fTo" autocomplete="off"></label>
     </div>
     <div class="summary" id="summary" hidden></div>
     <div class="sheet__actions">
@@ -96,7 +90,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=ee4af2" defer></script>
+<script src="/assets/admin.js?v=05d098" defer></script>
 <script src="/assets/motion.js?v=442451" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>

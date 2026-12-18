@@ -371,6 +371,17 @@ $$('.tab[data-tab]').forEach((t) => {
 });
 /* filters: size, year, date range, overdue */
 const flt = { size: '', year: '', from: '', to: '', overdue: false };
+/* filter dates are typed day/month/year; the API wants ISO dates */
+const dmyToIso = (v) => {
+  const m = String(v || '').trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if (!m) return '';
+  const d = Number(m[1]); const mo = Number(m[2]); let y = Number(m[3]);
+  if (y < 100) y += 2000;
+  if (d < 1 || d > 31 || mo < 1 || mo > 12) return '';
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCDate() !== d || dt.getUTCMonth() !== mo - 1) return '';
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+};
 const applyFilters = () => load(true);
 ['fSize', 'fYear', 'fFrom', 'fTo'].forEach((id) => {
   const el = $('#' + id);
@@ -378,8 +389,8 @@ const applyFilters = () => load(true);
   el.addEventListener('change', () => {
     flt.size = $('#fSize').value;
     flt.year = $('#fYear').value;
-    flt.from = $('#fFrom').value;
-    flt.to = $('#fTo').value;
+    flt.from = dmyToIso($('#fFrom').value);
+    flt.to = dmyToIso($('#fTo').value);
     applyFilters();
   });
 });
@@ -1409,4 +1420,5 @@ $$('.tab[data-s]').forEach((t) => {
   });
 });
 on('#sGo', 'click', runQuickSearch);
+on('#sScan', 'click', () => { if (typeof openScan === 'function') openScan(); });
 on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runQuickSearch(); } });

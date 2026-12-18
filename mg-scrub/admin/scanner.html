@@ -14,7 +14,7 @@
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/base.css?v=1ed7a0">
 <link rel="stylesheet" href="/assets/app.css?v=ce1039">
-<link rel="stylesheet" href="/assets/admin.css?v=6fe41f">
+<link rel="stylesheet" href="/assets/admin.css?v=bb7324">
 
 <link rel="prefetch" href="/admin">
 </head>
@@ -42,9 +42,10 @@
         <button class="tab" type="button" role="tab" data-s="code">الكود الجامعي</button>
         <button class="tab" type="button" role="tab" data-s="ref">الرقم المرجعي</button>
       </div>
-      <div class="search">
+      <div class="search search--scan">
         <input class="input" id="sInput" type="search" placeholder="اكتب رقم الهاتف" autocomplete="off" inputmode="numeric">
         <button class="btn btn--sm" id="sGo" type="button">بحث</button>
+        <button class="btn btn--ghost btn--sm sscan" id="sScan" type="button" aria-label="مسح رمز الطلب" title="مسح رمز الطلب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg></button>
       </div>
       <div class="sbox__res" id="sResult" hidden></div>
     </div>
@@ -104,7 +105,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=ee4af2" defer></script>
+<script src="/assets/admin.js?v=05d098" defer></script>
 <script src="/assets/motion.js?v=442451" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>
