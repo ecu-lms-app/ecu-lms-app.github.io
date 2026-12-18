@@ -267,3 +267,7 @@
   .dash__head .eyebrow { font-size: 11px; }
   .phead__acts .btn--sm { padding: 0 10px; }
 }
+
+/* boot skeleton: shown until the session decision is made */
+#bootSk { padding: 8px 0 0; }
+#bootSk .sk { border-radius: 14px; }

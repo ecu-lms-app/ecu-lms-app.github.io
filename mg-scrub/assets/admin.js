@@ -6,7 +6,27 @@ const on = (sel, ev, fn, opts) => { const el = typeof sel === 'string' ? $(sel) 
 const setText = (sel, v) => { const el = $(sel); if (el) el.textContent = v; };
 const PAGE_NAME = (document.body && document.body.dataset.page) || 'home';
 
-let token = sessionStorage.getItem('mg_admin_token') || '';
+const TOKEN_KEY = 'mg_admin_token';
+const tokenFromHash = () => {
+  try {
+    const m = (location.hash || '').match(/[#&]t=([^&]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  } catch { return ''; }
+};
+const readToken = () => {
+  const h = tokenFromHash();
+  if (h) return h;
+  try { return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+};
+const saveToken = (v) => {
+  try { localStorage.setItem(TOKEN_KEY, v); } catch {}
+  try { sessionStorage.setItem(TOKEN_KEY, v); } catch {}
+};
+const clearToken = () => {
+  try { localStorage.removeItem(TOKEN_KEY); } catch {}
+  try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+};
+let token = readToken();
 const DEVICE = (() => {
   try {
     let d = localStorage.getItem('mg_device_label');
@@ -23,6 +43,16 @@ const DEVICE = (() => {
 })();
 let orders = [];
 let filter = 'all';
+
+/* keep the session on every panel link: some in-app browsers drop web storage between pages */
+function carryToken() {
+  if (!token) return;
+  const suffix = '#t=' + encodeURIComponent(token);
+  document.querySelectorAll('a.sect__row, a.phead__back').forEach((a) => {
+    const base = (a.getAttribute('href') || '').split('#')[0];
+    if (base) a.setAttribute('href', base + suffix);
+  });
+}
 
 const BADGE = {
   pending: { cls: 'badge--pending', label: 'جاري المراجعة' },
@@ -91,27 +121,56 @@ async function api(path, opts = {}) {
     ...opts,
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, 'X-Device': DEVICE, ...(opts.headers || {}) },
   });
-  if (res.status === 401) { logout(true); throw new Error('unauthorized'); }
+  if (res.status === 401) {
+    if (!opts.__retried) {
+      try {
+        const rr = await fetch(API + '/api/admin/refresh', { method: 'POST', headers: { 'X-Device': DEVICE, Authorization: 'Bearer ' + token } });
+        if (rr.ok) {
+          const d = await rr.json();
+          if (d && d.ok && d.token) {
+            token = d.token; saveToken(token);
+            return api(path, { ...opts, __retried: true });
+          }
+        }
+      } catch {}
+    }
+    showSessionEnded();
+    throw new Error('unauthorized');
+  }
   if (res.status === 429) throw new Error('rate_limited');
   return res.json();
 }
 
 /* ---------- auth ---------- */
+function hideBoot() { const b = $('#bootSk'); if (b) b.remove(); }
 function showAuth() {
   const a = $('#authView'); const d = $('#dashView');
+  hideBoot();
   if (a) a.hidden = false;
   if (d) d.hidden = true;
 }
 function showDash() {
   const a = $('#authView'); const d = $('#dashView');
+  hideBoot();
   if (a) a.hidden = true;
   if (d) d.hidden = false;
 }
 function logout(silent) {
   token = '';
-  sessionStorage.removeItem('mg_admin_token');
+  clearToken();
   showAuth();
   if (!silent) toast('تم تسجيل الخروج');
+}
+
+/* no session: go straight to the sign-in form, never a half-empty page */
+function showSessionEnded() {
+  clearToken();
+  token = '';
+  if (location.pathname === '/admin' || location.pathname === '/admin.html') {
+    showAuth();
+  } else {
+    location.replace('/admin');
+  }
 }
 
 on('#loginForm', 'submit', async (e) => {
@@ -136,10 +195,11 @@ on('#loginForm', 'submit', async (e) => {
       return;
     }
     token = data.token;
-    sessionStorage.setItem('mg_admin_token', token);
+    saveToken(token);
     try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
     const pwEl = $('#password'); if (pwEl) pwEl.value = '';
     showDash();
+    carryToken();
     if ($('#orders')) load(); else loadCounters();
   } catch {
     err.textContent = 'تعذّر الاتصال بالخادم.';
@@ -171,7 +231,7 @@ async function refreshToken() {
     const res = await fetch(`${API}/api/admin/refresh`, { method: 'POST', headers: { 'X-Device': DEVICE, Authorization: 'Bearer ' + token } });
     if (res.ok) {
       const d = await res.json();
-      if (d && d.ok && d.token) { token = d.token; sessionStorage.setItem('mg_admin_token', token); }
+      if (d && d.ok && d.token) { token = d.token; saveToken(token); }
     }
   } catch {}
 }
@@ -702,8 +762,11 @@ async function loadCounters() {
   } catch {}
 }
 
+if (tokenFromHash()) { token = tokenFromHash(); saveToken(token); }
+carryToken();
+
 if (!token && PAGE_NAME !== 'home') {
-  location.replace('/admin');
+  showSessionEnded();
 } else if (token) {
   showDash();
   if ($('#orders')) load(); else loadCounters();
@@ -1024,7 +1087,7 @@ setInterval(loadFunnel, 120000);
   const reset = () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      if (sessionStorage.getItem('mg_admin_token')) {
+      if (readToken()) {
         try { toast('تم تسجيل الخروج لعدم النشاط'); } catch {}
         logout(true);
       }
@@ -1093,7 +1156,7 @@ async function openInbox(kind) {
 }
 
 async function refreshInboxCounts() {
-  if (!sessionStorage.getItem('mg_admin_token')) return;
+  if (!readToken()) return;
   try {
     const [f, e] = await Promise.all([api('/api/admin/feedback'), api('/api/admin/errors')]);
     const fc = $('#feedbackCount'); const ec = $('#errorsCount');
@@ -1139,3 +1202,91 @@ const errBtn = $('#errorsBtn');
 if (errBtn) errBtn.addEventListener('click', () => openInbox('errors'));
 refreshInboxCounts();
 setInterval(refreshInboxCounts, 120000);
+
+/* ---------- restore from a backup file ---------- */
+let restoreFile = null;
+async function openRestore(file) {
+  let parsed;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch {
+    toast('الملف غير صالح — لازم يكون ملف نسخة احتياطية JSON');
+    return;
+  }
+  const orders = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.orders) ? parsed.orders : []);
+  if (!orders.length) { toast('الملف لا يحتوي على طلبات'); return; }
+  const valid = orders.filter((o) => o && /^SC-\d{4}-\d{4,5}$/i.test(String(o.no || '')) && o.ref && o.code);
+  const invalid = orders.length - valid.length;
+  if (!valid.length) { toast('مفيش طلبات صالحة في الملف'); return; }
+
+  let existing = new Set();
+  try {
+    const d = await api('/api/admin/orders?limit=200&status=all');
+    existing = new Set((d.orders || []).map((o) => String(o.no).toUpperCase()));
+  } catch {}
+  const overwrite = valid.filter((o) => existing.has(String(o.no).toUpperCase())).map((o) => String(o.no).toUpperCase());
+  const fresh = valid.length - overwrite.length;
+  restoreFile = { orders: valid, images: parsed.images || null };
+
+  sheet.innerHTML = `
+    <div class="sheet__bar"></div>
+    <div class="sheet__head">
+      <h2>استعادة من ملف</h2>
+      <button class="sheet__close" id="closeSheet" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+    </div>
+    <div class="kv">
+      <div><dt>ملف</dt><dd class="mono" dir="ltr">${esc(file.name || 'backup.json')}</dd></div>
+      <div><dt>طلبات في الملف</dt><dd>${valid.length}${invalid ? ` (و${invalid} سطر غير صالح هيُتجاهل)` : ''}</dd></div>
+      <div><dt>هتُضاف جديدة</dt><dd>${fresh}</dd></div>
+      <div><dt>موجودة بالفعل</dt><dd>${overwrite.length}</dd></div>
+      <div><dt>صور تحويل</dt><dd>${parsed.images ? Object.keys(parsed.images).length : 0}</dd></div>
+    </div>
+    ${overwrite.length ? `<p class="sheet__time" style="color:#8a6d00;background:#fff8e1;border-radius:10px;padding:10px 12px">تحذير: ${overwrite.length} طلب موجود بالفعل (${overwrite.slice(0, 6).join(' · ')}${overwrite.length > 6 ? ' …' : ''}). لو شغّلت الاستبدال هترجع لحالتها القديمة اللي في الملف.</p>` : ''}
+    <label class="field" style="display:flex;gap:10px;align-items:center;margin-top:6px">
+      <input type="checkbox" id="rsReplace" ${overwrite.length ? '' : 'disabled'}>
+      <span>استبدال الطلبات الموجودة (بدون كده هتتخطى)</span>
+    </label>
+    <div class="field" style="margin-top:12px">
+      <label for="rsConfirm">اكتب RESTORE للتأكيد</label>
+      <input class="input mono" id="rsConfirm" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="RESTORE">
+    </div>
+    <div class="sheet__actions">
+      <button class="btn" id="rsGo" disabled>تنفيذ الاستعادة</button>
+      <button class="btn btn--ghost" id="rsCancel">إلغاء</button>
+    </div>
+  `;
+  sheetWrap.classList.add('is-on');
+  document.body.style.overflow = 'hidden';
+  $('#closeSheet').addEventListener('click', closeSheet);
+  $('#rsCancel').addEventListener('click', closeSheet);
+  const input = $('#rsConfirm');
+  const go = $('#rsGo');
+  input.addEventListener('input', () => { go.disabled = input.value.trim().toUpperCase() !== 'RESTORE'; });
+  go.addEventListener('click', async () => {
+    if (input.value.trim().toUpperCase() !== 'RESTORE') return;
+    const replace = !!($('#rsReplace') && $('#rsReplace').checked);
+    go.disabled = true;
+    go.setAttribute('aria-busy', 'true');
+    try {
+      const r = await api('/api/admin/restore', {
+        method: 'POST',
+        body: JSON.stringify({ confirm: 'RESTORE', orders: restoreFile.orders, images: restoreFile.images, replace }),
+      });
+      toast(`تم · إضافة ${r.added || 0} · استبدال ${r.replaced || 0} · تخطي ${r.skipped || 0}`);
+      closeSheet();
+      if ($('#orders')) load(true);
+    } catch {
+      toast('تعذّرت الاستعادة');
+    } finally {
+      go.disabled = false;
+      go.removeAttribute('aria-busy');
+    }
+  });
+}
+
+on('#restoreBtn', 'click', () => { const f = $('#restoreFile'); if (f) f.click(); });
+on('#restoreFile', 'change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (f) openRestore(f);
+  e.target.value = '';
+});

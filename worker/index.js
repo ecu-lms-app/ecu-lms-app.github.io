@@ -3355,9 +3355,9 @@ var src_default = {
       }
       if (path === "/api/admin/login" && method === "POST") {
         const ip = clientIp(request);
-        const rl = await doCall(env, "rate", { key: "login:ip:" + ip, max: 8, windowMs: 9e5 });
+        const rl = await doCall(env, "rate", { key: "login:ip:" + ip, max: 6, windowMs: 6e4 });
         if (!rl.allowed) return json({ ok: false, error: "locked", retry_after: rl.retryAfter }, 429, origin);
-        const rlAll = await doCall(env, "rate", { key: "login:all", max: 120, windowMs: 9e5, peek: true });
+        const rlAll = await doCall(env, "rate", { key: "login:all", max: 300, windowMs: 9e5, peek: true });
         if (!rlAll.allowed) return json({ ok: false, error: "locked", retry_after: rlAll.retryAfter }, 429, origin);
         let body;
         try {
@@ -3376,7 +3376,7 @@ var src_default = {
           } catch {}
         }
         if (!safeEqual(hash, cred.credential.hash)) {
-          try { await doCall(env, "rate", { key: "login:all", max: 120, windowMs: 9e5 }); } catch {}
+          try { await doCall(env, "rate", { key: "login:all", max: 300, windowMs: 9e5 }); } catch {}
           try { await doCall(env, "auditAdd", { entry: { at: new Date().toISOString(), by: S(request.headers.get("X-Device")).slice(0, 40) || "admin", action: "login_failed" } }); } catch {}
           return json({ ok: false, error: "bad_password" }, 401, origin);
         }
@@ -3515,7 +3515,9 @@ var src_default = {
         }
         if (path === "/api/admin/errors" && method === "GET") {
           const out = await doCall(env, "listErrors", {});
-          return json({ ok: true, items: out.items || [] }, 200, origin);
+          // opaque cross-origin "Script error." reports carry no usable detail: keep them out of the panel
+          const items = (out.items || []).filter((e) => !/^\s*script error\.?\s*$/i.test(String(e && e.message || "")));
+          return json({ ok: true, items, hidden: (out.items || []).length - items.length }, 200, origin);
         }
         if (path.match(/^\/api\/admin\/errors\/[A-Za-z0-9_-]+$/) && method === "DELETE") {
           await doCall(env, "delError", { id: path.split("/").pop() });
