@@ -205,6 +205,8 @@ function showDash() {
 function logout(silent) {
   token = '';
   clearToken();
+  /* sub-pages have no sign-in form of their own: go back to the panel entrance */
+  if (!$('#dashView') && !$('#authView')) { location.replace('/admin'); return; }
   showAuth();
   if (!silent) toast('تم تسجيل الخروج');
 }

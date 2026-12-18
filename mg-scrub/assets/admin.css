@@ -347,7 +347,13 @@
 
 /* refresh buttons spin while a reload is in flight */
 @keyframes mgspin { to { transform: rotate(360deg); } }
-.iconbtn.is-busy svg, .btn.is-busy svg { animation: mgspin .8s linear infinite; }
+.iconbtn.is-busy svg, .btn.is-busy svg {
+  animation: mgspin .8s linear infinite;
+  transform-box: fill-box;      /* spin around the glyph, not the viewBox corner */
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.btn--icon.is-busy, .iconbtn.is-busy { overflow: hidden; }
 
 /* login page fits one screen on 390x844 */
 body:has(#authView:not([hidden])) .foot { padding: 6px 0 max(4px, env(safe-area-inset-bottom)); }
@@ -379,3 +385,6 @@ body:has(#authView:not([hidden])) .auth__card .field { margin-top: 0; }
 .delivrow__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; }
 .delivrow__meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--muted); margin-top: 3px; }
 .delivrow__meta .mono { direction: ltr; font-family: ui-monospace, monospace; color: var(--ink); }
+
+/* icon-only buttons: spin the icon itself, never add the text-button spinner */
+.btn--icon[aria-busy="true"]::after, .iconbtn[aria-busy="true"]::after { content: none; display: none; }
