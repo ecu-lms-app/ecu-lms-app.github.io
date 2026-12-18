@@ -223,7 +223,7 @@ on('#loginForm', 'submit', async (e) => {
     const pwEl = $('#password'); if (pwEl) pwEl.value = '';
     showDash();
     carryToken();
-    if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else loadCounters();
+    if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else loadCounters();
     try { refreshInboxCounts(); } catch {}
     try { loadFunnel(); } catch {}
   } catch {
@@ -442,6 +442,7 @@ if (soundBtn) {
     soundBtn.innerHTML = on()
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg>';
+    soundBtn.insertAdjacentHTML('beforeend', `<span style="margin-inline-start:8px">${on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول'}</span>`);
     soundBtn.classList.toggle('is-on', on());
     soundBtn.setAttribute('aria-label', on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول');
     soundBtn.setAttribute('title', on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول');
@@ -463,7 +464,7 @@ function maybeSound(list) {
   lastPendingSound = pendingNow;
 }
 
-on('#refresh', 'click', () => { if ($('#orders')) load(true); else if ($('#deliveredList')) loadDelivered(); else loadCounters(); });
+on('#refresh', 'click', () => { if ($('#orders')) load(true); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else loadCounters(); });
 on('#more', 'click', () => load(false));
 on('#search', 'input', (e) => {
   clearTimeout(searchTimer);
@@ -843,6 +844,36 @@ async function openSheet(no) {
   }
 }
 
+/* ---------- store errors page ---------- */
+async function loadErrors() {
+  const box = $('#errorsList');
+  if (!box) return;
+  box.innerHTML = '<div class="sk" style="height:80px"></div><div class="sk" style="height:80px"></div>';
+  try {
+    const data = await api('/api/admin/errors');
+    const items = data.items || [];
+    setText('#errorsPageCount', items.length ? items.length + ' خطأ مسجّل' : 'مفيش أخطاء مسجّلة');
+    const ec = $('#errorsCount'); if (ec) ec.textContent = items.length ? '(' + items.length + ')' : '';
+    if (!items.length) { box.innerHTML = '<div class="empty">مفيش أخطاء مسجّلة</div>'; return; }
+    box.innerHTML = '';
+    items.forEach((it) => {
+      const el = document.createElement('div');
+      el.className = 'edits__row';
+      el.style.marginBottom = '10px';
+      el.innerHTML = `<b class="mono" dir="ltr">${esc(it.message || '')}</b>
+        <span dir="ltr" style="display:block">${fmtDay(it.at)} ${fmtClock(it.at)} · ${esc(it.path || '')}${it.method ? ' · ' + esc(it.method) : ''}${it.where ? ' · ' + esc(it.where) : ''}</span>
+        ${it.detail ? `<p style="margin:4px 0;color:#666;font-size:12px;white-space:pre-wrap;direction:ltr;text-align:left">${esc(String(it.detail).slice(0, 300))}</p>` : ''}
+        <button class="btn btn--ghost btn--sm" type="button" style="width:auto;margin-top:6px">حذف</button>`;
+      el.querySelector('button').addEventListener('click', async (ev) => {
+        const b = ev.currentTarget; b.disabled = true;
+        try { await api('/api/admin/errors/' + encodeURIComponent(it.id), { method: 'DELETE' }); toast('حُذف'); loadErrors(); refreshInboxCounts(); }
+        catch { toast('تعذّر الحذف'); b.disabled = false; }
+      });
+      box.appendChild(el);
+    });
+  } catch { box.innerHTML = '<div class="empty">تعذّر تحميل الأخطاء</div>'; }
+}
+
 /* ---------- delivered orders list (newest order number on top) ---------- */
 const noNum = (no) => { const m = String(no || '').match(/(\d+)\s*$/); return m ? Number(m[1]) : 0; };
 async function loadDelivered() {
@@ -908,7 +939,7 @@ if (!token && PAGE_NAME !== 'home') {
   showSessionEnded();
 } else if (token) {
   showDash();
-  if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else loadCounters();
+  if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else loadCounters();
   refreshInboxCounts();
 } else {
   showAuth();
@@ -1303,7 +1334,7 @@ async function refreshInboxCounts() {
     const fc = $('#feedbackCount'); const ec = $('#errorsCount');
     if (fc) fc.textContent = (f.items || []).length ? '(' + f.items.length + ')' : '';
     if (ec) ec.textContent = (e.items || []).length ? '(' + e.items.length + ')' : '';
-    const n = (f.items || []).length + (e.items || []).length;
+    const n = (f.items || []).length;
     setText('#sectMsgs', n ? n + ' جديد' : '');
   } catch {}
 }
@@ -1339,8 +1370,6 @@ if (auditBtn) auditBtn.addEventListener('click', openAudit);
 
 const fbBtn = $('#feedbackBtn');
 if (fbBtn) fbBtn.addEventListener('click', () => openInbox('feedback'));
-const errBtn = $('#errorsBtn');
-if (errBtn) errBtn.addEventListener('click', () => openInbox('errors'));
 refreshInboxCounts();
 setInterval(refreshInboxCounts, 120000);
 
