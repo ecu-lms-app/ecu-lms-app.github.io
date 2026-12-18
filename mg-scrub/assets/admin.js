@@ -1420,5 +1420,4 @@ $$('.tab[data-s]').forEach((t) => {
   });
 });
 on('#sGo', 'click', runQuickSearch);
-on('#sScan', 'click', () => { if (typeof openScan === 'function') openScan(); });
 on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runQuickSearch(); } });
