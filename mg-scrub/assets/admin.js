@@ -42,7 +42,13 @@ const DEVICE = (() => {
   } catch { return 'admin'; }
 })();
 let orders = [];
-let filter = 'pending';
+let filter = (() => {
+  try {
+    const t = new URLSearchParams(location.search).get('tab');
+    if (t === 'paid' || t === 'pending' || t === 'unpaid' || t === 'delivered' || t === 'undelivered' || t === 'all') return t;
+  } catch {}
+  return 'pending';
+})();
 
 /* keep the session on every panel link: some in-app browsers drop web storage between pages */
 function carryToken() {
@@ -201,6 +207,8 @@ on('#loginForm', 'submit', async (e) => {
     showDash();
     carryToken();
     if ($('#orders')) load(); else loadCounters();
+    try { refreshInboxCounts(); } catch {}
+    try { loadFunnel(); } catch {}
   } catch {
     err.textContent = 'تعذّر الاتصال بالخادم.';
   } finally {
@@ -305,7 +313,8 @@ function render() {
   setText('#stPaid', counters.paid || 0);
   setText('#stUnpaid', counters.unpaid || 0);
   setText('#stTotal', counters.all || 0);
-  setText('#sectPending', counters.pending ? counters.pending + ' طلب' : '');
+  setText('#sectPending', (counters.pending || 0) + ' طلب');
+  setText('#sectPaid', (counters.paid || 0) + ' طلب');
   setText('#tabPendingN', counters.pending || 0);
   setText('#tabPaidN', counters.paid || 0);
   $$('.tab[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === filter));
@@ -770,11 +779,12 @@ async function loadCounters() {
     setText('#stPaid', counters.paid || 0);
     setText('#stUnpaid', counters.unpaid || 0);
     setText('#stTotal', counters.all || 0);
-    setText('#sectPending', counters.pending ? counters.pending + ' طلب' : '');
+    setText('#sectPending', (counters.pending || 0) + ' طلب');
     setText('#tabPendingN', counters.pending || 0);
     setText('#tabPaidN', counters.paid || 0);
     $$('.tab[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === filter));
     setText('#sectUnpaid', counters.unpaid ? counters.unpaid + ' طلب' : '');
+    setText('#sectPaid', (counters.paid || 0) + ' طلب');
     setText('#lastSync', 'آخر تحديث · ' + fmt(new Date().toISOString()));
   } catch {}
 }
@@ -1094,8 +1104,10 @@ async function loadFunnel() {
     el.textContent = '—';
   }
 }
-loadFunnel();
-setInterval(loadFunnel, 120000);
+if ($('#stFunnel')) {
+  loadFunnel();
+  setInterval(loadFunnel, 120000);
+}
 
 /* ---------- sign out after a period with no activity ---------- */
 (() => {

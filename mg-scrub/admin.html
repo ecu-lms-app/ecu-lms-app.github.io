@@ -58,24 +58,28 @@
       <div class="stat stat--paid"><div class="k">تم التأكد من الدفع</div><div class="v" id="stPaid">0</div></div>
       <div class="stat stat--unpaid"><div class="k">لم يتم استلام النقود</div><div class="v" id="stUnpaid">0</div></div>
       <div class="stat"><div class="k">الإجمالي</div><div class="v" id="stTotal">0</div></div>
-      <div class="stat stat--total" style="grid-column:1/-1"><div class="k">آخر 7 أيام</div><div class="v" id="stFunnel" style="font-size:14px;font-weight:700">—</div></div>
     </div>
 
     <nav class="sect" aria-label="أقسام اللوحة">
-  <a class="sect__row" href="/admin/orders">
+  <a class="sect__row" href="/admin/orders?tab=pending">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15L12 17l-7.5 3V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M9 8h6"/></svg>
-    <span><b>الطلبات</b><i>القائمة، البحث، الفلاتر، تغيير الحالة والتسليم</i></span>
+    <span><b>طلبات لسه ما اتأكدتش</b><i>الطلبات الجديدة اللي محتاجة مراجعة وتأكيد الدفع</i></span>
     <span class="sect__n" id="sectPending"></span>
+  </a>
+  <a class="sect__row" href="/admin/orders?tab=paid">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15L12 17l-7.5 3V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M9 8h6"/></svg>
+    <span><b>طلبات تم تأكيدها</b><i>الطلبات المؤكدة، التسليم وتغيير الحالة</i></span>
+    <span class="sect__n" id="sectPaid"></span>
+  </a>
+  <a class="sect__row" href="/admin/scanner">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8L12 12.5 20.5 8"/><path d="M12 12.5v8"/><path d="M8.2 15.6l1.9 1.9 3.4-3.8"/></svg>
+    <span><b>قسم التسليمات</b><i>تسليم الزي للطلاب بالمسح أو بالبحث السريع</i></span>
+    
   </a>
   <a class="sect__row" href="/admin/messages">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 4z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4"/></svg>
     <span><b>الرسائل والبلاغات</b><i>رسائل الطلاب، أخطاء المتجر، البلاغات</i></span>
     <span class="sect__n" id="sectMsgs"></span>
-  </a>
-  <a class="sect__row" href="/admin/scanner">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M4 12h16"/></svg>
-    <span><b>مسح رمز الطلب</b><i>تسليم الزي في الكلية بالكاميرا أو بالبحث</i></span>
-    
   </a>
   <a class="sect__row" href="/admin/tools">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5a4 4 0 0 0 5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></svg>
@@ -101,7 +105,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=1bb200" defer></script>
+<script src="/assets/admin.js?v=122d91" defer></script>
 <script src="/assets/motion.js?v=442451" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>
