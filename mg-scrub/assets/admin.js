@@ -820,12 +820,13 @@ async function openSheet(no) {
     const bPending = $('#setPending');
     const bReady = $('#setReady');
     if (bReady) bReady.addEventListener('click', () => setStatus('ready', 'أُعلن أن الطلب جاهز للاستلام'));
-    if (bPaid) bPaid.addEventListener('click', () => setStatus('paid', 'تم التأكد من استلام الدفع'));
+    if (bPaid) bPaid.addEventListener('click', () => { if (!confirm(`تأكيد استلام الدفع للطلب ${o.no}؟`)) return; setStatus('paid', 'تم التأكد من استلام الدفع'); });
     if (bUnpaid) bUnpaid.addEventListener('click', () => setStatus('unpaid', 'سُجّل أن النقود لم تُستلم'));
     if (bPending) bPending.addEventListener('click', () => setStatus('pending', 'أُعيد الطلب إلى جاري المراجعة'));
     const bDeliver = $('#toggleDeliver');
     if (bDeliver) bDeliver.addEventListener('click', async () => {
       const wantDelivered = !o.delivered_at;
+      if (wantDelivered && !confirm(`تسجيل تسليم الطلب ${o.no}؟ هيظهر في «الطلبات التي تم تسليمها».`)) return;
       bDeliver.disabled = true;
       bDeliver.textContent = 'جارٍ الحفظ…';
       try {
@@ -1351,7 +1352,8 @@ async function openInbox(kind) {
       b.disabled = true;
       try {
         const r = await api('/api/admin/feedback/' + encodeURIComponent(id) + '/images');
-        box.innerHTML = (r.images || []).map((src, i) => `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="صورة ${i + 1}"></a>`).join('');
+        const safe = (u) => { const v = String(u || ''); return /^data:image\//i.test(v) || /^https:\/\/ecu-scrubs-api\.ecu-lms\.workers\.dev\//.test(v) ? v : ''; };
+        box.innerHTML = (r.images || []).map(safe).filter(Boolean).map((src, i) => `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="صورة ${i + 1}"></a>`).join('');
         box.dataset.loaded = '1';
         b.hidden = true;
       } catch { toast('تعذّر تحميل الصور'); b.disabled = false; }

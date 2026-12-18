@@ -16,7 +16,7 @@
       caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
     }
     if (hard) {
-      try { localStorage.setItem('mg_build', '2026-12-19 01:28'); } catch (e) {}
+      try { localStorage.setItem('mg_build', '2026-12-19 01:36'); } catch (e) {}
       var u = location.pathname + location.hash;
       if (!window.__resetDone) { window.__resetDone = 1; setTimeout(function () { location.replace(u); }, 250); }
     }
@@ -50,7 +50,7 @@
       <button class="btn btn--ghost btn--wide" id="soundBtn" type="button">تنبيه صوتي</button>
       <button class="btn btn--ghost btn--wide" id="logout" type="button">خروج من هذا الجهاز</button>
       <button class="btn btn--ghost btn--wide" id="logoutAll" type="button">خروج من كل الأجهزة</button>
-      <p class="hint">الجلسة تُغلق تلقائيًا بعد 12 ساعة بدون استخدام.<br><span style="font-size:11px;color:var(--muted)">نسخة اللوحة: 2026-12-19 01:28</span></p>
+      <p class="hint">الجلسة تُغلق تلقائيًا بعد 12 ساعة بدون استخدام.<br><span style="font-size:11px;color:var(--muted)">نسخة اللوحة: 2026-12-19 01:36</span></p>
     </div>
   </div>
 </section>
@@ -65,7 +65,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=5cfedd" defer></script>
+<script src="/assets/admin.js?v=175452" defer></script>
 <script src="/assets/motion.js?v=442451" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>
