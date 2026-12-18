@@ -121,6 +121,17 @@ const fmtDay = (iso) => {
   try { return new Date(iso).toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric' }); }
   catch { return ''; }
 };
+const fmtClock = (iso) => {
+  if (!iso) return '';
+  try { return new Date(iso).toLocaleTimeString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }); }
+  catch { return ''; }
+};
+const setSync = (iso) => {
+  const el = $('#lastSync');
+  if (!el) return;
+  const d = fmtDay(iso), t = fmtClock(iso);
+  el.innerHTML = d ? `<span>${d}</span><span>${t}</span>` : '';
+};
 
 const fmt = (iso) => {
   if (!iso) return '—';
@@ -274,7 +285,7 @@ async function load(reset = true) {
     counters = data.counters || {};
     maybeSound(data.orders || []);
     if (typeof refreshInboxCounts === 'function' && Date.now() - badgeAt > 60000) { badgeAt = Date.now(); refreshInboxCounts(); refreshReportsCount(); }
-    setText('#lastSync', fmtDay(new Date().toISOString()));
+    setSync(new Date().toISOString());
     render();
     const more = $('#more');
     if (more) more.hidden = orders.length >= total;
@@ -847,7 +858,7 @@ async function loadCounters() {
     $$('.tab[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === filter));
     setText('#sectUnpaid', counters.unpaid ? counters.unpaid + ' طلب' : '');
     setText('#sectPaid', (counters.paid || 0) + ' طلب');
-    setText('#lastSync', fmtDay(new Date().toISOString()));
+    setSync(new Date().toISOString());
   } catch {}
 }
 
