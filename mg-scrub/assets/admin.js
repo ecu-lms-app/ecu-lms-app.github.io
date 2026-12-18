@@ -223,7 +223,7 @@ on('#loginForm', 'submit', async (e) => {
     const pwEl = $('#password'); if (pwEl) pwEl.value = '';
     showDash();
     carryToken();
-    if ($('#orders')) load(); else loadCounters();
+    if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else loadCounters();
     try { refreshInboxCounts(); } catch {}
     try { loadFunnel(); } catch {}
   } catch {
@@ -463,7 +463,7 @@ function maybeSound(list) {
   lastPendingSound = pendingNow;
 }
 
-on('#refresh', 'click', () => { if ($('#orders')) load(true); else loadCounters(); });
+on('#refresh', 'click', () => { if ($('#orders')) load(true); else if ($('#deliveredList')) loadDelivered(); else loadCounters(); });
 on('#more', 'click', () => load(false));
 on('#search', 'input', (e) => {
   clearTimeout(searchTimer);
@@ -843,6 +843,44 @@ async function openSheet(no) {
   }
 }
 
+/* ---------- delivered orders list (newest order number on top) ---------- */
+const noNum = (no) => { const m = String(no || '').match(/(\d+)\s*$/); return m ? Number(m[1]) : 0; };
+async function loadDelivered() {
+  const box = $('#deliveredList');
+  if (!box) return;
+  box.innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  try {
+    const d = await api('/api/admin/orders?status=delivered&all=1');
+    const list = (d.orders || []).slice().sort((a, b) => noNum(b.no) - noNum(a.no));
+    const n = list.length || Number(d.total || 0);
+    setText('#delivCount', n ? `${n} طلب تم تسليمه` : '');
+    setText('#sectDelivered', n ? n + ' طلب' : '');
+    if (!list.length) { box.innerHTML = '<div class="empty">لسه مفيش طلبات اتسلّمت</div>'; return; }
+    box.innerHTML = '';
+    list.forEach((o) => {
+      const el = document.createElement('button');
+      el.className = 'order';
+      el.type = 'button';
+      el.innerHTML = `
+        <span class="order__main">
+          <span class="order__name">${esc(o.name)}</span>
+          <span class="order__meta">${esc(o.size)} · ${o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'} · سُلّم ${fmtDay(o.delivered_at)}</span>
+        </span>
+        <span class="order__side">
+          <span class="order__no">${esc(o.no)}</span>
+          <span class="order__price">${Number(o.price).toLocaleString('en-US')} ج.م</span>
+        </span>
+        <span class="order__badges"><span class="badge badge--delivered">تم التسليم</span></span>
+      `;
+      el.addEventListener('click', () => openSheet(o.no));
+      box.appendChild(el);
+    });
+  } catch (err) {
+    if (String(err && err.message) === 'unauthorized') return;
+    box.innerHTML = '<div class="empty">تعذّر تحميل القائمة</div>';
+  }
+}
+
 /* ---------- boot ---------- */
 async function loadCounters() {
   try {
@@ -858,6 +896,7 @@ async function loadCounters() {
     $$('.tab[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === filter));
     setText('#sectUnpaid', counters.unpaid ? counters.unpaid + ' طلب' : '');
     setText('#sectPaid', (counters.paid || 0) + ' طلب');
+    setText('#sectDelivered', counters.delivered ? counters.delivered + ' طلب' : '');
     setSync(new Date().toISOString());
   } catch {}
 }
@@ -869,7 +908,7 @@ if (!token && PAGE_NAME !== 'home') {
   showSessionEnded();
 } else if (token) {
   showDash();
-  if ($('#orders')) load(); else loadCounters();
+  if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else loadCounters();
   refreshInboxCounts();
 } else {
   showAuth();

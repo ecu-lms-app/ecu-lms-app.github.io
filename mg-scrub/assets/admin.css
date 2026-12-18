@@ -255,6 +255,7 @@
 .phead { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: nowrap; }
 .dash__head { flex-wrap: nowrap; }
 .dash__head > div:first-child { min-width: 0; }
+.listnote { margin: -6px 2px 12px; font-size: 12.5px; color: var(--muted); }
 .phead h1 { font-size: 19px; margin: 0; font-weight: 800; }
 .phead__back {
   display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
