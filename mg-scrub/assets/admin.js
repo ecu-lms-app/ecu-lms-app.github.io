@@ -468,7 +468,9 @@ if (soundBtn) {
     soundBtn.innerHTML = on()
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg>';
-    soundBtn.insertAdjacentHTML('beforeend', `<span style="margin-inline-start:8px">${on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول'}</span>`);
+    if (!soundBtn.classList.contains('iconbtn')) {
+      soundBtn.insertAdjacentHTML('beforeend', `<span style="margin-inline-start:8px">${on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول'}</span>`);
+    }
     soundBtn.classList.toggle('is-on', on());
     soundBtn.setAttribute('aria-label', on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول');
     soundBtn.setAttribute('title', on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول');
