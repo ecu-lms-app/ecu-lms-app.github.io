@@ -42,7 +42,7 @@ const DEVICE = (() => {
   } catch { return 'admin'; }
 })();
 let orders = [];
-let filter = 'all';
+let filter = 'pending';
 
 /* keep the session on every panel link: some in-app browsers drop web storage between pages */
 function carryToken() {
@@ -306,6 +306,9 @@ function render() {
   setText('#stUnpaid', counters.unpaid || 0);
   setText('#stTotal', counters.all || 0);
   setText('#sectPending', counters.pending ? counters.pending + ' طلب' : '');
+  setText('#tabPendingN', counters.pending || 0);
+  setText('#tabPaidN', counters.paid || 0);
+  $$('.tab[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === filter));
 
   const box = $('#orders');
   if (!box) return;
@@ -340,7 +343,18 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 $$('.filter[data-filter]').forEach((b) => {
   b.addEventListener('click', () => {
     $$('.filter[data-filter]').forEach((x) => x.classList.toggle('is-on', x === b));
+    $$('.tab[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === b.dataset.filter));
     filter = b.dataset.filter;
+    load(true);
+  });
+});
+
+/* two tabs on the orders page: not confirmed yet / confirmed */
+$$('.tab[data-tab]').forEach((t) => {
+  t.addEventListener('click', () => {
+    $$('.tab[data-tab]').forEach((x) => x.classList.toggle('is-on', x === t));
+    $$('.filter[data-filter]').forEach((x) => x.classList.remove('is-on'));
+    filter = t.dataset.tab;
     load(true);
   });
 });
@@ -757,6 +771,9 @@ async function loadCounters() {
     setText('#stUnpaid', counters.unpaid || 0);
     setText('#stTotal', counters.all || 0);
     setText('#sectPending', counters.pending ? counters.pending + ' طلب' : '');
+    setText('#tabPendingN', counters.pending || 0);
+    setText('#tabPaidN', counters.paid || 0);
+    $$('.tab[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === filter));
     setText('#sectUnpaid', counters.unpaid ? counters.unpaid + ' طلب' : '');
     setText('#lastSync', 'آخر تحديث · ' + fmt(new Date().toISOString()));
   } catch {}
@@ -1290,3 +1307,49 @@ on('#restoreFile', 'change', (e) => {
   if (f) openRestore(f);
   e.target.value = '';
 });
+
+/* ---------- scanner page: quick search by phone / order no / code / ref ---------- */
+const S_FIELDS = {
+  phone: { ph: 'اكتب رقم الهاتف', mode: 'tel' },
+  no: { ph: 'SC-2026-0001', mode: 'text' },
+  code: { ph: 'الكود الجامعي', mode: 'numeric' },
+  ref: { ph: 'الرقم المرجعي', mode: 'text' },
+};
+let sField = 'phone';
+async function runQuickSearch() {
+  const input = $('#sInput');
+  const host = $('#sResult');
+  if (!input || !host) return;
+  const v = input.value.trim();
+  if (!v) { input.focus(); return; }
+  host.hidden = false;
+  host.innerHTML = '<div class="sk" style="height:96px"></div>';
+  try {
+    const d = await api('/api/admin/orders?q=' + encodeURIComponent(v) + '&limit=50&status=all');
+    const norm = (x) => String(x == null ? '' : x).trim().toLowerCase();
+    const hit = (d.orders || []).find((o) => norm(o[sField]) === norm(v));
+    if (!hit) {
+      host.innerHTML = '<div class="empty">لا يوجد طلب</div>';
+      return;
+    }
+    orderCard(hit, host);
+  } catch {
+    host.innerHTML = '<div class="empty">تعذّر البحث</div>';
+  }
+}
+$$('.tab[data-s]').forEach((t) => {
+  t.addEventListener('click', () => {
+    $$('.tab[data-s]').forEach((x) => x.classList.toggle('is-on', x === t));
+    sField = t.dataset.s;
+    const input = $('#sInput');
+    if (input) {
+      input.placeholder = S_FIELDS[sField] ? S_FIELDS[sField].ph : '';
+      input.setAttribute('inputmode', S_FIELDS[sField] && S_FIELDS[sField].mode === 'numeric' ? 'numeric' : 'text');
+      input.value = '';
+      input.focus();
+    }
+    const host = $('#sResult'); if (host) { host.hidden = true; host.innerHTML = ''; }
+  });
+});
+on('#sGo', 'click', runQuickSearch);
+on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runQuickSearch(); } });

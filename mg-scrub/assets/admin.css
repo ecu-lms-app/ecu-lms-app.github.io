@@ -271,3 +271,18 @@
 /* boot skeleton: shown until the session decision is made */
 #bootSk { padding: 8px 0 0; }
 #bootSk .sk { border-radius: 14px; }
+
+/* orders page: two tabs */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f1f1; border-radius: 14px; padding: 5px; margin-bottom: 10px; }
+.tab { border: 0; background: transparent; border-radius: 10px; min-height: 46px; font: inherit; font-weight: 800; font-size: 13.5px; color: var(--ink-2); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; }
+.tab.is-on { background: #fff; color: var(--red); box-shadow: 0 6px 16px -12px rgba(0,0,0,0.5); }
+.tab__n { font-size: 12px; font-weight: 800; background: rgba(204,0,0,0.08); color: var(--red); border-radius: 999px; padding: 2px 8px; min-width: 22px; text-align: center; }
+.tab.is-on .tab__n { background: var(--red); color: #fff; }
+
+/* scanner page: quick search block */
+.sbox { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-top: 12px; display: grid; gap: 10px; }
+.sbox__t { font-size: 14.5px; font-weight: 800; }
+.tabs--4 { grid-template-columns: repeat(4, 1fr); margin-bottom: 0; }
+.tabs--4 .tab { font-size: 11.5px; min-height: 42px; padding: 0 4px; }
+.sbox .search { margin: 0; }
+.sbox__res { margin-top: 2px; }
