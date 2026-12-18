@@ -13,23 +13,46 @@ const tokenFromHash = () => {
     return m ? decodeURIComponent(m[1]) : '';
   } catch { return ''; }
 };
+const readCookie = () => {
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)mg_t=([^;]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  } catch { return ''; }
+};
 const readToken = () => {
   const h = tokenFromHash();
   if (h) return h;
-  try { return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+  try {
+    const v = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || '';
+    if (v) return v;
+  } catch {}
+  return readCookie();
 };
 const saveToken = (v) => {
   try { localStorage.setItem(TOKEN_KEY, v); } catch {}
   try { sessionStorage.setItem(TOKEN_KEY, v); } catch {}
+  /* a cookie survives reloads in in-app browsers that drop web storage */
+  try { document.cookie = 'mg_t=' + encodeURIComponent(v) + '; path=/; max-age=43200; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch {}
 };
 const clearToken = () => {
   try { localStorage.removeItem(TOKEN_KEY); } catch {}
   try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+  try { document.cookie = 'mg_t=; path=/; max-age=0; SameSite=Lax'; } catch {}
 };
 let token = readToken();
+const readCookieVal = (name) => {
+  try {
+    const m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  } catch { return ''; }
+};
+const setCookieVal = (name, v, days) => {
+  try { document.cookie = name + '=' + encodeURIComponent(v) + '; path=/; max-age=' + (days * 86400) + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch {}
+};
 const DEVICE = (() => {
   try {
-    let d = localStorage.getItem('mg_device_label');
+    let d = localStorage.getItem('mg_device_label') || readCookieVal('mg_d');
+    if (d) { setCookieVal('mg_d', d, 400); return d; }
     if (!d) {
       const ua = navigator.userAgent;
       const br = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
@@ -37,6 +60,7 @@ const DEVICE = (() => {
       d = `${br}/${os}/${Math.random().toString(36).slice(2, 6)}`;
       localStorage.setItem('mg_device_label', d);
       localStorage.setItem('mg_device', d);
+      setCookieVal('mg_d', d, 400);
     }
     return d;
   } catch { return 'admin'; }
@@ -248,9 +272,9 @@ let searchTimer = null;
 let badgeAt = 0;
 
 let tokenAt = 0;
-async function refreshToken() {
+async function refreshToken(force) {
   if (!token) return;
-  if (Date.now() - tokenAt < 10 * 60 * 1000) return;
+  if (!force && Date.now() - tokenAt < 10 * 60 * 1000) return;
   tokenAt = Date.now();
   try {
     const res = await fetch(`${API}/api/admin/refresh`, { method: 'POST', headers: { 'X-Device': DEVICE, Authorization: 'Bearer ' + token } });
@@ -260,6 +284,8 @@ async function refreshToken() {
     }
   } catch {}
 }
+/* keep the session alive while a page stays open */
+setInterval(() => { if (token && !document.hidden) refreshToken(true); }, 5 * 60 * 1000);
 async function load(reset = true) {
   refreshToken();
   const box = $('#orders');
@@ -464,7 +490,23 @@ function maybeSound(list) {
   lastPendingSound = pendingNow;
 }
 
-on('#refresh', 'click', () => { if ($('#orders')) load(true); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else loadCounters(); });
+async function refreshCurrent(btn) {
+  if (btn) { btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true'); }
+  try {
+    await refreshToken(true);
+    if ($('#orders')) await load(true);
+    else if ($('#deliveredList')) await loadDelivered();
+    else if ($('#errorsList')) await loadErrors();
+    else await loadCounters();
+    setSync(new Date().toISOString());
+    toast('تم التحديث');
+  } catch {
+    toast('تعذّر التحديث');
+  } finally {
+    if (btn) { btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy'); }
+  }
+}
+on('#refresh', 'click', (e) => refreshCurrent(e.currentTarget));
 on('#more', 'click', () => load(false));
 on('#search', 'input', (e) => {
   clearTimeout(searchTimer);
@@ -685,6 +727,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet
 
 let sheetSeq = 0;
 async function openSheet(no) {
+  if (!sheet || !sheetWrap) return;
   const seq = ++sheetSeq;
   sheet.innerHTML = '<div class="sheet__bar"></div><div class="sk" style="height:220px"></div>';
   sheetWrap.classList.add('is-on');
@@ -934,6 +977,7 @@ async function loadCounters() {
 
 if (tokenFromHash()) { token = tokenFromHash(); saveToken(token); }
 carryToken();
+if (token) refreshToken(true);
 
 if (!token && PAGE_NAME !== 'home') {
   showSessionEnded();

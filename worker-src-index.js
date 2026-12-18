@@ -2603,7 +2603,7 @@ __name(Store, "Store");
 
 // src/index.js
 var EDIT_WINDOW_MS = 60 * 60 * 1e3;
-var SESSION_MS = 1 * 3600 * 1e3;
+var SESSION_MS = 12 * 3600 * 1e3;
 var NO_RE = /^SC-\d{4}-\d{4,5}$/;
 var doCall = /* @__PURE__ */ __name(async (env, op, args) => {
   const res = await env.STORE.get(env.STORE.idFromName("main")).fetch("https://do.internal/op", {
