@@ -2120,6 +2120,12 @@ var Store = class {
   }
   async fetch(request) {
     const { op, args } = await request.json();
+    // one operation at a time per object: two taps at once, or a retry, must not interleave
+    const job = () => this.runOp(op, args);
+    this.q = (this.q || Promise.resolve()).then(job, job);
+    return this.q;
+  }
+  async runOp(op, args) {
     const s = this.state.storage;
     try {
       switch (op) {
@@ -2248,6 +2254,11 @@ var Store = class {
         case "setStatus": {
           const order = await s.get("order:" + args.no);
           if (!order) return Response.json({ ok: false, error: "not_found" });
+          // idempotent: asking for the status the order is already in changes nothing,
+          // so a repeated tap, a double submit or a retry after a lost response is a no-op
+          if (String(order.status || "pending") === String(args.status)) {
+            return Response.json({ ok: true, unchanged: true, order });
+          }
           const at = nowIso();
           order.status = args.status;
           order.paid_at = args.status === "paid" ? order.paid_at || at : null;
@@ -3642,8 +3653,8 @@ var src_default = {
             if (!["paid", "pending", "unpaid", "ready"].includes(status)) return json({ ok: false, error: "bad_status" }, 422, origin);
             const got = await doCall(env, "setStatus", { no, status, by: device });
             if (!got.ok) return json({ ok: false, error: "not_found" }, 404, origin);
-            await audit("status", { no, status });
-            return json({ ok: true, order: got.order }, 200, origin);
+            if (!got.unchanged) await audit("status", { no, status });
+            return json({ ok: true, unchanged: !!got.unchanged, order: got.order }, 200, origin);
           }
         }
         return json({ ok: false, error: "not_found" }, 404, origin);

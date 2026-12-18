@@ -2,6 +2,9 @@
 const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const on = (sel, ev, fn, opts) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el) el.addEventListener(ev, fn, opts); };
+const setText = (sel, v) => { const el = $(sel); if (el) el.textContent = v; };
+const PAGE_NAME = (document.body && document.body.dataset.page) || 'home';
 
 let token = sessionStorage.getItem('mg_admin_token') || '';
 const DEVICE = (() => {
@@ -95,12 +98,14 @@ async function api(path, opts = {}) {
 
 /* ---------- auth ---------- */
 function showAuth() {
-  $('#authView').hidden = false;
-  $('#dashView').hidden = true;
+  const a = $('#authView'); const d = $('#dashView');
+  if (a) a.hidden = false;
+  if (d) d.hidden = true;
 }
 function showDash() {
-  $('#authView').hidden = true;
-  $('#dashView').hidden = false;
+  const a = $('#authView'); const d = $('#dashView');
+  if (a) a.hidden = true;
+  if (d) d.hidden = false;
 }
 function logout(silent) {
   token = '';
@@ -109,7 +114,7 @@ function logout(silent) {
   if (!silent) toast('تم تسجيل الخروج');
 }
 
-$('#loginForm').addEventListener('submit', async (e) => {
+on('#loginForm', 'submit', async (e) => {
   e.preventDefault();
   const btn = $('#loginBtn');
   const err = $('#loginErr');
@@ -133,9 +138,9 @@ $('#loginForm').addEventListener('submit', async (e) => {
     token = data.token;
     sessionStorage.setItem('mg_admin_token', token);
     try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
-    $('#password').value = '';
+    const pwEl = $('#password'); if (pwEl) pwEl.value = '';
     showDash();
-    load();
+    if ($('#orders')) load(); else loadCounters();
   } catch {
     err.textContent = 'تعذّر الاتصال بالخادم.';
   } finally {
@@ -145,7 +150,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
   }
 });
 
-$('#logout').addEventListener('click', () => logout(false));
+on('#logout', 'click', () => logout(false));
 
 /* ---------- data ---------- */
 const PAGE = 40;
@@ -155,9 +160,13 @@ let counters = {};
 let query = '';
 let lastPending = null;
 let searchTimer = null;
+let badgeAt = 0;
 
+let tokenAt = 0;
 async function refreshToken() {
   if (!token) return;
+  if (Date.now() - tokenAt < 10 * 60 * 1000) return;
+  tokenAt = Date.now();
   try {
     const res = await fetch(`${API}/api/admin/refresh`, { method: 'POST', headers: { 'X-Device': DEVICE, Authorization: 'Bearer ' + token } });
     if (res.ok) {
@@ -190,14 +199,13 @@ async function load(reset = true) {
     total = Number(data.total || 0);
     counters = data.counters || {};
     maybeSound(data.orders || []);
-    if (typeof refreshInboxCounts === 'function') refreshInboxCounts();
-    $('#lastSync').textContent = 'آخر تحديث · ' + fmt(new Date().toISOString());
+    if (typeof refreshInboxCounts === 'function' && Date.now() - badgeAt > 60000) { badgeAt = Date.now(); refreshInboxCounts(); refreshReportsCount(); }
+    setText('#lastSync', 'آخر تحديث · ' + fmt(new Date().toISOString()));
     render();
     const more = $('#more');
     if (more) more.hidden = orders.length >= total;
     notifyIfNew();
     loadStats();
-    refreshReportsCount();
   } catch (err) {
     if (String(err && err.message) === 'unauthorized') return;
     box.innerHTML = '<div class="empty">تعذّر تحميل الطلبات</div>';
@@ -233,12 +241,14 @@ function notifyIfNew() {
 }
 
 function render() {
-  $('#stWait').textContent = counters.pending || 0;
-  $('#stPaid').textContent = counters.paid || 0;
-  $('#stUnpaid').textContent = counters.unpaid || 0;
-  $('#stTotal').textContent = counters.all || 0;
+  setText('#stWait', counters.pending || 0);
+  setText('#stPaid', counters.paid || 0);
+  setText('#stUnpaid', counters.unpaid || 0);
+  setText('#stTotal', counters.all || 0);
+  setText('#sectPending', counters.pending ? counters.pending + ' طلب' : '');
 
   const box = $('#orders');
+  if (!box) return;
   const list = orders;
   if (!list.length) {
     box.innerHTML = `<div class="empty">${query ? 'لا توجد نتائج مطابقة' : 'لا توجد طلبات في هذا القسم'}</div>`;
@@ -333,19 +343,19 @@ function maybeSound(list) {
   lastPendingSound = pendingNow;
 }
 
-$('#refresh').addEventListener('click', () => load(true));
-$('#more').addEventListener('click', () => load(false));
-$('#search').addEventListener('input', (e) => {
+on('#refresh', 'click', () => { if ($('#orders')) load(true); else loadCounters(); });
+on('#more', 'click', () => load(false));
+on('#search', 'input', (e) => {
   clearTimeout(searchTimer);
   const v = e.target.value.trim();
   searchTimer = setTimeout(() => { query = v; load(true); }, 400);
 });
-$('#clearSearch').addEventListener('click', () => {
+on('#clearSearch', 'click', () => {
   $('#search').value = '';
   query = '';
   load(true);
 });
-$('#sheetBtn').addEventListener('click', async () => {
+on('#sheetBtn', 'click', async () => {
   try {
     const data = await api('/api/admin/orders?limit=200&status=all');
     const rows = (data.orders || []).filter((o) => o.status === 'paid' && !o.delivered_at);
@@ -356,7 +366,7 @@ $('#sheetBtn').addEventListener('click', async () => {
   }
 });
 
-$('#reportsBtn').addEventListener('click', async () => {
+on('#reportsBtn', 'click', async () => {
   try {
     const data = await api('/api/admin/reports');
     const reports = data.reports || [];
@@ -395,6 +405,7 @@ async function refreshReportsCount() {
     const n = (data.reports || []).length;
     const el = $('#reportsCount');
     if (el) el.textContent = n ? `(${n})` : '';
+    setText('#sectReports', n ? n + ' بلاغ' : '');
   } catch {}
 }
 
@@ -468,7 +479,7 @@ if (backupBtn) backupBtn.addEventListener('click', async () => {
     backupBtn.disabled = false;
   }
 });
-$('#exportCsv').addEventListener('click', async () => {
+on('#exportCsv', 'click', async () => {
   try {
     const res = await fetch(API + '/api/admin/orders.csv', { headers: { Authorization: 'Bearer ' + token, 'X-Device': DEVICE } });
     if (!res.ok) throw new Error('failed');
@@ -485,7 +496,7 @@ $('#exportCsv').addEventListener('click', async () => {
     toast('تعذّر تصدير الطلبات');
   }
 });
-$('#logoutAll').addEventListener('click', async () => {
+on('#logoutAll', 'click', async () => {
   try {
     await api('/api/admin/logout-all', { method: 'POST', body: '{}' });
     logout(true);
@@ -497,8 +508,10 @@ $('#logoutAll').addEventListener('click', async () => {
 
 /* refresh the list while the panel is open, and tell him when a new order lands */
 setInterval(() => {
-  if (document.hidden || !token || $('#dashView').hidden) return;
+  const dash = $('#dashView');
+  if (document.hidden || !token || (dash && dash.hidden)) return;
   if (document.activeElement && document.activeElement.id === 'search') return;
+  if (!$('#orders')) return;
   load(true);
 }, 45000);
 
@@ -507,18 +520,21 @@ const sheetWrap = $('#sheetWrap');
 const sheet = $('#sheet');
 
 function closeSheet() {
-  sheetWrap.classList.remove('is-on');
+  if (sheetWrap) sheetWrap.classList.remove('is-on');
   document.body.style.overflow = '';
 }
-sheetWrap.addEventListener('click', (e) => { if (e.target === sheetWrap) closeSheet(); });
+if (sheetWrap) sheetWrap.addEventListener('click', (e) => { if (e.target === sheetWrap) closeSheet(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 
+let sheetSeq = 0;
 async function openSheet(no) {
+  const seq = ++sheetSeq;
   sheet.innerHTML = '<div class="sheet__bar"></div><div class="sk" style="height:220px"></div>';
   sheetWrap.classList.add('is-on');
   document.body.style.overflow = 'hidden';
   try {
     const data = await api('/api/admin/orders/' + encodeURIComponent(no));
+    if (seq !== sheetSeq) return;
     const o = data.order;
     const paid = o.status === 'paid';
     const prev = o.previous_images || [];
@@ -582,16 +598,23 @@ async function openSheet(no) {
       <p class="sheet__time">${paid ? 'تم التأكيد · ' + fmt(o.paid_at) : 'أُرسل · ' + fmt(o.created_at)}</p>
     `;
     $('#closeSheet').addEventListener('click', closeSheet);
+    let statusBusy = false;
     const setStatus = async (status, okMsg) => {
-      document.querySelectorAll('.sheet__actions .btn').forEach((b) => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
+      if (statusBusy) return;
+      statusBusy = true;
+      const btns = [...document.querySelectorAll('.sheet__actions .btn')];
+      const wasDisabled = new Map(btns.map((b) => [b, b.disabled]));
+      btns.forEach((b) => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
       try {
-        await api(`/api/admin/orders/${encodeURIComponent(o.no)}/status`, { method: 'POST', body: JSON.stringify({ status }) });
-        toast(okMsg);
+        const r = await api(`/api/admin/orders/${encodeURIComponent(o.no)}/status`, { method: 'POST', body: JSON.stringify({ status }) });
+        toast(r && r.unchanged ? 'الحالة محدَّثة بالفعل' : okMsg);
         closeSheet();
         load(true);
       } catch {
         toast('تعذّر حفظ التغييرات');
-        document.querySelectorAll('.sheet__actions .btn').forEach((b) => { b.disabled = false; b.removeAttribute('aria-busy'); });
+      } finally {
+        statusBusy = false;
+        btns.forEach((b) => { b.disabled = wasDisabled.get(b) === true; b.removeAttribute('aria-busy'); });
       }
     };
     const bPaid = $('#setPaid');
@@ -659,12 +682,35 @@ async function openSheet(no) {
       }
     });
   } catch {
+    if (seq !== sheetSeq) return;
     sheet.innerHTML = '<div class="sheet__bar"></div><div class="empty">تعذّر تحميل الطلب</div>';
   }
 }
 
 /* ---------- boot ---------- */
-if (token) { showDash(); load(); } else { showAuth(); }
+async function loadCounters() {
+  try {
+    const data = await api('/api/admin/orders?limit=1&offset=0&status=all&q=');
+    counters = data.counters || {};
+    setText('#stWait', counters.pending || 0);
+    setText('#stPaid', counters.paid || 0);
+    setText('#stUnpaid', counters.unpaid || 0);
+    setText('#stTotal', counters.all || 0);
+    setText('#sectPending', counters.pending ? counters.pending + ' طلب' : '');
+    setText('#sectUnpaid', counters.unpaid ? counters.unpaid + ' طلب' : '');
+    setText('#lastSync', 'آخر تحديث · ' + fmt(new Date().toISOString()));
+  } catch {}
+}
+
+if (!token && PAGE_NAME !== 'home') {
+  location.replace('/admin');
+} else if (token) {
+  showDash();
+  if ($('#orders')) load(); else loadCounters();
+  refreshInboxCounts();
+} else {
+  showAuth();
+}
 
 /* ---------- scan & find ---------- */
 const scanView = $('#scanView');
@@ -880,10 +926,10 @@ function closeScan() {
   document.body.style.overflow = '';
 }
 
-$('#openScan').addEventListener('click', openScan);
-$('#closeScan').addEventListener('click', closeScan);
+on('#openScan', 'click', openScan);
+on('#closeScan', 'click', closeScan);
 
-$('#scanPhoto').addEventListener('change', async (e) => {
+on('#scanPhoto', 'change', async (e) => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
   if (!file) return;
@@ -923,10 +969,10 @@ function closeFind() {
   findResult.hidden = true;
   document.body.style.overflow = '';
 }
-$('#openFind').addEventListener('click', openFind);
-$('#closeFind').addEventListener('click', closeFind);
+on('#openFind', 'click', openFind);
+on('#closeFind', 'click', closeFind);
 
-$('#findForm').addEventListener('submit', async (e) => {
+on('#findForm', 'submit', async (e) => {
   e.preventDefault();
   const btn = $('#findBtn');
   btn.disabled = true;
@@ -1053,6 +1099,8 @@ async function refreshInboxCounts() {
     const fc = $('#feedbackCount'); const ec = $('#errorsCount');
     if (fc) fc.textContent = (f.items || []).length ? '(' + f.items.length + ')' : '';
     if (ec) ec.textContent = (e.items || []).length ? '(' + e.items.length + ')' : '';
+    const n = (f.items || []).length + (e.items || []).length;
+    setText('#sectMsgs', n ? n + ' جديد' : '');
   } catch {}
 }
 

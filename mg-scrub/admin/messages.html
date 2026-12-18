@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script>/* refuse to be framed: clickjacking guard */
+(function(){try{if(window.top!==window.self){document.documentElement.style.visibility="hidden";window.top.location.replace(window.location.href);return;}}catch(e){document.documentElement.style.visibility="hidden";}})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ec">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="لوحة إدارة متجر MG SCRUB.">
+<meta name="referrer" content="no-referrer">
+<title>الرسائل والبلاغات — MG SCRUB</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css?v=1ed7a0">
+<link rel="stylesheet" href="/assets/app.css?v=ce1039">
+<link rel="stylesheet" href="/assets/admin.css?v=902474">
+
+<link rel="prefetch" href="/admin">
+</head>
+<body data-page="messages">
+
+<section class="wrap">
+  <div class="dash">
+    <div class="phead">
+  <a class="phead__back" href="/admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="15" height="15"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> رجوع</a>
+  <h1>الرسائل والبلاغات</h1>
+  <div class="phead__acts"></div>
+</div>
+    <div class="tools">
+      <button class="tool" type="button" id="feedbackBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 4z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4"/></svg>
+        <span><b>رسائل الطلاب</b><i>شكاوى واستفسارات من صفحة الشكوى <span id="feedbackCount"></span></i></span>
+      </button>
+      <button class="tool" type="button" id="errorsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5a4 4 0 0 0 5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></svg>
+        <span><b>أخطاء المتجر</b><i>أخطاء برمجية أبلغ عنها متصفح الطالب <span id="errorsCount"></span></i></span>
+      </button>
+      <button class="tool" type="button" id="reportsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 4z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4"/></svg>
+        <span><b>بلاغات الطلبات</b><i>بلاغات الطلاب عن طلباتهم <span id="reportsCount"></span></i></span>
+      </button>
+    </div>
+  </div>
+</section>
+<div class="sheet-wrap" id="sheetWrap" role="dialog" aria-modal="true" aria-label="التفاصيل">
+  <div class="sheet" id="sheet"></div>
+</div>
+<footer class="foot">
+  <b>MG SCRUB</b><br>
+  خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية
+  <div class="foot__links">
+    <a class="foot__link" href="/terms">سياسة الاسترجاع</a>
+    <a class="foot__link" href="/feedback">شكوى أو استفسار</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/admin.js?v=035d63" defer></script>
+<script src="/assets/motion.js?v=442451" defer></script>
+<script src="/assets/errors.js?v=9228ae" defer></script>
+</body>
+</html>

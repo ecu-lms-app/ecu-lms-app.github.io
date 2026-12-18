@@ -225,3 +225,45 @@
 
 .scan__close, .find__close { display: grid; place-items: center; }
 .scan__close svg, .find__close svg { width: 16px; height: 16px; }
+
+/* ---------- panel home: section list ---------- */
+.sect { display: grid; gap: 10px; margin-top: 16px; }
+.sect__row { flex-direction: row; }
+.sect__row > span { order: 1; flex: 1 1 auto; min-width: 0; }
+.sect__row svg { order: 0; }
+.sect__n { order: 2; }
+.sect__row {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fff;
+  color: inherit; text-decoration: none; text-align: right;
+}
+.sect__row:active { background: var(--red-tint); }
+.sect__row svg { width: 22px; height: 22px; flex: 0 0 auto; color: var(--red); }
+.sect__row b { display: block; font-size: 15.5px; font-weight: 800; }
+.sect__row i { font-style: normal; display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.sect__n { margin-inline-start: auto; font-size: 12.5px; font-weight: 800; color: var(--red); white-space: nowrap; }
+
+/* ---------- section page header ---------- */
+.phead { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: nowrap; }
+.dash__head { flex-wrap: nowrap; }
+.dash__head > div:first-child { min-width: 0; }
+.phead h1 { font-size: 19px; margin: 0; font-weight: 800; }
+.phead__back {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
+  border-radius: 11px; border: 1px solid var(--line); background: #fff;
+  color: var(--ink-2); text-decoration: none; font-weight: 700; font-size: 13.5px;
+}
+.phead__back:active { background: var(--red-tint); }
+.phead__acts { margin-inline-start: auto; display: flex; gap: 8px; align-items: center; }
+.pbody { display: grid; gap: 12px; }
+
+/* narrow-screen header tightening */
+.dash__head .eyebrow { white-space: nowrap; }
+.dash__head h1 { font-size: 17px; white-space: nowrap; margin: 2px 0; }
+.phead h1 { font-size: 17px; white-space: nowrap; }
+.phead__back { padding: 0 10px; font-size: 13px; }
+@media (max-width: 400px) {
+  .dash__head h1, .phead h1 { font-size: 16px; }
+  .dash__head .eyebrow { font-size: 11px; }
+  .phead__acts .btn--sm { padding: 0 10px; }
+}

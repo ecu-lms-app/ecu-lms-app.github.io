@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script>/* refuse to be framed: clickjacking guard */
+(function(){try{if(window.top!==window.self){document.documentElement.style.visibility="hidden";window.top.location.replace(window.location.href);return;}}catch(e){document.documentElement.style.visibility="hidden";}})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ec">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="لوحة إدارة متجر MG SCRUB.">
+<meta name="referrer" content="no-referrer">
+<title>النسخ الاحتياطي والأدوات — MG SCRUB</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/base.css?v=1ed7a0">
+<link rel="stylesheet" href="/assets/app.css?v=ce1039">
+<link rel="stylesheet" href="/assets/admin.css?v=902474">
+
+<link rel="prefetch" href="/admin">
+</head>
+<body data-page="tools">
+
+<section class="wrap">
+  <div class="dash">
+    <div class="phead">
+  <a class="phead__back" href="/admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="15" height="15"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> رجوع</a>
+  <h1>النسخ الاحتياطي والأدوات</h1>
+  <div class="phead__acts"></div>
+</div>
+    <div class="tools">
+      <button class="tool" type="button" id="sheetBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15L12 17l-7.5 3V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M9 8h6"/></svg>
+        <span><b>كشف التسليم</b><i>كل الطلبات مرتبة للمقاسات والتسليم</i></span>
+      </button>
+      <button class="tool" type="button" id="exportCsv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5a4 4 0 0 0 5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></svg>
+        <span><b>تصدير CSV</b><i>ملف بكل الطلبات يفتح في إكسل</i></span>
+      </button>
+      <button class="tool" type="button" id="backupBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5a4 4 0 0 0 5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></svg>
+        <span><b>نسخة احتياطية</b><i>تنزيل كل بيانات المتجر كملف</i></span>
+      </button>
+      <button class="tool" type="button" id="auditBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+        <span><b>سجل الإجراءات</b><i>كل تغيير حصل في اللوحة ومين عمله</i></span>
+      </button>
+    </div>
+  </div>
+</section>
+<div class="sheet-wrap" id="sheetWrap" role="dialog" aria-modal="true" aria-label="التفاصيل">
+  <div class="sheet" id="sheet"></div>
+</div>
+<footer class="foot">
+  <b>MG SCRUB</b><br>
+  خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية
+  <div class="foot__links">
+    <a class="foot__link" href="/terms">سياسة الاسترجاع</a>
+    <a class="foot__link" href="/feedback">شكوى أو استفسار</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/admin.js?v=035d63" defer></script>
+<script src="/assets/motion.js?v=442451" defer></script>
+<script src="/assets/errors.js?v=9228ae" defer></script>
+</body>
+</html>
