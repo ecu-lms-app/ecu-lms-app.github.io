@@ -272,20 +272,36 @@ let searchTimer = null;
 let badgeAt = 0;
 
 let tokenAt = 0;
+/* returns 'ok' (session good), 'auth' (server rejected the token), or 'net' (couldn't ask) */
 async function refreshToken(force) {
-  if (!token) return;
-  if (!force && Date.now() - tokenAt < 10 * 60 * 1000) return;
+  if (!token) return 'auth';
+  if (!force && Date.now() - tokenAt < 10 * 60 * 1000) return 'ok';
   tokenAt = Date.now();
   try {
     const res = await fetch(`${API}/api/admin/refresh`, { method: 'POST', headers: { 'X-Device': DEVICE, Authorization: 'Bearer ' + token } });
-    if (res.ok) {
-      const d = await res.json();
-      if (d && d.ok && d.token) { token = d.token; saveToken(token); }
-    }
+    if (res.status === 401 || res.status === 403) return 'auth';
+    if (!res.ok) return 'net';
+    const d = await res.json();
+    if (d && d.ok && d.token) { token = d.token; saveToken(token); }
+    return 'ok';
+  } catch { return 'net'; }
+}
+/* leave a trace in the panel when the server rejects a stored session on load */
+function reportAuthFail() {
+  try {
+    const exp = Number(String(token).split('.')[0]) || 0;
+    fetch(API + '/api/errors', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({
+        page: location.pathname,
+        message: 'session: boot refresh rejected',
+        stack: 'device=' + DEVICE + ' tokenExp=' + (exp ? new Date(exp).toISOString() : '?') + ' now=' + new Date().toISOString() + ' ua=' + navigator.userAgent.slice(0, 120),
+      }),
+    }).catch(() => {});
   } catch {}
 }
 /* keep the session alive while a page stays open */
-setInterval(() => { if (token && !document.hidden) refreshToken(true); }, 5 * 60 * 1000);
+setInterval(() => { if (token && !document.hidden) refreshToken(true).then((st) => { if (st === 'auth') showSessionEnded(); }); }, 5 * 60 * 1000);
 async function load(reset = true) {
   refreshToken();
   const box = $('#orders');
@@ -559,8 +575,8 @@ on('#clearSearch', 'click', () => {
 on('#sheetBtn', 'click', async () => {
   try {
     const data = await api('/api/admin/orders?limit=200&status=all');
-    const rows = (data.orders || []).filter((o) => o.status === 'paid' && !o.delivered_at);
-    if (!rows.length) { toast('لا توجد طلبات مدفوعة بانتظار التسليم'); return; }
+    const rows = (data.orders || []).filter((o) => !o.delivered_at);
+    if (!rows.length) { toast('لا توجد طلبات غير مسلَّمة'); return; }
     printDeliverySheet(rows);
   } catch {
     toast('تعذّر تجهيز كشف التسليم');
@@ -616,47 +632,25 @@ function printDeliverySheet(rows) {
     const d = sizes.indexOf(a.size) - sizes.indexOf(b.size);
     return d !== 0 ? d : String(a.name).localeCompare(String(b.name), 'ar');
   });
-  const w = window.open('', '_blank');
-  if (!w) { toast('اسمح بالنوافذ المنبثقة لطباعة الكشف'); return; }
   const today = new Date().toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'long', timeStyle: 'short' });
-  const body = sorted.map((o, i) => `<tr>
-      <td>${i + 1}</td>
-      <td>${esc(o.name)}</td>
-      <td class="mono">${esc(o.code)}</td>
-      <td class="mono">${esc(o.no)}</td>
-      <td>${esc((o.items && o.items.length > 1) ? String(o.items.length) : o.size)}</td>
-      <td>${(o.items && o.items.length > 1) ? '—' : (o.sleeves === 'with' ? 'بأكمام' : 'بدون')}</td>
-      <td>${esc((o.items && o.items.length > 1) ? itemsText(o) : (o.labcoat ? 'سكرب + بالطو' : 'سكرب'))}</td>
-      <td class="mono">${esc(o.delivery_code || '—')}</td>
-      <td class="sign"></td>
-    </tr>`).join('');
-  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-    <title>كشف التسليم</title>
-    <style>
-      @page { size: A4; margin: 12mm; }
-      body { font-family: Tajawal, system-ui, sans-serif; color: #111; margin: 0; }
-      h1 { font-size: 18px; margin: 0 0 2px; color: #cc0000; }
-      p { margin: 0 0 10px; font-size: 11px; color: #666; }
-      table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-      th, td { border: 1px solid #ddd; padding: 5px 6px; text-align: right; }
-      th { background: #f4f4f4; font-weight: 700; }
-      tr { break-inside: avoid; }
-      .mono { font-family: ui-monospace, monospace; direction: ltr; text-align: left; }
-      .sign { width: 90px; }
-      tfoot td { border: 0; font-size: 10.5px; color: #777; padding-top: 10px; }
-    </style></head><body>
-    <h1>MG SCRUB — كشف تسليم</h1>
-    <p>${esc(today)} · عدد الطلبات: ${sorted.length} · الطلبات المؤكدة الدفع وغير المسلَّمة</p>
-    <table>
-      <thead><tr><th>#</th><th>الاسم</th><th>الكود</th><th>رقم الطلب</th><th>المقاس</th><th>الأكمام</th><th>الطلب</th><th>كود التسليم</th><th>التوقيع</th></tr></thead>
-      <tbody>${body}</tbody>
-    </table>
-    <tfoot><tr><td colspan="9">يُطابَق كود التسليم مع ما يظهر في صفحة الطالب قبل التسليم.</td></tr></tfoot>
-    </body></html>`;
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
-  setTimeout(() => { try { w.focus(); w.print(); } catch {} }, 500);
+  const body = sorted.map((o, i) => `<div class="delivrow">
+      <div class="delivrow__top"><b>${i + 1}. ${esc(o.name)}</b><span class="badge ${o.status === 'paid' ? 'badge--paid' : 'badge--pending'}">${o.status === 'paid' ? 'مدفوع' : 'قيد المراجعة'}</span></div>
+      <div class="delivrow__meta"><span>المقاس ${esc((o.items && o.items.length > 1) ? String(o.items.length) + ' قطع' : o.size)}</span><span>${(o.items && o.items.length > 1) ? '—' : (o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام')}</span><span>${esc((o.items && o.items.length > 1) ? itemsText(o) : (o.labcoat ? 'سكرب + بالطو' : 'سكرب'))}</span></div>
+      <div class="delivrow__meta"><span class="mono">${esc(o.code)}</span><span class="mono">${esc(o.no)}</span><span>كود التسليم <b class="mono">${esc(o.delivery_code || '—')}</b></span></div>
+    </div>`).join('');
+  sheet.innerHTML = `<div class="sheet__bar"></div>
+    <div class="sheet__head"><h2>كشف التسليم</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+    <p class="listnote">${esc(today)} · عدد الطلبات: ${sorted.length} · كل الطلبات غير المسلَّمة مرتبة بالمقاس</p>
+    <div class="delivlist">${body}</div>
+    <div class="sheet__acts">
+      <button class="btn" type="button" id="printSheetBtn">طباعة / حفظ PDF</button>
+      <button class="btn btn--ghost" type="button" id="closeSheetBtn">إغلاق</button>
+    </div>`;
+  sheetWrap.classList.add('is-on');
+  document.body.style.overflow = 'hidden';
+  $('#closeSheet').addEventListener('click', closeSheet);
+  $('#closeSheetBtn').addEventListener('click', closeSheet);
+  $('#printSheetBtn').addEventListener('click', () => { try { window.print(); } catch {} });
 }
 
 const backupBtn = $('#backupBtn');
@@ -979,14 +973,16 @@ async function loadCounters() {
 
 if (tokenFromHash()) { token = tokenFromHash(); saveToken(token); }
 carryToken();
-if (token) refreshToken(true);
-
-if (!token && PAGE_NAME !== 'home') {
+/* keep the splash up until the session is checked, so the panel never appears and then bounces to sign-in */
+if (token) {
+  Promise.race([refreshToken(true), new Promise((r) => setTimeout(() => r('net'), 8000))]).then((st) => {
+    if (st === 'auth') { reportAuthFail(); showSessionEnded(); return; }
+    showDash();
+    if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else loadCounters();
+    refreshInboxCounts();
+  });
+} else if (PAGE_NAME !== 'home') {
   showSessionEnded();
-} else if (token) {
-  showDash();
-  if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else loadCounters();
-  refreshInboxCounts();
 } else {
   showAuth();
 }
