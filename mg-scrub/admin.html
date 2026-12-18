@@ -14,7 +14,7 @@
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/base.css?v=1ed7a0">
 <link rel="stylesheet" href="/assets/app.css?v=ce1039">
-<link rel="stylesheet" href="/assets/admin.css?v=017a1b">
+<link rel="stylesheet" href="/assets/admin.css?v=6fe41f">
 
 <link rel="prefetch" href="/admin/orders">
 <link rel="prefetch" href="/admin/messages">
@@ -61,15 +61,15 @@
     </div>
 
     <nav class="sect" aria-label="أقسام اللوحة">
-  <a class="sect__row" href="/admin/orders?tab=pending">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15L12 17l-7.5 3V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M9 8h6"/></svg>
-    <span><b>طلبات لسه ما اتأكدتش</b><i>الطلبات الجديدة اللي محتاجة مراجعة وتأكيد الدفع</i></span>
-    <span class="sect__n" id="sectPending"></span>
-  </a>
-  <a class="sect__row" href="/admin/orders?tab=paid">
+  <a class="sect__row sect__row--ok" href="/admin/orders?tab=paid">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15L12 17l-7.5 3V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M9 8h6"/></svg>
     <span><b>طلبات تم تأكيدها</b><i>الطلبات المؤكدة، التسليم وتغيير الحالة</i></span>
     <span class="sect__n" id="sectPaid"></span>
+  </a>
+  <a class="sect__row sect__row--hot" href="/admin/orders?tab=pending">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15L12 17l-7.5 3V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M9 8h6"/></svg>
+    <span><b>طلبات لسه ما اتأكدتش</b><i>الطلبات اللي محتاجة مراجعة وتأكيد الدفع</i></span>
+    <span class="sect__n" id="sectPending"></span>
   </a>
   <a class="sect__row" href="/admin/scanner">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8L12 12.5 20.5 8"/><path d="M12 12.5v8"/><path d="M8.2 15.6l1.9 1.9 3.4-3.8"/></svg>
@@ -105,7 +105,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=122d91" defer></script>
+<script src="/assets/admin.js?v=ee4af2" defer></script>
 <script src="/assets/motion.js?v=442451" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>

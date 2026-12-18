@@ -318,6 +318,7 @@ function render() {
   setText('#tabPendingN', counters.pending || 0);
   setText('#tabPaidN', counters.paid || 0);
   $$('.tab[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === filter));
+  try { paintFilterDot(); } catch {}
 
   const box = $('#orders');
   if (!box) return;
@@ -355,6 +356,7 @@ $$('.filter[data-filter]').forEach((b) => {
     $$('.tab[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === b.dataset.filter));
     filter = b.dataset.filter;
     load(true);
+    try { paintFilterDot(); } catch {}
   });
 });
 
@@ -408,7 +410,14 @@ function beep() {
 const soundBtn = $('#soundBtn');
 if (soundBtn) {
   const on = () => localStorage.getItem('mg_sound') === '1';
-  const paint = () => { soundBtn.innerHTML = (on() ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg> التنبيه الصوتي مفعّل' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg> تنبيه صوتي'); soundBtn.classList.toggle('is-on', on()); };
+  const paint = () => {
+    soundBtn.innerHTML = on()
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg>';
+    soundBtn.classList.toggle('is-on', on());
+    soundBtn.setAttribute('aria-label', on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول');
+    soundBtn.setAttribute('title', on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول');
+  };
   paint();
   soundBtn.addEventListener('click', () => {
     localStorage.setItem('mg_sound', on() ? '0' : '1');
@@ -432,6 +441,42 @@ on('#search', 'input', (e) => {
   clearTimeout(searchTimer);
   const v = e.target.value.trim();
   searchTimer = setTimeout(() => { query = v; load(true); }, 400);
+});
+function filtersActive() {
+  const extra = !!(flt.size || flt.year || flt.from || flt.to || flt.overdue);
+  return extra || (filter !== 'pending' && filter !== 'paid');
+}
+function paintFilterDot() {
+  const dot = $('#filterDot');
+  if (dot) dot.hidden = !filtersActive();
+}
+function openFilters() {
+  const w = $('#filterWrap');
+  if (!w) return;
+  w.classList.add('is-on');
+  document.body.style.overflow = 'hidden';
+  $$('.filter[data-filter]').forEach((x) => x.classList.toggle('is-on', x.dataset.filter === filter));
+  paintFilterDot();
+}
+function closeFilters() {
+  const w = $('#filterWrap');
+  if (!w) return;
+  w.classList.remove('is-on');
+  document.body.style.overflow = '';
+}
+on('#filterBtn', 'click', openFilters);
+on('#filterClose', 'click', closeFilters);
+on('#filterDone', 'click', () => { closeFilters(); });
+on('#filterWrap', 'click', (e) => { if (e.target && e.target.id === 'filterWrap') closeFilters(); });
+on('#filterReset', 'click', () => {
+  flt.size = ''; flt.year = ''; flt.from = ''; flt.to = ''; flt.overdue = false;
+  ['fSize', 'fYear', 'fFrom', 'fTo'].forEach((id) => { const el = $('#' + id); if (el) el.value = ''; });
+  const ov = $('#fOverdue'); if (ov) ov.classList.remove('is-on');
+  $$('.filter[data-filter]').forEach((x) => x.classList.remove('is-on'));
+  filter = 'pending';
+  $$('.tab[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === 'pending'));
+  load(true);
+  paintFilterDot();
 });
 on('#clearSearch', 'click', () => {
   $('#search').value = '';
