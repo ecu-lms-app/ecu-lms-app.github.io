@@ -5,8 +5,8 @@
   var root = document.documentElement;
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  if (reduce) return;
-  root.classList.add('motion-on');
+  /* reduced motion keeps the fade (no movement) so the page still feels alive */
+  root.classList.add(reduce ? 'motion-soft' : 'motion-on');
 
   /* ---- entrance reveals ---- */
   var sel = '.card, .tool, .stat, .success, .qr, .review__total, .contact, .dash__head, .filters, .fbcard, .endcta';

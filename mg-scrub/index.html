@@ -649,8 +649,7 @@ img { pointer-events: none; }
 .steps {
   position: sticky; top: 57px; z-index: 35;
   display: flex; align-items: center; padding: 8px 16px;
-  background: rgba(255,255,255,.94);
-  -webkit-backdrop-filter: saturate(1.2) blur(8px); backdrop-filter: saturate(1.2) blur(8px);
+  background: #fff;
   border-bottom: 1px solid var(--line-2);
 }
 .steps__dot { display: inline-flex; align-items: center; justify-content: center; }
@@ -675,11 +674,22 @@ img { pointer-events: none; }
 .pricebar__item b { color: var(--red); font-size: 22px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .pricebar__item em { font-style: normal; font-size: 10.5px; color: var(--muted); }
 
+/* the sticky total bar continues the footer: same background, no seam */
 .checkout {
-  box-shadow: 0 -10px 24px -18px rgba(0,0,0,.45);
-  -webkit-backdrop-filter: saturate(1.2) blur(10px); backdrop-filter: saturate(1.2) blur(10px);
-  background: rgba(255,255,255,.97);
+  box-shadow: none; border-top: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: var(--bg);
 }
+/* depth without repaint cost */
+.card {
+  background: linear-gradient(180deg, #ffffff 0%, #fffdfd 100%);
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 18px 34px -28px rgba(204,0,0,.45);
+  border-color: rgba(204,0,0,.08);
+}
+.card__head { border-bottom: 1px solid rgba(204,0,0,.07); padding-bottom: 10px; }
+.chip span, .opt, .seg label { transition: background-color .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease), transform .16s var(--ease-out); }
+.chip:active span, .opt:active { transform: scale(.97); }
+.chip input:checked + span { box-shadow: 0 6px 14px -10px rgba(204,0,0,.9); }
 .checkout__total { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 
 .input:focus, .input:focus-visible { border-color: #cc0000; background: #fff; box-shadow: 0 0 0 3px rgba(204,0,0,.10); }
@@ -711,10 +721,6 @@ img { pointer-events: none; }
     <p class="eyebrow">كلية التمريض · الجامعة المصرية الصينية</p>
     <h1>طلب الزي التمريضي</h1>
     <p>سكرب باللون الجامعي وبالطو أبيض، مقاسات من S إلى 3XL، وسعر واحد لكل المقاسات. والاستلام من الكلية.</p>
-    <div class="pricebar">
-      <div class="pricebar__item"><span>سكرب فقط</span><b>1,000</b><em>ج.م</em></div>
-      <div class="pricebar__item"><span>سكرب + بالطو</span><b>1,300</b><em>ج.م</em></div>
-    </div>
   </section>
 
   <form class="form" id="orderForm" novalidate autocomplete="on">
@@ -1022,9 +1028,9 @@ img { pointer-events: none; }
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=aaa3cd" defer></script>
 <script src="assets/app.js?v=782689" defer></script>
-<script src="assets/motion.js?v=442451" defer></script>
+<script src="assets/motion.js?v=2bb518" defer></script>
 <script src="assets/errors.js?v=9228ae" defer></script>
   <script src="assets/nocopy.js?v=41fbcf" defer></script>
-<script src="assets/steps.js?v=6c5777" defer></script>
+<script src="assets/steps.js?v=bac8e8" defer></script>
 </body>
 </html>

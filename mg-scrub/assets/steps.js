@@ -1,5 +1,5 @@
-/* MG SCRUB — visual step indicator on the order page: which of the three cards is in view.
-   No state, no logic, no network. */
+/* MG SCRUB — the step strip under the header: which of the three cards you are in.
+   IntersectionObserver only: no scroll listener, no layout reads per frame. */
 (function () {
   var bar = document.getElementById('steps');
   if (!bar) return;
@@ -7,24 +7,26 @@
   if (cards.length < 3) { bar.hidden = true; return; }
   var dots = [].slice.call(bar.querySelectorAll('.steps__dot'));
   var lines = [].slice.call(bar.querySelectorAll('.steps__line'));
-  var raf = 0, last = -1;
-  function paint() {
-    raf = 0;
-    var mid = window.innerHeight * 0.42, idx = 0;
-    for (var i = 0; i < cards.length; i++) {
-      var r = cards[i].getBoundingClientRect();
-      if (r.top <= mid) idx = i;
-    }
-    if (idx === last) return;
-    last = idx;
+  var active = -1;
+
+  function paint(idx) {
+    if (idx === active) return;
+    active = idx;
     dots.forEach(function (d, i) {
       d.classList.toggle('is-on', i === idx);
       d.classList.toggle('is-done', i < idx);
     });
     lines.forEach(function (l, i) { l.classList.toggle('is-done', i < idx); });
   }
-  function onScroll() { if (!raf) raf = requestAnimationFrame(paint); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
-  paint();
+
+  paint(0);
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var i = cards.indexOf(en.target);
+      if (i >= 0) paint(i);
+    });
+  }, { rootMargin: '-42% 0px -52% 0px', threshold: 0 });
+  cards.forEach(function (c) { io.observe(c); });
 })();

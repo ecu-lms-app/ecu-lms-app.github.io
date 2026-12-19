@@ -202,8 +202,16 @@ h1, h2 { color: var(--red); }
 .chip input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
 .seg input:focus-visible + label { outline: 2px solid var(--red); outline-offset: 2px; }
 
+/* reduced motion: drop movement, keep gentle fades and colour feedback.
+   (a blanket "no animation at all" made the page feel dead on phones that disable motion) */
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .motion-soft .rv { transition: opacity 0.22s ease !important; }
+  .skel__row { animation: none !important; }
 }
 
 .hint { font-size: 12px; color: var(--muted); line-height: 1.8; }
@@ -213,12 +221,14 @@ h1, h2 { color: var(--red); }
 @keyframes optPop { 0% { transform: scale(0.965); } 55% { transform: scale(1.018); } 100% { transform: scale(1); } }
 
 .motion-on main, .motion-on .wrap { animation: pageIn 0.34s cubic-bezier(0.22, 0.8, 0.3, 1); }
-.motion-on .rv { transform: translate3d(0, 14px, 0); }
-.motion-on .rv.rv-in {
+.motion-on .rv, .motion-soft .rv { opacity: 0; will-change: opacity; }
+.motion-on .rv { transform: translate3d(0, 10px, 0); }
+.motion-on .rv.rv-in, .motion-soft .rv.rv-in {
   opacity: 1; transform: none;
-  transition: opacity 0.4s ease, transform 0.44s cubic-bezier(0.22, 0.8, 0.3, 1);
-  transition-delay: calc(var(--rv-i, 0) * 55ms);
+  transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 0.8, 0.3, 1);
+  transition-delay: calc(var(--rv-i, 0) * 45ms);
 }
+.motion-soft .rv.rv-in { transition: opacity 0.22s ease; transition-delay: calc(var(--rv-i, 0) * 35ms); }
 .motion-on .btn, .motion-on .tool, .motion-on .filter, .motion-on .opt, .motion-on .seg__opt, .motion-on .code, .motion-on .order {
   transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
 }
