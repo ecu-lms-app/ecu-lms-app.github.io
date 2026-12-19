@@ -1573,7 +1573,11 @@ on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); r
     name: 'الاسم', phone: 'الهاتف', code: 'الكود الجامعي', year: 'الفرقة', size: 'المقاس',
     sleeves: 'الأكمام', labcoat: 'نوع الطلب', method: 'طريقة الدفع', pay_plan: 'خطة الدفع',
     price: 'السعر', status: 'الحالة', delivery_code: 'كود التسليم', notes: 'ملاحظات', transfer: 'رقم التحويل',
+    items: 'القطع',
   };
+  const PIECE_PRICE = { scrub: 1000, coat: 1300 };
+  const piecesText = (list) => (list || []).map((it) => `${it.size} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`).join('  +  ');
+  const piecesTotal = (list) => (list || []).reduce((sum, it) => sum + (it.labcoat ? PIECE_PRICE.coat : PIECE_PRICE.scrub), 0);
   const STATUS_LABEL = { pending: 'جاري المراجعة', paid: 'تم التأكد من الدفع', unpaid: 'لم يتم استلام النقود', ready: 'جاهز للاستلام', delivered: 'تم التسليم' };
   const SIZE_LIST = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
   let rows = [];
@@ -1622,6 +1626,9 @@ on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); r
     let o;
     try { const d = await api('/api/admin/orders/' + encodeURIComponent(no)); o = d.order; }
     catch { toast('تعذّر تحميل الطلب'); closeSheet(); return; }
+    let items = (o.items && o.items.length ? o.items : [{ size: o.size, sleeves: o.sleeves, labcoat: !!o.labcoat }])
+      .map((it) => ({ size: it.size || 'M', sleeves: it.sleeves === 'with' ? 'with' : 'without', labcoat: !!it.labcoat }));
+    const items0 = JSON.parse(JSON.stringify(items));
     const cur = {
       name: o.name || '', phone: o.phone || '', code: o.code || '', year: o.year || 1,
       size: o.size || 'M', sleeves: o.sleeves || 'without', labcoat: !!o.labcoat,
@@ -1639,7 +1646,12 @@ on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); r
       ${field('نوع الطلب', select('efLabcoat', [['0', 'سكرب فقط'], ['1', 'سكرب + بالطو']], cur.labcoat ? '1' : '0'))}
       ${field('طريقة الدفع', select('efMethod', [['cash', 'نقدًا'], ['wallet', 'محفظة إلكترونية'], ['instapay', 'إنستاباي'], ['vodafone', 'فودافون كاش']], cur.method))}
       ${field('خطة الدفع', select('efPlan', [['full', 'المبلغ كامل'], ['half', 'نصف المبلغ']], cur.pay_plan))}
+      <div class="field" style="margin-top:14px"><label>قطع الطلب</label>
+        <div id="efItems"></div>
+        <button class="btn btn--ghost" type="button" id="efAddItem" style="margin-top:10px;width:100%">+ أضف قطعة (سكرب أو سكرب + بالطو)</button>
+      </div>
       ${field('السعر (ج.م)', `<input class="input mono" id="efPrice" dir="ltr" inputmode="numeric" value="${esc(cur.price)}">`)}
+      <p class="hint" id="efPriceHint" hidden style="margin-top:6px;color:#8a8a8a;font-size:12px">السعر بيتحدد تلقائيًا من القطع.</p>
       ${field('الحالة', select('efStatus', Object.entries(STATUS_LABEL), cur.status))}
       ${field('كود التسليم', `<input class="input mono" id="efDcode" dir="ltr" inputmode="numeric" value="${esc(cur.delivery_code)}">`)}
       ${field('ملاحظات', `<textarea class="input" id="efNotes" rows="3" maxlength="500">${esc(cur.notes)}</textarea>`)}
@@ -1651,6 +1663,61 @@ on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); r
     document.body.style.overflow = 'hidden';
     $('#closeSheet').addEventListener('click', closeSheet);
     $('#efCancel').addEventListener('click', closeSheet);
+
+    const itemsBox = $('#efItems');
+    const priceInput = $('#efPrice');
+    const priceHint = $('#efPriceHint');
+    const itemsChanged = () => JSON.stringify(items) !== JSON.stringify(items0);
+    function syncPrice() {
+      if (itemsChanged()) {
+        priceInput.value = piecesTotal(items);
+        priceInput.readOnly = true;
+        priceHint.hidden = false;
+      } else {
+        priceInput.readOnly = false;
+        priceHint.hidden = true;
+      }
+    }
+    function renderItems() {
+      itemsBox.innerHTML = items.map((it, i) => `<div class="itemrow" data-i="${i}">
+          <span class="itemrow__n">${i + 1}</span>
+          <select class="input itemrow__type" data-k="labcoat">
+            <option value="0"${!it.labcoat ? ' selected' : ''}>سكرب فقط</option>
+            <option value="1"${it.labcoat ? ' selected' : ''}>سكرب + بالطو</option>
+          </select>
+          <select class="input itemrow__size" data-k="size">${SIZE_LIST.map((x) => `<option value="${x}"${it.size === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
+          <select class="input itemrow__slv" data-k="sleeves">
+            <option value="with"${it.sleeves === 'with' ? ' selected' : ''}>بأكمام</option>
+            <option value="without"${it.sleeves === 'without' ? ' selected' : ''}>بدون أكمام</option>
+          </select>
+          <button class="btn btn--ghost itemrow__del" type="button" data-del="${i}" ${items.length < 2 ? 'disabled' : ''} aria-label="حذف القطعة">حذف</button>
+        </div>`).join('') + `<div class="itemrow__sum">الإجمالي: ${piecesTotal(items).toLocaleString('en-US')} ج.م</div>`;
+      syncPrice();
+    }
+    itemsBox.addEventListener('change', (e) => {
+      const row = e.target.closest('[data-i]');
+      if (!row) return;
+      const i = Number(row.dataset.i);
+      const k = e.target.dataset.k;
+      if (!items[i] || !k) return;
+      if (k === 'labcoat') items[i].labcoat = e.target.value === '1';
+      else if (k === 'size') items[i].size = e.target.value;
+      else if (k === 'sleeves') items[i].sleeves = e.target.value;
+      renderItems();
+    });
+    itemsBox.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del]');
+      if (!del || items.length < 2) return;
+      items.splice(Number(del.dataset.del), 1);
+      renderItems();
+    });
+    const addBtn = $('#efAddItem');
+    if (addBtn) addBtn.addEventListener('click', () => {
+      if (items.length >= 8) { toast('الحد الأقصى 8 قطع للطلب'); return; }
+      items.push({ size: items[0] ? items[0].size : cur.size, sleeves: items[0] ? items[0].sleeves : cur.sleeves, labcoat: false });
+      renderItems();
+    });
+    renderItems();
 
     const val = (id) => ($('#' + id) ? $('#' + id).value : '');
     const err = $('#efErr');
@@ -1671,16 +1738,23 @@ on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); r
       if (next.delivery_code && !/^\d{3,6}$/.test(next.delivery_code)) { err.textContent = 'كود التسليم لازم من 3 إلى 6 أرقام.'; return; }
       const changes = {};
       Object.keys(next).forEach((k) => { if (String(next[k]) !== String(cur[k])) changes[k] = next[k]; });
+      if (JSON.stringify(items) !== JSON.stringify(items0)) {
+        changes.items = items.map((it) => ({ size: it.size, sleeves: it.sleeves, labcoat: !!it.labcoat }));
+        delete changes.price; // the server recomputes the total from the pieces
+        if (String(piecesTotal(items)) !== String(cur.price)) changes.price = piecesTotal(items);
+      }
       const n = Object.keys(changes).length;
       if (!n) { toast('مفيش أي تغييرات'); return; }
-      const list = Object.keys(changes).map((k) => `• ${FIELD_LABEL[k]}: من «${String(cur[k])}» إلى «${String(changes[k])}»`).join('\n');
+      const list = Object.keys(changes).map((k) => `• ${FIELD_LABEL[k]}: من «${k === 'items' ? piecesText(items0) : String(cur[k])}» إلى «${k === 'items' ? piecesText(changes.items) : String(changes[k])}»`).join('\n');
       if (!confirm(`تأكيد تعديل ${n} حقل في الطلب ${o.no}؟\n\n${list}`)) return;
       save.disabled = true;
       save.setAttribute('aria-busy', 'true');
       try {
         const res = await api('/api/admin/orders/' + encodeURIComponent(o.no) + '/edit', { method: 'POST', body: JSON.stringify({ changes }) });
         if (!res || res.ok === false) {
-          err.textContent = res && res.error === 'code_used' ? 'الكود الجامعي مستخدم في طلب تاني.' : 'تعذّر الحفظ — راجع القيم وحاول تاني.';
+          err.textContent = res && res.error === 'code_used' ? 'الكود الجامعي مستخدم في طلب تاني.'
+            : res && res.error === 'bad_items' ? 'قطع الطلب غير صحيحة — راجع المقاس والأكمام.'
+            : 'تعذّر الحفظ — راجع القيم وحاول تاني.';
           return;
         }
         toast(`تم حفظ ${res.changed || n} تعديل`);

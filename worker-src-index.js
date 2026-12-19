@@ -2040,6 +2040,9 @@ function verifyPage(order, valid) {
   const sub = st === "paid" ? "تم التأكد من استلام الدفع، والطلب مؤكد من إدارة المتجر." : st === "unpaid" ? "لم يتم استلام مبلغ الطلب. يُرجى التواصل مع الدعم لتسوية الأمر." : "الطلب مسجَّل لدى المتجر، وهو بانتظار تأكيد استلام الدفع.";
   const tone = st === "paid" ? "ok" : st === "unpaid" ? "bad" : "wait";
   const items = order.labcoat ? "سكرب + بالطو" : "سكرب فقط";
+  const pieceList = Array.isArray(order.items) && order.items.length > 1
+    ? order.items.map((it) => `${it.size} · ${it.sleeves === "with" ? "بأكمام" : "بدون أكمام"} · ${it.labcoat ? "سكرب + بالطو" : "سكرب فقط"}`).join("  +  ")
+    : "";
   const sleeves = order.sleeves === "with" ? "بأكمام" : "بدون أكمام";
   return shell(
     "تحقق من الطلب \xB7 " + STORE_NAME,
@@ -2051,7 +2054,8 @@ function verifyPage(order, valid) {
        <dt>الفرقة</dt><dd class="ar">${esc(YEARS[order.year] || "—")}</dd>
        <dt>المقاس</dt><dd>${esc(order.size)}${SIZES.includes(order.size) ? "" : ""}</dd>
        <dt>الأكمام</dt><dd class="ar">${esc(sleeves)}</dd>
-       <dt>الطلب</dt><dd class="ar">${esc(items)}</dd>
+       <dt>الطلب</dt><dd class="ar">${esc(items)}</dd>${pieceList ? `
+       <dt>القطع</dt><dd class="ar">${esc(pieceList)}</dd>` : ""}
        <dt>الإجمالي</dt><dd>${esc(Number(order.price).toLocaleString("en-US"))} ج.م</dd>
        <dt>تاريخ الطلب</dt><dd class="ar">${esc(fmtDate(order.created_at))}</dd>
        <dt>التسليم</dt><dd class="ar">${order.delivered_at ? "تم التسليم في " + esc(fmtDate(order.delivered_at)) : "لم يتم التسليم بعد"}</dd>
@@ -2321,6 +2325,30 @@ var Store = class {
             if (order[k] === v) continue;
             diff.push({ field: k, from: order[k] === undefined ? null : order[k], to: v });
             order[k] = v;
+          }
+          const rawItems = Array.isArray(changes.items) ? changes.items.slice(0, 8) : null;
+          if (rawItems) {
+            const nextItems = rawItems.map((it) => ({
+              size: S(it && it.size).toUpperCase(),
+              sleeves: S(it && it.sleeves),
+              labcoat: !!(it && (it.labcoat === true || it.labcoat === "true"))
+            }));
+            if (!nextItems.length) return Response.json({ ok: false, error: "items_empty" });
+            for (const it of nextItems) {
+              if (!SIZES.includes(it.size)) return Response.json({ ok: false, error: "items_size" });
+              if (!["with", "without"].includes(it.sleeves)) return Response.json({ ok: false, error: "items_sleeves" });
+            }
+            const before = order.items && order.items.length ? order.items : [{ size: order.size, sleeves: order.sleeves, labcoat: !!order.labcoat }];
+            if (JSON.stringify(before) !== JSON.stringify(nextItems)) {
+              diff.push({ field: "items", from: before, to: nextItems });
+              order.items = nextItems;
+              const first = nextItems[0];
+              if (order.size !== first.size) { diff.push({ field: "size", from: order.size === undefined ? null : order.size, to: first.size }); order.size = first.size; }
+              if (order.sleeves !== first.sleeves) { diff.push({ field: "sleeves", from: order.sleeves === undefined ? null : order.sleeves, to: first.sleeves }); order.sleeves = first.sleeves; }
+              if (!!order.labcoat !== first.labcoat) { diff.push({ field: "labcoat", from: !!order.labcoat, to: first.labcoat }); order.labcoat = first.labcoat; }
+              const total = nextItems.reduce((sum, it) => sum + (it.labcoat ? PRICES.coat : PRICES.scrub), 0);
+              if (Number(order.price) !== total) { diff.push({ field: "price", from: Number(order.price) || 0, to: total }); order.price = total; }
+            }
           }
           if (!diff.length) return Response.json({ ok: true, order, changed: 0, diff: [] });
           const codeChange = diff.find((d) => d.field === "code");
@@ -3736,9 +3764,24 @@ var src_default = {
               if (!/^\d{3,6}$/.test(v)) return json({ ok: false, error: "bad_delivery_code" }, 422, origin);
               clean.delivery_code = v;
             }
+            if ("items" in ch) {
+              if (!Array.isArray(ch.items) || !ch.items.length || ch.items.length > 8) return json({ ok: false, error: "bad_items" }, 422, origin);
+              const its = [];
+              for (const it of ch.items) {
+                const isize = S(it && it.size).toUpperCase();
+                const islv = S(it && it.sleeves);
+                if (!["S", "M", "L", "XL", "2XL", "3XL"].includes(isize)) return json({ ok: false, error: "bad_items" }, 422, origin);
+                if (!["with", "without"].includes(islv)) return json({ ok: false, error: "bad_items" }, 422, origin);
+                its.push({ size: isize, sleeves: islv, labcoat: !!(it && it.labcoat) });
+              }
+              clean.items = its;
+            }
             if ("notes" in ch) clean.notes = S(ch.notes).slice(0, 500);
             const out = await doCall(env, "adminEdit", { no, changes: clean, by: device });
-            if (!out.ok) return json({ ok: false, error: out.error }, out.error === "code_used" ? 409 : 404, origin);
+            if (!out.ok) {
+              const st2 = out.error === "code_used" ? 409 : String(out.error || "").indexOf("items_") === 0 ? 422 : 404;
+              return json({ ok: false, error: out.error }, st2, origin);
+            }
             await audit("edit_order", { no, changed: out.changed || 0, diff: (out.diff || []).slice(0, 20) });
             return json({ ok: true, order: out.order, changed: out.changed || 0, diff: out.diff || [] }, 200, origin);
           }
