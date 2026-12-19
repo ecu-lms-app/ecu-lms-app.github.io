@@ -21,108 +21,182 @@
   @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/tajawal-arabic-400.woff2') format('woff2'); }
   @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 700; font-display: swap; src: url('assets/fonts/tajawal-arabic-700.woff2') format('woff2'); }
   @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 800; font-display: swap; src: url('assets/fonts/tajawal-arabic-800.woff2') format('woff2'); }
-  @page { size: A4; margin: 14mm; }
+  @page { size: A4; margin: 12mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 24px 16px 48px; background: #f4f4f4; font-family: 'Tajawal', system-ui, sans-serif; color: #1a1a1a; line-height: 1.7; }
-  .sheet { width: 100%; max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #e6e6e6; border-radius: 16px; padding: 28px 26px; }
-  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 3px solid #cc0000; padding-bottom: 14px; margin-bottom: 14px; }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand img { width: 38px; height: 38px; }
-  .brand b { font-size: 17px; letter-spacing: .12em; }
-  .brand small { display: block; font-size: 11.5px; color: #777; letter-spacing: 0; }
-  .head h1 { font-size: 17px; margin: 0; color: #cc0000; }
-  .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; padding: 20px 14px 40px; background: #f2f2f2; font-family: 'Tajawal', system-ui, sans-serif; color: #111; line-height: 1.6; }
+  .sheet { width: 100%; max-width: 760px; margin: 0 auto; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 18px rgba(0,0,0,.07); }
+  .band { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #cc0000; padding: 16px 18px; color: #fff; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .mark { width: 40px; height: 40px; border-radius: 10px; background: #fff; display: grid; place-items: center; flex: 0 0 auto; }
+  .mark svg { width: 26px; height: 26px; display: block; }
+  .brand b { display: block; font-size: 17px; font-weight: 800; letter-spacing: .1em; line-height: 1.2; }
+  .brand small { display: block; font-size: 11px; color: rgba(255,255,255,.85); }
+  .tag { font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,.65); border-radius: 999px; padding: 5px 13px; white-space: nowrap; }
+  .ord { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 6px; }
+  .ord small { display: block; font-size: 11px; color: #8a8a8a; }
+  .ord b { font-size: 22px; font-weight: 800; direction: ltr; display: block; letter-spacing: .02em; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; padding: 6px 13px; border-radius: 999px; white-space: nowrap; }
   .pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .pending { background: #fff4e6; color: #b4560b; }
   .paid { background: #eaf6ef; color: #1c6b4a; }
   .unpaid { background: #fdecec; color: #b3261e; }
-  dl { margin: 0 0 16px; }
-  dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; border-bottom: 1px solid #f1f1f1; padding: 5px 0; }
-  dl div[hidden] { display: none; }
-  dt { flex: 0 0 auto; color: #777; font-size: 11.5px; }
-  dd { margin: 0; min-width: 0; font-weight: 700; font-size: 13.5px; text-align: left; overflow-wrap: anywhere; }
-  dd.mono { font-family: ui-monospace, monospace; direction: ltr; text-align: left; }
-  .codes { display: flex; gap: 22px; align-items: center; justify-content: center; margin: 6px 0 12px; }
-  .qr { width: 170px; height: 170px; flex: 0 0 auto; }
+  .qrwrap { text-align: center; padding: 6px 18px 0; }
+  .qr { width: 168px; height: 168px; margin: 0 auto; padding: 10px; border: 1px solid #eee; border-radius: 16px; background: #fbfbfb; }
   .qr canvas { width: 100%; height: 100%; display: block; }
-  .handover { text-align: center; }
-  .handover small { display: block; color: #777; font-size: 11.5px; }
-  .handover b { display: block; font-size: 30px; letter-spacing: .18em; color: #cc0000; direction: ltr; }
-  .warn { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 16px; font-size: 12px; line-height: 1.75; font-weight: 800; color: #cc0000; }
+  .qrwrap > small { display: block; margin-top: 7px; font-size: 11px; color: #8a8a8a; }
+  .handover { width: 232px; margin: 14px auto 2px; padding: 12px 10px 10px; text-align: center; background: #fff6f6; border: 1px solid #f3c9c9; border-radius: 16px; }
+  .handover small { display: block; font-size: 11px; font-weight: 700; color: #8a8a8a; }
+  .handover b { display: block; margin: 3px 0 2px; font-size: 30px; font-weight: 800; letter-spacing: .16em; color: #cc0000; direction: ltr; line-height: 1.2; }
+  .handover i { display: block; font-size: 10.5px; font-style: normal; color: #8a8a8a; }
+  @media print { .handover { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  .warn { display: flex; align-items: flex-start; gap: 8px; margin: 12px 18px 4px; font-size: 11.5px; line-height: 1.7; font-weight: 700; color: #cc0000; }
+  .warn svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 2px; }
   .warn span { flex: 1 1 auto; text-align: center; }
-  .warn svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; }
-  .foot { border-top: 1px solid #eee; margin-top: 16px; padding-top: 14px; text-align: center; }
-  .foot b { display: block; font-size: 30px; font-weight: 800; letter-spacing: .12em; color: #cc0000; line-height: 1.2; }
-  .foot span { display: block; margin-top: 4px; font-size: 11px; color: #777; }
-  .footlinks { margin-top: 10px; }
-  .footlinks a { color: #cc0000; font-size: 11.5px; font-weight: 700; text-decoration: none; margin: 0 8px; }
-  @media print { .footlinks { display: none; } }
-  .acts { max-width: 720px; margin: 16px auto 0; display: flex; gap: 10px; justify-content: center; }
+  section { padding: 6px 18px 0; }
+  section h2 { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 800; color: #cc0000; margin: 12px 0 2px; }
+  section h2::after { content: ''; flex: 1 1 auto; height: 1px; background: #f3dede; }
+  dl { margin: 0; }
+  dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; border-bottom: 1px solid #f2f2f2; padding: 7px 0; }
+  dl div[hidden] { display: none; }
+  dt { flex: 0 0 auto; color: #8a8a8a; font-size: 11.5px; }
+  dd { margin: 0; min-width: 0; font-weight: 800; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
+  dd.mono { font-family: ui-monospace, monospace; direction: ltr; text-align: left; }
+  .foot { margin-top: 16px; border-top: 1px solid #ececec; padding: 14px 18px 16px; text-align: center; }
+  .foot .lock { display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+  .foot .lock .mark { width: 26px; height: 26px; border-radius: 7px; border: 1px solid #f0d0d0; }
+  .foot .lock .mark svg { width: 17px; height: 17px; }
+  .foot b { font-size: 17px; font-weight: 800; letter-spacing: .12em; color: #cc0000; }
+  .foot span { display: block; margin-top: 5px; font-size: 11px; color: #8a8a8a; }
+  .footlinks { margin-top: 9px; }
+  .footlinks a { color: #cc0000; font-size: 11px; font-weight: 700; text-decoration: none; margin: 0 8px; }
+  .acts { max-width: 760px; margin: 14px auto 0; display: flex; gap: 10px; justify-content: center; }
   .acts button, .acts a { font-family: inherit; font-size: 14px; font-weight: 700; border-radius: 12px; padding: 11px 20px; border: 1px solid #cc0000; background: #cc0000; color: #fff; cursor: pointer; text-decoration: none; }
   .acts a { background: #fff; color: #cc0000; }
-  .msg { max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #eee; border-radius: 16px; padding: 28px; text-align: center; color: #666; }
+  .msg { max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid #eee; border-radius: 14px; padding: 28px; text-align: center; color: #666; }
   @media print {
-    body { background: #fff; padding: 0; }
-    .sheet { border: 0; border-radius: 0; padding: 0; max-width: none; }
-    .acts { display: none; }
-    .pill { border: 1px solid #ddd; }
+    html, body { background: #fff; }
+    body { padding: 0; }
+    .sheet { max-width: none; border-radius: 0; box-shadow: none; }
+    .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 10px 12px; }
+    .pill, .qr, .handover, section h2 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .acts, .footlinks { display: none !important; }
+    section, .foot { break-inside: avoid; }
+    /* everything compresses so one receipt lands on one A4 sheet */
+    .mark { width: 32px; height: 32px; border-radius: 8px; }
+    .mark svg { width: 21px; height: 21px; }
+    .brand b { font-size: 15px; }
+    .brand small { font-size: 10px; }
+    .ord { padding: 9px 14px 2px; }
+    .ord b { font-size: 19px; }
+    .qrwrap { padding-top: 2px; }
+    .qr { width: 132px; height: 132px; padding: 8px; border-radius: 13px; }
+    .qrwrap > small { margin-top: 4px; font-size: 10px; }
+    .handover { margin: 8px auto 0; padding: 8px 8px 6px; border-radius: 13px; }
+    .handover small { font-size: 10px; }
+    .handover b { font-size: 26px; margin: 1px 0; }
+    .handover i { font-size: 9.5px; }
+    .warn { margin: 8px 14px 0; font-size: 10px; line-height: 1.6; }
+    section { padding: 2px 14px 0; }
+    section h2 { margin: 8px 0 0; font-size: 11.5px; }
+    dl div { padding: 3.5px 0; }
+    dt { font-size: 10.5px; }
+    dd { font-size: 12px; }
+    .foot { margin-top: 10px; padding: 9px 14px 10px; }
+    .foot b { font-size: 15px; }
+    .foot span { margin-top: 3px; font-size: 10px; }
   }
-
-/* ---------- text and image protection (deterrence, not prevention) ---------- */
 html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-input, textarea, select, [contenteditable="true"], .copyable, #transferNum, .copy-num, .code__value { -webkit-user-select: text; user-select: text; }
+input, textarea, select, [contenteditable="true"], .copyable { -webkit-user-select: text; user-select: text; }
 img, svg.logo { -webkit-user-drag: none; user-drag: none; }
 img { pointer-events: none; }
 @media print { html, body { -webkit-user-select: text; user-select: text; } }
-</style>
+</style></style>
 </head>
 <body>
 <main class="sheet" id="sheet" hidden>
-  <div class="head">
+  <header class="band">
     <div class="brand">
-      <img src="assets/logo.svg?v=9" alt="">
+      <span class="mark"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M24 69V27l13 17.5L50 27v42" fill="none" stroke="#cc0000" stroke-width="6.4" stroke-linecap="square"/><path d="M74.3 35.7A16 16 0 1 0 80 48" fill="none" stroke="#cc0000" stroke-width="6.4"/><path d="M80 48H66" stroke="#cc0000" stroke-width="6.4"/></svg></span>
       <div><b>MG SCRUB</b><small>الزي التمريضي · كلية التمريض</small></div>
     </div>
-    <h1>إيصال طلب</h1>
+    <span class="tag">إيصال طلب</span>
+  </header>
+
+  <div class="ord">
+    <div><small>رقم الطلب</small><b class="mono" id="rNo">—</b></div>
+    <span class="pill pending" id="pill"><i></i><span id="pillText">جاري المراجعة</span></span>
   </div>
-  <span class="pill pending" id="pill"><i></i><span id="pillText">جاري المراجعة</span></span>
-  <dl>
-    <div><dt>رقم الطلب</dt><dd class="mono" id="rNo">—</dd></div>
-    <div><dt>الرقم المرجعي</dt><dd class="mono" id="rRef">—</dd></div>
-    <div><dt>اسم الطالب</dt><dd id="rName">—</dd></div>
-    <div><dt>الكود الجامعي</dt><dd class="mono" id="rCode">—</dd></div>
-    <div><dt>الفرقة الدراسية</dt><dd id="rYear">—</dd></div>
-    <div><dt>المقاس</dt><dd class="mono" id="rSize">—</dd></div>
-    <div><dt>الأكمام</dt><dd id="rSleeves">—</dd></div>
-    <div><dt>نوع الطلب</dt><dd id="rItems">—</dd></div>
-    <div><dt>الإجمالي</dt><dd id="rPrice">—</dd></div>
-    <div><dt>طريقة السداد</dt><dd id="rPlan">—</dd></div>
-    <div id="rNowRow"><dt>تدفع الآن</dt><dd class="mono" id="rNow">—</dd></div>
-    <div id="rLaterRow" hidden><dt>الباقي عند الاستلام</dt><dd class="mono" id="rLater">—</dd></div>
-    <div><dt>طريقة الدفع</dt><dd id="rMethod">—</dd></div>
-    <div id="rTransferRow"><dt id="rTransferK">الرقم المحوّل منه</dt><dd class="mono" id="rTransfer">—</dd></div>
-    <div><dt>تاريخ الطلب</dt><dd id="rDate">—</dd></div>
-    <div id="rPaidRow" hidden><dt>تأكيد الدفع</dt><dd id="rPaidAt">—</dd></div>
-    <div><dt>التسليم</dt><dd id="rDelivery">—</dd></div>
-  </dl>
-  <div class="codes">
+
+  <div class="qrwrap">
     <div class="qr" id="qrBox"></div>
+    <small>رمز التحقق من الطلب</small>
   </div>
-  <p class="warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.6 21 20H3L12 4.6Z"/><path d="M12 10.2v4.2"/><path d="M12 17.4v.05"/></svg><span>هذا الرمز هو وسيلة استلام الطلب، فلا تشاركه مع أحد. المتجر غير مسؤول عن مشاركته أو عن استلام يتم بواسطة شخص آخر مكان الطالب.</span></p>
-  <div class="foot"><b>MG SCRUB</b><span>خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية</span>
+
+  <div class="handover" id="handoverBox" hidden>
+    <small>رمز تأكيد الاستلام</small>
+    <b id="handoverCode">————</b>
+    <i>قلّه للموظف وقت الاستلام · ممنوع تشاركه مع حد</i>
+  </div>
+
+  <p class="warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.6 21 20H3L12 4.6Z"/><path d="M12 10.2v4.2"/><path d="M12 17.4v.05"/></svg><span>هذا الرمز هو وسيلة استلام الطلب، فلا تشاركه مع أحد. المتجر غير مسؤول عن مشاركته أو عن استلام يتم بواسطة شخص آخر مكان الطالب.</span></p>
+
+  <section>
+    <h2>بيانات الطالب</h2>
+    <dl>
+      <div><dt>الاسم</dt><dd id="rName">—</dd></div>
+      <div><dt>الكود الجامعي</dt><dd class="mono" id="rCode">—</dd></div>
+      <div><dt>الفرقة الدراسية</dt><dd id="rYear">—</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>تفاصيل الطلب</h2>
+    <dl>
+      <div><dt>القطع</dt><dd id="rItems">—</dd></div>
+      <div id="rSizeRow"><dt>المقاس</dt><dd class="mono" id="rSize">—</dd></div>
+      <div id="rSleevesRow"><dt>الأكمام</dt><dd id="rSleeves">—</dd></div>
+      <div><dt>الإجمالي</dt><dd id="rPrice">—</dd></div>
+      <div><dt>الرقم المرجعي</dt><dd class="mono" id="rRef">—</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>الدفع</h2>
+    <dl>
+      <div><dt>طريقة الدفع</dt><dd id="rMethod">—</dd></div>
+      <div id="rTransferRow"><dt id="rTransferK">الرقم المحوّل منه</dt><dd class="mono" id="rTransfer">—</dd></div>
+      <div><dt>طريقة السداد</dt><dd id="rPlan">—</dd></div>
+      <div id="rNowRow"><dt>المدفوع الآن</dt><dd class="mono" id="rNow">—</dd></div>
+      <div id="rLaterRow" hidden><dt>الباقي عند الاستلام</dt><dd class="mono" id="rLater">—</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>الحالة والتسليم</h2>
+    <dl>
+      <div><dt>تاريخ الطلب</dt><dd id="rDate">—</dd></div>
+      <div id="rPaidRow" hidden><dt>تأكيد الدفع</dt><dd id="rPaidAt">—</dd></div>
+      <div><dt>التسليم</dt><dd id="rDelivery">—</dd></div>
+    </dl>
+  </section>
+
+  <footer class="foot">
+    <div class="lock"><span class="mark"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M24 69V27l13 17.5L50 27v42" fill="none" stroke="#cc0000" stroke-width="6.4" stroke-linecap="square"/><path d="M74.3 35.7A16 16 0 1 0 80 48" fill="none" stroke="#cc0000" stroke-width="6.4"/><path d="M80 48H66" stroke="#cc0000" stroke-width="6.4"/></svg></span><b>MG SCRUB</b></div>
+    <span>خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية</span>
     <div class="footlinks">
       <a href="terms">سياسة الاسترجاع</a>
       <a href="feedback">شكوى أو استفسار</a>
     </div>
-  </div>
+  </footer>
 </main>
 <div class="msg" id="msg">جارٍ تحميل الإيصال…</div>
 <div class="acts" id="acts" hidden>
   <button type="button" id="printBtn">طباعة / حفظ PDF</button>
   <a href="order" id="backLink">صفحة التتبع</a>
 </div>
-<script src="assets/qr.js?v=3f46f0" defer></script>
-<script src="assets/receipt.js?v=6a1b6d" defer></script>
+<script src="assets/qr.js?v=82dac7" defer></script>
+<script src="assets/receipt.js?v=61ea00" defer></script>
 <script src="assets/errors.js?v=9228ae" defer></script>
   <script src="assets/nocopy.js?v=41fbcf" defer></script>
 </body>

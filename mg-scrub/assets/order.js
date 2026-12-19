@@ -338,11 +338,21 @@ $$('[data-copy], [data-copy-text]').forEach((btn) => {
 });
 
 /* «حفظ إيصال الدفع»: the full receipt as one image and the code on its own */
+/* «طباعة / حفظ PDF»: the same receipt laid out for A4 */
+const printBtn = $('#printReceipt');
+if (printBtn) printBtn.addEventListener('click', () => {
+  if (!lastOrder) return toast('لا يوجد طلب لعرضه');
+  const q = new URLSearchParams({ no: lastOrder.no, ref: lastOrder.ref, code: lastOrder.code });
+  window.open('/receipt.html?' + q.toString(), '_blank', 'noopener');
+});
+
 $('#saveReceipt').addEventListener('click', async () => {
   if (!lastQr || !lastOrder) return toast('لا يوجد طلب لعرضه');
   const st = statusOf(lastOrder);
+  const codeEl = document.querySelector('#deliveryCode');
+  const code = codeEl && codeEl.textContent && codeEl.textContent.trim() !== '—' ? codeEl.textContent.trim() : '';
   toast('جارٍ تجهيز الصور…');
-  await MGQr.save(lastQr, lastOrder, st.label, st.tone, toast);
+  await MGQr.save(lastQr, lastOrder, st.label, st.tone, toast, code);
 });
 
 /* ---------- one-hour edit window ---------- */

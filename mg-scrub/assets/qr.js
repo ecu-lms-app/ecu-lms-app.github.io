@@ -91,172 +91,305 @@
     const lx = off + (n * cell - ls) / 2;
     const ly = off + (n * cell - ls) / 2;
     g.fillStyle = '#ffffff';
-    rr(g, lx, ly, ls, ls, ls * 0.24);
+    rr(g, lx - cell * 0.7, ly - cell * 0.7, ls + cell * 1.4, ls + cell * 1.4, ls * 0.28);
     g.fill();
-    mark(g, lx + ls * 0.14, ly + ls * 0.14, ls * 0.72, INK);
+    drawMark(g, lx, ly, ls, { box: RED, ink: '#ffffff' });
     return c;
   }
 
-  /* the information card, drawn — not a screenshot */
-  function cardCanvas(o, qr, pillText, pillTone) {
-    const W = 1080;
-    const P = 80;
-    const rows = [
-      ['اسم الطالب', o.name || '—', 'rtl'],
-      ['الكود الجامعي', o.code || '—', 'ltr'],
-      ['الفرقة', o.year === '1' ? 'الفرقة الأولى' : o.year === '2' ? 'الفرقة الثانية' : '—', 'rtl'],
-      ['المقاس', o.size, 'ltr'],
-      ['الأكمام', o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام', 'rtl'],
-      ['نوع الطلب', o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط', 'rtl'],
-      ['الإجمالي', `${Number(o.price).toLocaleString('en-US')} ج.م`, 'rtl'],
-      ['طريقة الدفع', o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : o.method === 'cash' ? 'نقدي · يُدفع عند الطلب' : '—', 'rtl'],
-      ...(o.method === 'cash' ? [] : [['الرقم المحوّل منه', o.transfer || '—', 'ltr']]),
-      ['طريقة السداد', o.pay_plan === 'half' ? 'ديبوزيت نصف المبلغ' : 'المبلغ كامل', 'rtl'],
-      ['تدفع الآن', `${Number(o.paid_now || o.price).toLocaleString('en-US')} ج.م`, 'rtl'],
-      ...(o.pay_plan === 'half' ? [['الباقي عند الاستلام', `${Number(o.due_later || 0).toLocaleString('en-US')} ج.م`, 'rtl']] : []),
-      ['رقم الطلب', o.no, 'ltr'],
-      ['الرقم المرجعي', o.ref, 'ltr'],
-      ['الحالة', pillText, 'rtl'],
-      ['تاريخ الطلب', o.created_at ? new Date(o.created_at).toLocaleDateString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', year: 'numeric' }) : '—', 'rtl'],
+  /* the brand mark, drawn from primitives so it stays sharp at any size */
+  function drawMark(g, x, y, size, opts) {
+    const box = (opts && opts.box) || '#ffffff';
+    const ink = (opts && opts.ink) || RED;
+    g.save();
+    g.fillStyle = box;
+    rr(g, x, y, size, size, size * 0.2);
+    g.fill();
+    g.translate(x, y);
+    g.scale(size / 96, size / 96);
+    g.strokeStyle = ink;
+    g.lineWidth = 6.4;
+    g.lineCap = 'square';
+    g.lineJoin = 'miter';
+    g.beginPath(); g.moveTo(24, 69); g.lineTo(24, 27); g.lineTo(37, 44.5); g.lineTo(50, 27); g.lineTo(50, 69); g.stroke();
+    g.beginPath(); g.arc(64, 48, 16, -Math.PI * 0.28, Math.PI * 1.62, false); g.stroke();
+    g.beginPath(); g.moveTo(80, 48); g.lineTo(66, 48); g.stroke();
+    g.restore();
+  }
+
+  /* the receipt, drawn on an A4 proportioned canvas */
+  function cardCanvas(o, qr, pillText, pillTone, deliveryCode) {
+    const W = 1240, P = 84;
+    const font = (w, sz) => `${w} ${sz}px Tajawal, "Noto Kufi Arabic", system-ui, sans-serif`;
+    const money = (n) => `${Number(n || 0).toLocaleString('en-US')} ج.م`;
+    const longDate = (iso) => {
+      if (!iso) return '—';
+      try { return new Date(iso).toLocaleDateString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', year: 'numeric' }); } catch { return '—'; }
+    };
+    const pieces = (o.items && o.items.length ? o.items : [{ size: o.size, sleeves: o.sleeves, labcoat: o.labcoat }]);
+    const pieceText = pieces.map((it) => `${it.size} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`).join('  +  ');
+    const sections = [
+      ['بيانات الطالب', [
+        ['الاسم', o.name || '—', 'rtl'],
+        ['الكود الجامعي', o.code || '—', 'ltr'],
+        ['الفرقة الدراسية', o.year === '1' ? 'الفرقة الأولى' : o.year === '2' ? 'الفرقة الثانية' : o.year === '3' ? 'الفرقة الثالثة' : o.year === '4' ? 'الفرقة الرابعة' : '—', 'rtl'],
+      ]],
+      ['تفاصيل الطلب', [
+        ['القطع', pieceText, 'rtl'],
+        ['الإجمالي', money(o.price), 'rtl'],
+        ['الرقم المرجعي', o.ref, 'ltr'],
+      ]],
+      ['الدفع', [
+        ['طريقة الدفع', o.method === 'instapay' ? 'إنستاباي' : o.method === 'wallet' ? 'محفظة إلكترونية' : o.method === 'cash' ? 'نقدي · يُدفع عند الطلب' : '—', 'rtl'],
+        ...(o.method === 'cash' ? [] : [['الرقم المحوّل منه', o.transfer || '—', 'ltr']]),
+        ['طريقة السداد', o.pay_plan === 'half' ? 'ديبوزيت نصف المبلغ' : 'المبلغ كامل', 'rtl'],
+        ['المدفوع الآن', money(o.paid_now || o.price), 'rtl'],
+        ...(o.pay_plan === 'half' ? [['الباقي عند الاستلام', money(o.due_later || 0), 'rtl']] : []),
+      ]],
+      ['الحالة والتسليم', [
+        ['الحالة', pillText, 'rtl'],
+        ['تاريخ الطلب', longDate(o.created_at), 'rtl'],
+        ...(o.paid_at ? [['تأكيد الدفع', longDate(o.paid_at), 'rtl']] : []),
+        ['التسليم', o.delivered_at ? 'تم التسليم · ' + longDate(o.delivered_at) : 'لم يُسلَّم بعد', 'rtl'],
+      ]],
     ];
-    const qrBox = 360;
-    const top = 70;
-    const headEnd = top + 132 + 54;
-    const qrTop = headEnd + 150;
-    const rowsTop = qrTop + qrBox + 268;
-    const rowH = 84;
-    const H = rowsTop + rows.length * rowH + 210;
+
+    const HB = 142, rowH = 44, secGap = 20, secTitle = 30;
+    const warnLines = 2;
+    const QR = 216;
+
+    /* one pass lays the page out and paints it; the first pass measures, the second draws */
+    function paint(g, H, draw) {
+      let y = 0;
+      if (draw) {
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, W, H);
+        g.fillStyle = RED;
+        g.fillRect(0, 0, W, HB);
+        const ms = 88;
+        drawMark(g, W - P - ms, (HB - ms) / 2, ms, { box: '#ffffff', ink: RED });
+        g.textAlign = 'right';
+        g.fillStyle = '#ffffff';
+        g.font = font(800, 42);
+        g.fillText('MG SCRUB', W - P - ms - 24, HB / 2 + 2);
+        g.font = font(500, 22);
+        g.fillStyle = 'rgba(255,255,255,.88)';
+        g.fillText('الزي التمريضي · كلية التمريض', W - P - ms - 24, HB / 2 + 34);
+        g.font = font(700, 21);
+        const tag = 'إيصال طلب';
+        const tw = g.measureText(tag).width + 42;
+        g.strokeStyle = 'rgba(255,255,255,.7)';
+        g.lineWidth = 2;
+        rr(g, P, HB / 2 - 21, tw, 42, 21);
+        g.stroke();
+        g.fillStyle = '#ffffff';
+        g.textAlign = 'center';
+        g.fillText(tag, P + tw / 2, HB / 2 + 7);
+      }
+      y = HB + 66;
+
+      /* order number + status */
+      if (draw) {
+        g.textAlign = 'right';
+        g.direction = 'rtl';
+        g.fillStyle = '#8a8a8a';
+        g.font = font(500, 22);
+        g.fillText('رقم الطلب', W - P, y);
+        g.direction = 'ltr';
+        g.fillStyle = '#111111';
+        g.font = font(800, 44);
+        g.fillText(o.no, W - P, y + 48);
+        g.direction = 'rtl';
+        g.font = font(700, 24);
+        const cw = g.measureText(pillText).width + 70;
+        const tone = pillTone === 'paid'
+          ? { bg: '#eaf6ef', fg: '#1c6b4a' }
+          : pillTone === 'unpaid'
+            ? { bg: '#fdecec', fg: '#b3261e' }
+            : { bg: '#fff4e6', fg: '#b4560b' };
+        g.fillStyle = tone.bg;
+        rr(g, P, y - 18, cw, 52, 26);
+        g.fill();
+        g.fillStyle = tone.fg;
+        g.beginPath(); g.arc(P + cw - 24, y + 8, 6, 0, Math.PI * 2); g.fill();
+        g.textAlign = 'center';
+        g.fillText(pillText, P + (cw - 24) / 2, y + 16);
+        g.textAlign = 'right';
+      }
+      y += 96;
+
+      /* verification code */
+      const qx = (W - QR) / 2;
+      if (draw) {
+        g.fillStyle = '#fbfbfb';
+        rr(g, qx - 24, y - 24, QR + 48, QR + 48, 24);
+        g.fill();
+        g.strokeStyle = '#ececec';
+        g.lineWidth = 2;
+        rr(g, qx - 24, y - 24, QR + 48, QR + 48, 24);
+        g.stroke();
+        const qcv = qrCanvas(qr, 720);
+        g.drawImage(qcv, qx, y, QR, QR);
+        if (!markReady) markQueue.push(function () { try { g.drawImage(qcv, qx, y, QR, QR); } catch (e) {} });
+      }
+      y += QR + 30;
+      if (draw) {
+        g.textAlign = 'center';
+        g.direction = 'rtl';
+        g.fillStyle = '#8a8a8a';
+        g.font = font(500, 21);
+        g.fillText('رمز التحقق من الطلب', W / 2, y + 20);
+      }
+      y += 96;
+
+      /* the collection code: the student's own receipt only */
+      const codeTxt = String(deliveryCode || '').trim();
+      if (codeTxt) {
+        const bw = 460, bh = 168;
+        const bx = (W - bw) / 2;
+        if (draw) {
+          g.fillStyle = '#fff6f6';
+          rr(g, bx, y, bw, bh, 26);
+          g.fill();
+          g.strokeStyle = '#f3c9c9';
+          g.lineWidth = 2;
+          rr(g, bx, y, bw, bh, 26);
+          g.stroke();
+          g.textAlign = 'center';
+          g.direction = 'rtl';
+          g.fillStyle = '#8a8a8a';
+          g.font = font(700, 22);
+          g.fillText('رمز تأكيد الاستلام', W / 2, y + 38);
+          g.direction = 'ltr';
+          g.fillStyle = RED;
+          g.font = font(800, 68);
+          const spaced = codeTxt.split('').join(' ');
+          g.fillText(spaced, W / 2, y + 112);
+          g.direction = 'rtl';
+          g.fillStyle = '#8a8a8a';
+          g.font = font(500, 19);
+          g.fillText('قلّه للموظف وقت الاستلام · ممنوع تشاركه مع حد', W / 2, y + 148);
+        }
+        y += bh + 40;
+      }
+
+      /* collection warning */
+      const iconS = 28, iconGap = 20;
+      const textRight = W - P - iconS - iconGap;
+      const maxW = textRight - P;
+      const warn = 'هذا الرمز هو وسيلة استلام الطلب، فلا تشاركه مع أحد. المتجر غير مسؤول عن مشاركته أو عن استلام يتم بواسطة شخص آخر مكان الطالب.';
+      const lines = [];
+      if (draw) {
+        g.font = font(700, 23);
+        let line = '';
+        warn.split(' ').forEach((word) => {
+          const t = line ? line + ' ' + word : word;
+          if (g.measureText(t).width > maxW && line) { lines.push(line); line = word; }
+          else line = t;
+        });
+        if (line) lines.push(line);
+        const textMid = (P + textRight) / 2;
+        g.fillStyle = RED;
+        lines.forEach((ln, i) => g.fillText(ln, textMid, y + i * 32));
+        g.save();
+        g.translate(W - P - iconS, y - 22);
+        g.scale(iconS / 24, iconS / 24);
+        g.strokeStyle = RED;
+        g.lineWidth = 1.9;
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        g.beginPath(); g.moveTo(12, 4.6); g.lineTo(21, 20); g.lineTo(3, 20); g.closePath(); g.stroke();
+        g.beginPath(); g.moveTo(12, 10.2); g.lineTo(12, 14.4); g.stroke();
+        g.beginPath(); g.moveTo(12, 17.3); g.lineTo(12, 17.7); g.stroke();
+        g.restore();
+      }
+      y += warnLines * 32 + 26;
+
+      /* sections */
+      sections.forEach(([title, rows], si) => {
+        if (si > 0) y += secGap;
+        if (draw) {
+          g.textAlign = 'right';
+          g.direction = 'rtl';
+          g.fillStyle = RED;
+          g.font = font(800, 24);
+          g.fillText(title, W - P, y);
+          const tw2 = g.measureText(title).width;
+          g.strokeStyle = '#f3dede';
+          g.lineWidth = 2;
+          g.beginPath(); g.moveTo(P, y - 8); g.lineTo(W - P - tw2 - 18, y - 8); g.stroke();
+        }
+        y += secTitle;
+        rows.forEach(([k, v, dir]) => {
+          if (draw) {
+            g.strokeStyle = '#f2f2f2';
+            g.lineWidth = 2;
+            g.beginPath(); g.moveTo(P, y + 16); g.lineTo(W - P, y + 16); g.stroke();
+            g.direction = 'rtl';
+            g.textAlign = 'right';
+            g.fillStyle = '#8a8a8a';
+            g.font = font(500, 22);
+            g.fillText(k, W - P, y);
+            const labelLeft = W - P - g.measureText(k).width;
+            g.direction = dir;
+            g.textAlign = 'left';
+            g.fillStyle = '#111111';
+            g.font = font(800, 26);
+            const avail = labelLeft - 36 - P;
+            let vv = String(v == null ? '—' : v);
+            if (g.measureText(vv).width > avail) {
+              while (vv.length > 1 && g.measureText(vv + '…').width > avail) vv = vv.slice(0, -1);
+              vv = vv.replace(/\s+$/, '') + '…';
+            }
+            g.fillText(vv, P, y);
+          }
+          y += rowH;
+        });
+      });
+
+      /* footer sits at the bottom of the page */
+      const fy = H - 118;
+      if (draw) {
+        /* support strip */
+        g.textAlign = 'center';
+        g.direction = 'rtl';
+        g.fillStyle = '#8a8a8a';
+        g.font = font(500, 21);
+        g.fillText('للاستفسار أو تعديل بيانات الطلب: واتساب 0121 265 4956', W / 2, fy - 74);
+        g.fillStyle = '#c9c9c9';
+        g.font = font(500, 19);
+        g.fillText('احتفظ بهذا الإيصال حتى استلام الزي', W / 2, fy - 42);
+        g.strokeStyle = '#ececec';
+        g.lineWidth = 2;
+        g.beginPath(); g.moveTo(P, fy); g.lineTo(W - P, fy); g.stroke();
+        drawMark(g, W / 2 - 96, fy + 22, 34, { box: '#ffffff', ink: RED });
+        g.textAlign = 'left';
+        g.direction = 'ltr';
+        g.fillStyle = RED;
+        g.font = font(800, 28);
+        g.fillText('MG SCRUB', W / 2 - 50, fy + 48);
+        g.direction = 'rtl';
+        g.textAlign = 'center';
+        g.fillStyle = '#8a8a8a';
+        g.font = font(500, 20);
+        g.fillText('خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية', W / 2, fy + 80);
+        g.font = font(500, 18);
+        g.fillText(o.no + ' · ' + longDate(o.created_at), W / 2, fy + 106);
+      }
+      return y;
+    }
+
+    const probe = document.createElement('canvas');
+    probe.width = W; probe.height = 100;
+    const need = paint(probe.getContext('2d'), 2000, false);
+    const H = Math.max(1754, Math.round(need) + 200);
 
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.direction = 'rtl';
     g.textBaseline = 'alphabetic';
-    const font = (w, sz) => `${w} ${sz}px Tajawal, "Noto Kufi Arabic", system-ui, sans-serif`;
-
-    g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, W, H);
-    g.fillStyle = RED;
-    g.fillRect(0, 0, W, 12);
-
-    /* header lockup */
-    const ms = 132;
-    mark(g, W - P - ms, top, ms, RED);
-    g.textAlign = 'right';
-    g.fillStyle = '#111111';
-    g.font = font(800, 46);
-    g.fillText('MG SCRUB', W - P - ms - 30, top + 62);
-    g.fillStyle = '#777777';
-    g.font = font(500, 25);
-    g.fillText('الزي التمريضي · كلية التمريض', W - P - ms - 30, top + 104);
-
-    g.strokeStyle = '#e9e9e9';
-    g.lineWidth = 2;
-    g.beginPath(); g.moveTo(P, headEnd); g.lineTo(W - P, headEnd); g.stroke();
-
-    /* status pill */
-    let y = headEnd + 44;
-    g.font = font(700, 30);
-    const pw = g.measureText(pillText).width + 84;
-    const tone = pillTone === 'paid'
-      ? { bg: '#eaf6ef', fg: '#1c6b4a' }
-      : pillTone === 'unpaid'
-        ? { bg: '#fdecec', fg: '#b3261e' }
-        : { bg: '#fff4e6', fg: '#b4560b' };
-    g.fillStyle = tone.bg;
-    rr(g, W - P - pw, y - 44, pw, 66, 33);
-    g.fill();
-    g.fillStyle = tone.fg;
-    g.beginPath(); g.arc(W - P - 34, y - 11, 7, 0, Math.PI * 2); g.fill();
-    g.textAlign = 'center';
-    g.fillText(pillText, W - P - pw / 2 - 10, y + 4);
-
-    /* the code itself */
-    const qx = (W - qrBox) / 2;
-    g.fillStyle = '#fbfbfb';
-    rr(g, qx - 24, qrTop - 24, qrBox + 48, qrBox + 48, 30);
-    g.fill();
-    g.strokeStyle = '#eeeeee';
-    g.lineWidth = 2;
-    rr(g, qx - 24, qrTop - 24, qrBox + 48, qrBox + 48, 30);
-    g.stroke();
-    const qcv = qrCanvas(qr, 720);
-    g.drawImage(qcv, qx, qrTop, qrBox, qrBox);
-    /* cold load: the asset may land after this card is drawn, so copy the code again once it has */
-    if (!markReady) markQueue.push(function () { try { g.drawImage(qcv, qx, qrTop, qrBox, qrBox); } catch (e) {} });
-    /* collection warning: red, line icon beside the first line, right-aligned like the rows */
-    const WARN_RED = '#cc0000';
-    const iconS = 34, iconGap = 26;
-    const textRight = W - P - iconS - iconGap;
-    const maxW = textRight - P;
-    g.textAlign = 'center';
-    g.fillStyle = WARN_RED;
-    g.font = font(800, 26);
-    const warn = 'هذا الرمز هو وسيلة استلام الطلب، فلا تشاركه مع أحد. المتجر غير مسؤول عن مشاركته أو عن استلام يتم بواسطة شخص آخر مكان الطالب.';
-    const lines = [];
-    let line = '';
-    warn.split(' ').forEach((word) => {
-      const t = line ? line + ' ' + word : word;
-      if (g.measureText(t).width > maxW && line) { lines.push(line); line = word; }
-      else line = t;
-    });
-    if (line) lines.push(line);
-    const wy0 = qrTop + qrBox + 76;
-    const textMid = (P + textRight) / 2;
-    lines.forEach((ln, i) => g.fillText(ln, textMid, wy0 + i * 38));
-    /* icon: same 24 grid and 1.8 stroke weight as the store's line icons */
-    g.save();
-    g.translate(W - P - iconS, wy0 - 26);
-    g.scale(iconS / 24, iconS / 24);
-    g.strokeStyle = WARN_RED;
-    g.lineWidth = 1.8;
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
-    g.beginPath(); g.moveTo(12, 4.6); g.lineTo(21, 20); g.lineTo(3, 20); g.closePath(); g.stroke();
-    g.beginPath(); g.moveTo(12, 10.2); g.lineTo(12, 14.4); g.stroke();
-    g.beginPath(); g.moveTo(12, 17.3); g.lineTo(12, 17.7); g.stroke();
-    g.restore();
-
-    /* detail rows */
-    let ry = rowsTop;
-    rows.forEach(([k, v, dir]) => {
-      g.strokeStyle = '#f1f1f1';
-      g.lineWidth = 2;
-      g.beginPath(); g.moveTo(P, ry - 54); g.lineTo(W - P, ry - 54); g.stroke();
-      g.direction = 'rtl';
-      g.textAlign = 'right';
-      g.fillStyle = '#777777';
-      g.font = font(500, 27);
-      g.fillText(k, W - P, ry);
-      const labelLeft = W - P - g.measureText(k).width;
-      g.direction = dir;
-      g.textAlign = 'left';
-      g.fillStyle = '#111111';
-      g.font = font(800, 32);
-      /* a long value stops short of its label instead of running into it */
-      const avail = labelLeft - 40 - P;
-      let vv = String(v);
-      if (g.measureText(vv).width > avail) {
-        while (vv.length > 1 && g.measureText(vv + '…').width > avail) vv = vv.slice(0, -1);
-        vv = vv.replace(/\s+$/, '') + '…';
-      }
-      g.fillText(vv, P, ry);
-      ry += rowH;
-    });
-
-    /* footer */
-    g.strokeStyle = '#e9e9e9';
-    g.lineWidth = 2;
-    g.beginPath(); g.moveTo(P, H - 196); g.lineTo(W - P, H - 196); g.stroke();
-    g.textAlign = 'center';
-    g.direction = 'ltr';
-    g.fillStyle = RED;
-    g.font = font(800, 46);
-    g.fillText('MG SCRUB', W / 2, H - 124);
-    g.direction = 'rtl';
-    g.fillStyle = '#777777';
-    g.font = font(500, 25);
-    g.fillText('خدمة طلابية مستقلة لكلية التمريض · الاستلام من الكلية', W / 2, H - 82);
+    paint(g, H, true);
     return c;
   }
 
@@ -288,11 +421,11 @@
   }
 
   /* save both images: the QR alone, and the details card */
-  async function save(qr, order, pillText, pillTone, onMsg) {
+  async function save(qr, order, pillText, pillTone, onMsg, deliveryCode) {
     try { await document.fonts.ready; } catch {}
     const [qrBlob, cardBlob] = await Promise.all([
       toBlob(qrCanvas(qr, 1440)),
-      toBlob(cardCanvas(order, qr, pillText, pillTone)),
+      toBlob(cardCanvas(order, qr, pillText, pillTone, deliveryCode)),
     ]);
     const name = 'MG-SCRUB-' + order.no;
     const files = [

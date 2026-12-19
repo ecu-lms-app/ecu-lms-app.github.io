@@ -69,8 +69,11 @@ function render(data) {
   $('#rSize').textContent = o.size;
   $('#rSleeves').textContent = o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
   $('#rItems').textContent = itemsText(o);
-  $('#rSize').textContent = (o.items && o.items.length > 1) ? `${o.items.length} قطع` : o.size;
-  $('#rSleeves').textContent = (o.items && o.items.length > 1) ? '—' : (o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام');
+  const multi = !!(o.items && o.items.length > 1);
+  $('#rSize').textContent = multi ? `${o.items.length} قطع` : o.size;
+  $('#rSleeves').textContent = multi ? '—' : (o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام');
+  if ($('#rSizeRow')) $('#rSizeRow').hidden = !multi;
+  if ($('#rSleevesRow')) $('#rSleevesRow').hidden = !multi;
   $('#rPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
   $('#rPlan').textContent = o.pay_plan === 'half' ? 'ديبوزيت نصف المبلغ' : 'المبلغ كامل';
   $('#rNow').textContent = `${Number(o.paid_now || o.price).toLocaleString('en-US')} ج.م`;
@@ -89,6 +92,20 @@ function render(data) {
   cv.className = 'qr__canvas';
   cv.setAttribute('aria-label', 'رمز التحقق');
   box.appendChild(cv);
+  /* the collection code: shown on the student's own receipt only */
+  fetch(`${API}/api/orders/handover`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cred),
+  }).then((r) => r.json()).then((j) => {
+    if (!j || !j.ok || !j.delivery_code) return;
+    const box = $('#handoverBox');
+    const code = $('#handoverCode');
+    if (!box || !code) return;
+    code.textContent = String(j.delivery_code).split('').join(' ');
+    box.hidden = false;
+  }).catch(() => {});
+
   $('#msg').hidden = true;
   $('#sheet').hidden = false;
   $('#acts').hidden = false;
