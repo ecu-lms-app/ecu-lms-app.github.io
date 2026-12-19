@@ -2443,7 +2443,8 @@ var Store = class {
         case "restore": {
           const list = await listAll(s, "order:");
           const existing = new Set(list.map(([k]) => k.slice(6)));
-          let added = 0, skipped = 0, replaced = 0;
+          const takenCodes = new Set(list.map(([, o]) => String(o.delivery_code || "")));
+          let added = 0, skipped = 0, replaced = 0, coded = 0;
           for (const o of args.orders || []) {
             const no = String((o && o.no) || "").toUpperCase();
             if (!/^SC-\d{4}-\d{4,5}$/.test(no) || !o.ref || !o.code) { skipped++; continue; }
@@ -2451,6 +2452,17 @@ var Store = class {
               if (!args.replace) { skipped++; continue; }
               replaced++;
             } else added++;
+            if (!o.delivery_code) {
+              let fresh = "";
+              for (let i = 0; i < 400 && !fresh; i++) {
+                const cand = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
+                if (!takenCodes.has(cand)) fresh = cand;
+              }
+              if (!fresh) fresh = String(1000 + Math.floor(Math.random() * 9000));
+              takenCodes.add(fresh);
+              o.delivery_code = fresh;
+              coded++;
+            }
             await s.put("order:" + no, o);
             const img = args.images && args.images[no];
             if (img) await s.put("img:" + no, img);
@@ -2464,7 +2476,7 @@ var Store = class {
             }
             if (m > maxSeq) await s.put("meta:seq", m);
           }
-          return Response.json({ ok: true, added, skipped, replaced });
+          return Response.json({ ok: true, added, skipped, replaced, coded });
         }
         case "auditAdd": {
           const key = "meta:audit";
@@ -3489,11 +3501,16 @@ var src_default = {
             images = got.images || {};
           }
           await audit("backup", { count: (list.orders || []).length, images: withImages });
+          const safeOrders = (list.orders || []).map((o) => {
+            const copy = { ...o };
+            delete copy.delivery_code;
+            return copy;
+          });
           const payload = {
             version: 1,
             generated_at: new Date().toISOString(),
-            count: (list.orders || []).length,
-            orders: list.orders || [],
+            count: safeOrders.length,
+            orders: safeOrders,
             images
           };
           return new Response(JSON.stringify(payload), {
@@ -3808,6 +3825,10 @@ var src_default = {
             } catch {
               return json({ ok: false, error: "bad_json" }, 400, origin);
             }
+            const rlIp = await doCall(env, "rate", { key: "deliver:ip:" + clientIp(request), max: 30, windowMs: 6e5 });
+            if (!rlIp.allowed) return json({ ok: false, error: "too_many_attempts", retry_after: rlIp.retryAfter }, 429, origin);
+            const rlNo = await doCall(env, "rate", { key: "deliver:no:" + no, max: 10, windowMs: 6e5 });
+            if (!rlNo.allowed) return json({ ok: false, error: "too_many_attempts", retry_after: rlNo.retryAfter }, 429, origin);
             const out = await doCall(env, "deliver", { no, delivered: body.delivered !== false, code: body.code == null ? "" : body.code, by: device });
             if (out.ok) await audit(body.delivered !== false ? "deliver" : "undeliver", { no });
             if (!out.ok) {

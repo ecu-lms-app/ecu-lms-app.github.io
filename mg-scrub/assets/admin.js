@@ -876,8 +876,8 @@ async function openSheet(no) {
         toast(wantDelivered ? 'تم تسجيل تسليم الطلب' : 'أُلغي تسجيل التسليم');
         closeSheet();
         load(true);
-      } catch {
-        toast('تعذّر حفظ التسليم');
+      } catch (e) {
+        toast(e && e.message === 'rate_limited' ? 'محاولات كتير — استنى دقيقة وجرب تاني' : 'تعذّر حفظ التسليم');
         bDeliver.disabled = false;
         bDeliver.textContent = wantDelivered ? 'تم التسليم' : 'إلغاء تسجيل التسليم';
       }
@@ -1140,8 +1140,8 @@ async function markDelivered(o, delivered, btn, code) {
     const host = (scanResult.hidden ? findResult : scanResult);
     orderCard(o, host);
     load();
-  } catch {
-    toast('تعذّر حفظ التسليم');
+  } catch (e) {
+    toast(e && e.message === 'rate_limited' ? 'محاولات كتير — استنى دقيقة وجرب تاني' : 'تعذّر حفظ التسليم');
     btn.disabled = false;
     btn.textContent = delivered ? 'تم التسليم' : 'إلغاء تسجيل التسليم';
   }
