@@ -16,7 +16,7 @@
       caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
     }
     if (hard) {
-      try { localStorage.setItem('mg_build', '2026-12-19 06:44'); } catch (e) {}
+      try { localStorage.setItem('mg_build', '2026-12-19 06:48'); } catch (e) {}
       var u = location.pathname + location.hash;
       if (!window.__resetDone) { window.__resetDone = 1; setTimeout(function () { location.replace(u); }, 250); }
     }
@@ -32,7 +32,7 @@
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/base.css?v=d6af6b">
 <link rel="stylesheet" href="/assets/app.css?v=7da177">
-<link rel="stylesheet" href="/assets/admin.css?v=57495b">
+<link rel="stylesheet" href="/assets/admin.css?v=9d521d">
 
 <link rel="prefetch" href="/admin">
 </head>
@@ -53,6 +53,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
         <input id="search" type="search" placeholder="ابحث بالاسم أو الهاتف أو الكود" autocomplete="off">
       </div>
+      <button class="filterbtn searchgo" id="searchGo" type="button" aria-label="بحث">بحث</button>
       <button class="filterbtn" id="filterBtn" type="button" aria-label="الفلاتر">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
         <span>فلتر</span>
@@ -109,7 +110,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=ed88ce" defer></script>
+<script src="/assets/admin.js?v=f6bb88" defer></script>
 <script src="/assets/motion.js?v=442451" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>

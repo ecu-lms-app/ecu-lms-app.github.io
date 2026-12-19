@@ -412,3 +412,8 @@ body:has(#authView:not([hidden])) .auth__card .field { margin-top: 0; }
 .setrow__chev svg { width: 16px; height: 16px; }
 .setlist__meta { padding: 16px 8px 0; text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.9; }
 #soundBtn.is-on .setrow__badge { color: #1f7a3d; background: #e9f6ee; }
+
+/* explicit search button next to the field */
+.searchrow { grid-template-columns: 1fr auto auto; }
+.searchgo { font-weight: 700; color: var(--red); background: #fff; border: 1px solid var(--line); border-radius: 13px; }
+.searchgo:active { background: var(--red-tint); }

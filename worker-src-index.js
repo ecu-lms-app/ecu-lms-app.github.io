@@ -2307,6 +2307,44 @@ var Store = class {
           }
           return Response.json({ ok: true, order, changed: diff.length });
         }
+        case "adminEdit": {
+          const order = await s.get("order:" + args.no);
+          if (!order) return Response.json({ ok: false, error: "not_found" });
+          const FIELDS = ["name", "phone", "code", "year", "size", "sleeves", "labcoat", "method", "transfer", "pay_plan", "price", "status", "delivery_code", "notes"];
+          const changes = args.changes || {};
+          const diff = [];
+          for (const k of FIELDS) {
+            if (!(k in changes)) continue;
+            let v = changes[k];
+            if (k === "price" || k === "year") v = Number(v);
+            if (k === "labcoat") v = !!v;
+            if (order[k] === v) continue;
+            diff.push({ field: k, from: order[k] === undefined ? null : order[k], to: v });
+            order[k] = v;
+          }
+          if (!diff.length) return Response.json({ ok: true, order, changed: 0, diff: [] });
+          const codeChange = diff.find((d) => d.field === "code");
+          if (codeChange) {
+            const used = await s.get("code:" + order.code);
+            if (used && used !== order.no) return Response.json({ ok: false, error: "code_used" });
+            if (codeChange.from) await s.delete("code:" + codeChange.from);
+            await s.put("code:" + order.code, order.no);
+          }
+          const at = nowIso();
+          if (diff.some((d) => d.field === "status")) {
+            if (order.status === "paid" && !order.paid_at) order.paid_at = at;
+            if (order.status === "pending") order.paid_at = null;
+            order.status_history = (order.status_history || []).concat([{ status: order.status, at, by: args.by || "admin" }]).slice(-30);
+          }
+          if (diff.some((d) => d.field === "price" || d.field === "pay_plan")) {
+            order.paid_now = order.pay_plan === "half" ? Math.round(order.price / 2) : order.price;
+            order.due_later = order.pay_plan === "half" ? order.price - order.paid_now : 0;
+          }
+          order.updated_at = at;
+          order.edits = (order.edits || []).concat([{ at, changes: diff, by: args.by || "admin", admin: true }]).slice(-EDIT_KEEP);
+          await s.put("order:" + order.no, order);
+          return Response.json({ ok: true, order, changed: diff.length, diff });
+        }
         case "delete": {
           const order = await s.get("order:" + args.no);
           if (!order) return Response.json({ ok: false, error: "not_found" });
@@ -3617,7 +3655,7 @@ var src_default = {
           await audit("wipe", { deleted: out.deleted || 0, images: out.images || 0 });
           return json({ ok: true, deleted: out.deleted || 0, images: out.images || 0 }, 200, origin);
         }
-        const m = path.match(/^\/api\/admin\/orders\/(SC-\d{4}-\d{4,5})(\/status|\/deliver|\/purge-image)?$/);
+        const m = path.match(/^\/api\/admin\/orders\/(SC-\d{4}-\d{4,5})(\/status|\/deliver|\/purge-image|\/edit)?$/);
         if (m) {
           const no = m[1];
           if (!m[2] && method === "GET") {
@@ -3630,6 +3668,79 @@ var src_default = {
             if (!out.ok) return json({ ok: false, error: "not_found" }, 404, origin);
             await audit("delete_order", { no });
             return json({ ok: true, code: out.code }, 200, origin);
+          }
+          if (m[2] === "/edit" && method === "POST") {
+            let body;
+            try {
+              body = await request.json();
+            } catch {
+              return json({ ok: false, error: "bad_json" }, 400, origin);
+            }
+            const ch = body && body.changes;
+            if (!ch || typeof ch !== "object") return json({ ok: false, error: "no_changes" }, 422, origin);
+            const clean = {};
+            if ("name" in ch) {
+              const v = S(ch.name).trim();
+              if (v.length < 3 || v.length > 60) return json({ ok: false, error: "bad_name" }, 422, origin);
+              clean.name = v;
+            }
+            if ("phone" in ch) {
+              const v = S(ch.phone).replace(/\D/g, "");
+              if (!/^0?1\d{8,11}$/.test(v)) return json({ ok: false, error: "bad_phone" }, 422, origin);
+              clean.phone = v;
+            }
+            if ("code" in ch) {
+              const v = S(ch.code).replace(/\D/g, "");
+              if (!/^\d{6,12}$/.test(v)) return json({ ok: false, error: "bad_code" }, 422, origin);
+              clean.code = v;
+            }
+            if ("year" in ch) {
+              const v = Number(ch.year);
+              if (![1, 2, 3, 4].includes(v)) return json({ ok: false, error: "bad_year" }, 422, origin);
+              clean.year = v;
+            }
+            if ("size" in ch) {
+              const v = S(ch.size).toUpperCase();
+              if (!["S", "M", "L", "XL", "2XL", "3XL"].includes(v)) return json({ ok: false, error: "bad_size" }, 422, origin);
+              clean.size = v;
+            }
+            if ("sleeves" in ch) {
+              const v = S(ch.sleeves);
+              if (!["with", "without"].includes(v)) return json({ ok: false, error: "bad_sleeves" }, 422, origin);
+              clean.sleeves = v;
+            }
+            if ("labcoat" in ch) clean.labcoat = !!ch.labcoat;
+            if ("method" in ch) {
+              const v = S(ch.method);
+              if (!["cash", "wallet", "instapay", "vodafone"].includes(v)) return json({ ok: false, error: "bad_method" }, 422, origin);
+              clean.method = v;
+            }
+            if ("transfer" in ch) clean.transfer = S(ch.transfer).slice(0, 40);
+            if ("pay_plan" in ch) {
+              const v = S(ch.pay_plan);
+              if (!["full", "half"].includes(v)) return json({ ok: false, error: "bad_plan" }, 422, origin);
+              clean.pay_plan = v;
+            }
+            if ("price" in ch) {
+              const v = Number(ch.price);
+              if (!isFinite(v) || v < 0 || v > 100000) return json({ ok: false, error: "bad_price" }, 422, origin);
+              clean.price = Math.round(v);
+            }
+            if ("status" in ch) {
+              const v = S(ch.status);
+              if (!["pending", "paid", "unpaid", "ready", "delivered"].includes(v)) return json({ ok: false, error: "bad_status" }, 422, origin);
+              clean.status = v;
+            }
+            if ("delivery_code" in ch) {
+              const v = S(ch.delivery_code).replace(/\D/g, "");
+              if (!/^\d{3,6}$/.test(v)) return json({ ok: false, error: "bad_delivery_code" }, 422, origin);
+              clean.delivery_code = v;
+            }
+            if ("notes" in ch) clean.notes = S(ch.notes).slice(0, 500);
+            const out = await doCall(env, "adminEdit", { no, changes: clean, by: device });
+            if (!out.ok) return json({ ok: false, error: out.error }, out.error === "code_used" ? 409 : 404, origin);
+            await audit("edit_order", { no, changed: out.changed || 0, diff: (out.diff || []).slice(0, 20) });
+            return json({ ok: true, order: out.order, changed: out.changed || 0, diff: out.diff || [] }, 200, origin);
           }
           if (m[2] === "/purge-image" && method === "POST") {
             const out = await doCall(env, "purgeImage", { no });

@@ -540,6 +540,9 @@ on('#search', 'input', (e) => {
   const v = e.target.value.trim();
   searchTimer = setTimeout(() => { query = v; load(true); }, 400);
 });
+const runSearch = () => { clearTimeout(searchTimer); query = ($('#search') ? $('#search').value : '').trim(); load(true); };
+on('#searchGo', 'click', runSearch);
+on('#search', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runSearch(); } });
 function filtersActive() {
   const extra = !!(flt.size || flt.year || flt.from || flt.to || flt.overdue);
   return extra || (filter !== 'pending' && filter !== 'paid');
@@ -1559,3 +1562,132 @@ $$('.tab[data-s]').forEach((t) => {
 });
 on('#sGo', 'click', runQuickSearch);
 on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runQuickSearch(); } });
+
+/* ---------- order editing (search by phone / student code / ref / order no) ---------- */
+(function () {
+  const input = $('#editSearch');
+  if (!input) return;
+  const box = $('#editResults');
+  const note = $('#editNote');
+  const FIELD_LABEL = {
+    name: 'الاسم', phone: 'الهاتف', code: 'الكود الجامعي', year: 'الفرقة', size: 'المقاس',
+    sleeves: 'الأكمام', labcoat: 'نوع الطلب', method: 'طريقة الدفع', pay_plan: 'خطة الدفع',
+    price: 'السعر', status: 'الحالة', delivery_code: 'كود التسليم', notes: 'ملاحظات', transfer: 'رقم التحويل',
+  };
+  const STATUS_LABEL = { pending: 'جاري المراجعة', paid: 'تم التأكد من الدفع', unpaid: 'لم يتم استلام النقود', ready: 'جاهز للاستلام', delivered: 'تم التسليم' };
+  const SIZE_LIST = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+  let rows = [];
+  let timer = null;
+
+  const statusBadge = (s) => `<span class="badge ${s === 'paid' ? 'badge--paid' : s === 'unpaid' ? 'badge--unpaid' : 'badge--pending'}">${esc(STATUS_LABEL[s] || s)}</span>`;
+
+  function render() {
+    if (!rows.length) { box.innerHTML = '<div class="empty">لا توجد طلبات مطابقة</div>'; return; }
+    box.innerHTML = rows.map((o) => `<button class="order" type="button" data-no="${esc(o.no)}">
+        <span class="order__main">
+          <span class="order__name">${esc(o.name)}</span>
+          <span class="order__meta">${esc(o.size)} · ${esc(o.code)} · ${esc(o.phone)}</span>
+        </span>
+        <span class="order__side"><span class="order__no">${esc(o.no)}</span><span class="order__price">${Number(o.price).toLocaleString('en-US')} ج.م</span></span>
+        <span class="order__badges">${statusBadge(o.status)}</span>
+      </button>`).join('');
+    box.querySelectorAll('[data-no]').forEach((b) => b.addEventListener('click', () => openEdit(b.dataset.no)));
+  }
+
+  async function search() {
+    const q = input.value.trim();
+    if (!q) { rows = []; box.innerHTML = ''; note.textContent = 'اكتب رقم الهاتف أو كود الطالب أو الرقم المرجعي أو رقم الطلب.'; return; }
+    note.textContent = 'جارٍ البحث…';
+    try {
+      const d = await api('/api/admin/orders?limit=30&status=all&q=' + encodeURIComponent(q));
+      rows = d.orders || [];
+      note.textContent = rows.length ? `${rows.length} نتيجة` : 'لا توجد نتائج مطابقة';
+      render();
+    } catch { note.textContent = 'تعذّر البحث'; }
+  }
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 350); });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); search(); } });
+  const goBtn = $('#editGo');
+  if (goBtn) goBtn.addEventListener('click', () => { clearTimeout(timer); search(); });
+
+  function field(label, inner) { return `<div class="field" style="margin-top:12px"><label>${label}</label>${inner}</div>`; }
+  function select(id, opts, cur) {
+    return `<select class="input" id="${id}">${opts.map(([v, t]) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  }
+
+  async function openEdit(no) {
+    sheet.innerHTML = '<div class="sheet__bar"></div><div class="sk" style="height:260px"></div>';
+    sheetWrap.classList.add('is-on');
+    document.body.style.overflow = 'hidden';
+    let o;
+    try { const d = await api('/api/admin/orders/' + encodeURIComponent(no)); o = d.order; }
+    catch { toast('تعذّر تحميل الطلب'); closeSheet(); return; }
+    const cur = {
+      name: o.name || '', phone: o.phone || '', code: o.code || '', year: o.year || 1,
+      size: o.size || 'M', sleeves: o.sleeves || 'without', labcoat: !!o.labcoat,
+      method: o.method || 'cash', pay_plan: o.pay_plan || 'full', price: o.price || 0,
+      status: o.status || 'pending', delivery_code: o.delivery_code || '', notes: o.notes || '',
+    };
+    sheet.innerHTML = `<div class="sheet__bar"></div>
+      <div class="sheet__head"><h2>تعديل ${esc(o.no)}</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
+      ${field('الاسم', `<input class="input" id="efName" value="${esc(cur.name)}" maxlength="60">`)}
+      ${field('الهاتف', `<input class="input mono" id="efPhone" dir="ltr" inputmode="tel" value="${esc(cur.phone)}">`)}
+      ${field('الكود الجامعي', `<input class="input mono" id="efCode" dir="ltr" inputmode="numeric" value="${esc(cur.code)}">`)}
+      ${field('الفرقة', select('efYear', [[1, 'الأولى'], [2, 'الثانية'], [3, 'الثالثة'], [4, 'الرابعة']], cur.year))}
+      ${field('المقاس', select('efSize', SIZE_LIST.map((s) => [s, s]), cur.size))}
+      ${field('الأكمام', select('efSleeves', [['with', 'بأكمام'], ['without', 'بدون أكمام']], cur.sleeves))}
+      ${field('نوع الطلب', select('efLabcoat', [['0', 'سكرب فقط'], ['1', 'سكرب + بالطو']], cur.labcoat ? '1' : '0'))}
+      ${field('طريقة الدفع', select('efMethod', [['cash', 'نقدًا'], ['wallet', 'محفظة إلكترونية'], ['instapay', 'إنستاباي'], ['vodafone', 'فودافون كاش']], cur.method))}
+      ${field('خطة الدفع', select('efPlan', [['full', 'المبلغ كامل'], ['half', 'نصف المبلغ']], cur.pay_plan))}
+      ${field('السعر (ج.م)', `<input class="input mono" id="efPrice" dir="ltr" inputmode="numeric" value="${esc(cur.price)}">`)}
+      ${field('الحالة', select('efStatus', Object.entries(STATUS_LABEL), cur.status))}
+      ${field('كود التسليم', `<input class="input mono" id="efDcode" dir="ltr" inputmode="numeric" value="${esc(cur.delivery_code)}">`)}
+      ${field('ملاحظات', `<textarea class="input" id="efNotes" rows="3" maxlength="500">${esc(cur.notes)}</textarea>`)}
+      <p class="auth__err" id="efErr" role="alert"></p>
+      <div class="sheet__acts">
+        <button class="btn" type="button" id="efSave">حفظ التعديلات</button>
+        <button class="btn btn--ghost" type="button" id="efCancel">إلغاء</button>
+      </div>`;
+    document.body.style.overflow = 'hidden';
+    $('#closeSheet').addEventListener('click', closeSheet);
+    $('#efCancel').addEventListener('click', closeSheet);
+
+    const val = (id) => ($('#' + id) ? $('#' + id).value : '');
+    const err = $('#efErr');
+    const save = $('#efSave');
+    save.addEventListener('click', async () => {
+      err.textContent = '';
+      const next = {
+        name: val('efName').trim(), phone: val('efPhone').replace(/\D/g, ''), code: val('efCode').replace(/\D/g, ''),
+        year: Number(val('efYear')), size: val('efSize'), sleeves: val('efSleeves'),
+        labcoat: val('efLabcoat') === '1', method: val('efMethod'), pay_plan: val('efPlan'),
+        price: Number(val('efPrice')), status: val('efStatus'),
+        delivery_code: val('efDcode').replace(/\D/g, ''), notes: val('efNotes').trim(),
+      };
+      if (next.name.length < 3) { err.textContent = 'الاسم لازم 3 حروف على الأقل.'; return; }
+      if (!/^0?1\d{8,11}$/.test(next.phone)) { err.textContent = 'رقم الهاتف غير صحيح (أرقام فقط، يبدأ بـ 01).'; return; }
+      if (!/^\d{6,12}$/.test(next.code)) { err.textContent = 'الكود الجامعي لازم أرقام فقط (6 إلى 12 رقم).'; return; }
+      if (!isFinite(next.price) || next.price < 0 || next.price > 100000) { err.textContent = 'السعر لازم رقم بين 0 و100000.'; return; }
+      if (next.delivery_code && !/^\d{3,6}$/.test(next.delivery_code)) { err.textContent = 'كود التسليم لازم من 3 إلى 6 أرقام.'; return; }
+      const changes = {};
+      Object.keys(next).forEach((k) => { if (String(next[k]) !== String(cur[k])) changes[k] = next[k]; });
+      const n = Object.keys(changes).length;
+      if (!n) { toast('مفيش أي تغييرات'); return; }
+      const list = Object.keys(changes).map((k) => `• ${FIELD_LABEL[k]}: من «${String(cur[k])}» إلى «${String(changes[k])}»`).join('\n');
+      if (!confirm(`تأكيد تعديل ${n} حقل في الطلب ${o.no}؟\n\n${list}`)) return;
+      save.disabled = true;
+      save.setAttribute('aria-busy', 'true');
+      try {
+        const res = await api('/api/admin/orders/' + encodeURIComponent(o.no) + '/edit', { method: 'POST', body: JSON.stringify({ changes }) });
+        if (!res || res.ok === false) {
+          err.textContent = res && res.error === 'code_used' ? 'الكود الجامعي مستخدم في طلب تاني.' : 'تعذّر الحفظ — راجع القيم وحاول تاني.';
+          return;
+        }
+        toast(`تم حفظ ${res.changed || n} تعديل`);
+        closeSheet();
+        search();
+      } catch { err.textContent = 'تعذّر الاتصال بالخادم.'; }
+      finally { save.disabled = false; save.removeAttribute('aria-busy'); }
+    });
+  }
+})();

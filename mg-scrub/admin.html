@@ -16,7 +16,7 @@
       caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
     }
     if (hard) {
-      try { localStorage.setItem('mg_build', '2026-12-19 06:44'); } catch (e) {}
+      try { localStorage.setItem('mg_build', '2026-12-19 06:48'); } catch (e) {}
       var u = location.pathname + location.hash;
       if (!window.__resetDone) { window.__resetDone = 1; setTimeout(function () { location.replace(u); }, 250); }
     }
@@ -32,7 +32,7 @@
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/base.css?v=d6af6b">
 <link rel="stylesheet" href="/assets/app.css?v=7da177">
-<link rel="stylesheet" href="/assets/admin.css?v=57495b">
+<link rel="stylesheet" href="/assets/admin.css?v=9d521d">
 
 <link rel="prefetch" href="/admin/orders">
 <link rel="prefetch" href="/admin/messages">
@@ -106,7 +106,7 @@
   </a>
   <a class="sect__row" href="/admin/messages">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 4z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4"/></svg>
-    <span><b>الرسائل والبلاغات</b><i>رسائل الطلاب والبلاغات</i></span>
+    <span><b>الرسائل والبلاغات وتعديل الطلبات</b><i>رسائل الطلاب والبلاغات وتعديل بيانات الطلبات</i></span>
     <span class="sect__n" id="sectMsgs"></span>
   </a>
   <a class="sect__row" href="/admin/tools">
@@ -135,7 +135,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=ed88ce" defer></script>
+<script src="/assets/admin.js?v=f6bb88" defer></script>
 <script src="/assets/motion.js?v=442451" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>
