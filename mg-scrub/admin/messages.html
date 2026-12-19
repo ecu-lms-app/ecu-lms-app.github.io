@@ -16,7 +16,7 @@
       caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
     }
     if (hard) {
-      try { localStorage.setItem('mg_build', '2026-12-19 06:49'); } catch (e) {}
+      try { localStorage.setItem('mg_build', '2026-12-19 06:51'); } catch (e) {}
       var u = location.pathname + location.hash;
       if (!window.__resetDone) { window.__resetDone = 1; setTimeout(function () { location.replace(u); }, 250); }
     }
@@ -46,18 +46,18 @@
   <div class="phead__acts"></div>
 </div>
     <div class="tools">
+      <a class="tool" href="/admin/edit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10a2.4 2.4 0 0 0-3.4-3.4L4.6 16.6z"/><path d="M13.5 7.5l3 3"/></svg>
+        <span><b>تعديل الطلبات</b><i>ابحث بالهاتف أو الكود أو الرقم المرجعي وعدّل أي بيانات</i></span>
+      </a>
       <button class="tool" type="button" id="feedbackBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 4z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4"/></svg>
         <span><b>رسائل الطلاب</b><i>شكاوى واستفسارات من صفحة الشكوى <span id="feedbackCount"></span></i></span>
       </button>
       <button class="tool" type="button" id="reportsBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 4z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.9l8.6 15H3.4z"/><path d="M12 9.4v4.3"/><circle cx="12" cy="16.4" r=".95" fill="currentColor" stroke="none"/></svg>
         <span><b>بلاغات الطلبات</b><i>بلاغات الطلاب عن طلباتهم <span id="reportsCount"></span></i></span>
       </button>
-      <a class="tool" href="/admin/edit">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10-10a2.4 2.4 0 0 0-3.4-3.4L4.6 16.6z"/><path d="M13.5 7.5l3 3"/></svg>
-        <span><b>تعديل الطلبات</b><i>ابحث بالهاتف أو الكود أو الرقم المرجعي وعدّل أي بيانات</i></span>
-      </a>
     </div>
   </div>
 </section>
