@@ -319,16 +319,35 @@ const loadScript = (src) => new Promise((res, rej) => {
   el.onerror = rej;
   document.head.appendChild(el);
 });
-(async () => {
+let tsSiteKey = null;
+const tsReady = (async () => {
   try {
     const cfg = await (await fetch(API + '/')).json();
     if (!cfg || !cfg.turnstile_site_key) return;
+    tsSiteKey = cfg.turnstile_site_key;
     await loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
-    const box = $('#turnstile');
-    box.hidden = false;
-    tsWidget = window.turnstile.render(box, { sitekey: cfg.turnstile_site_key, language: 'ar', theme: 'light' });
   } catch {}
 })();
+
+/* the widget lives inside the review sheet, so it is rendered when that sheet opens:
+   a widget rendered into a hidden container never issues a token. It stays invisible
+   unless a challenge really needs the student; the server verifies the token. */
+async function ensureTurnstile() {
+  if (tsWidget !== null) return;
+  try { await tsReady; } catch {}
+  if (!tsSiteKey || !window.turnstile) return;
+  const box = $('#turnstile');
+  if (!box || tsWidget !== null) return;
+  box.hidden = false;
+  try {
+    tsWidget = window.turnstile.render(box, {
+      sitekey: tsSiteKey,
+      language: 'ar',
+      theme: 'light',
+      appearance: 'interaction-only',
+    });
+  } catch {}
+}
 
 /* ---------- form token and device id (spam protection, invisible to the student) ---------- */
 const DEV_KEY = 'mgscrub_dev';
@@ -423,6 +442,7 @@ const fillReview = () => {
 const openReview = () => {
   fillReview();
   review.hidden = false;
+  if (typeof ensureTurnstile === 'function') ensureTurnstile();
   document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => review.classList.add('is-open'));
   reviewOpen = true;

@@ -19,7 +19,12 @@ const tsReady = (async () => {
     const box = document.getElementById('fbTurnstile');
     if (!box || !window.turnstile) return;
     box.hidden = false;
-    tsWidget = window.turnstile.render(box, { sitekey: cfg.turnstile_site_key, language: 'ar', theme: 'light' });
+    tsWidget = window.turnstile.render(box, {
+      sitekey: cfg.turnstile_site_key,
+      language: 'ar',
+      theme: 'light',
+      appearance: 'interaction-only',
+    });
   } catch {}
 })();
 
