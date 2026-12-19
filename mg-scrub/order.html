@@ -553,7 +553,7 @@ body > main > footer.foot, body > .wrap > footer.foot { margin-top: auto; }
 /* ---------- delivery code, privacy note, retry row ---------- */
 .delivery { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; }
 .delivery b { display: block; font-size: 14px; }
-.delivery small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.delivery small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; text-wrap: balance; }
 .delivery__code { font-size: 26px; font-weight: 800; letter-spacing: .18em; color: var(--red); direction: ltr; }
 .privacy { margin: 14px 2px 0; font-size: 12px; line-height: 1.75; color: var(--muted); }
 .privacy a { color: var(--red); font-weight: 700; text-decoration: none; }
@@ -694,7 +694,7 @@ body.is-searching { overflow: hidden; }
     <div class="delivery" id="deliveryBox" hidden>
       <div>
         <b>رمز تأكيد الاستلام</b>
-        <small>قلّه للموظف وقت استلام الزي من الكلية. ممنوع تشاركه مع حد.</small>
+        <small>اعطِ الكود لموظف التسليم، ولا تشاركه مع أحد نهائيًا</small>
       </div>
       <span class="delivery__code" id="deliveryCode">—</span>
     </div>
@@ -886,7 +886,7 @@ body.is-searching { overflow: hidden; }
   </footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/qr.js?v=f96484" defer></script>
+<script src="assets/qr.js?v=e65dc2" defer></script>
 <script src="assets/order.js?v=fd60c7" defer></script>
 <script src="assets/motion.js?v=442451" defer></script>
 <script src="assets/errors.js?v=9228ae" defer></script>
