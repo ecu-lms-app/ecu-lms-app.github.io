@@ -1,8 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script>/* refuse to be framed: clickjacking guard */
-(function(){try{if(window.top!==window.self){document.documentElement.style.visibility="hidden";window.top.location.replace(window.location.href);return;}}catch(e){document.documentElement.style.visibility="hidden";}})();</script>
+<script src="/assets/guard.js"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +10,6 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="إيصال طلب MG SCRUB للزي التمريضي.">
 <title>إيصال الطلب — MG SCRUB</title>
-<link rel="icon" href="assets/logo.svg?v=9" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -115,7 +113,18 @@ input, textarea, select, [contenteditable="true"], .copyable { -webkit-user-sele
 img, svg.logo { -webkit-user-drag: none; user-drag: none; }
 img { pointer-events: none; }
 @media print { html, body { -webkit-user-select: text; user-select: text; } }
+
+/* ---------- keyboard focus ring ---------- */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible { outline: 2px solid #cc0000 !important; outline-offset: 2px; }
+/* ---------- tap targets: nothing below 44px ---------- */
+.topbar a, .topbar button, .brand, .searchtab, .foot a, .jump a, .btn--sm { min-height: 44px; }
+.topbar a, .topbar button, .brand { display: inline-flex; align-items: center; }
 </style></style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-16x16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/assets/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 </head>
 <body>
 <main class="sheet" id="sheet" hidden>

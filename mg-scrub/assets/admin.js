@@ -239,6 +239,7 @@ on('#loginForm', 'submit', async (e) => {
     const data = await res.json();
     if (!res.ok || !data.ok) {
       if (data.error === 'locked') err.textContent = `تجاوزت عدد المحاولات المسموح به. يُرجى الانتظار ${Math.ceil((data.retry_after || 60) / 60)} دقيقة.`;
+      else if (res.status === 429 && !data.retry_after) err.textContent = 'الخدمة مشغولة، جرّب بعد قليل.';
       else if (data.error === 'not_configured') err.textContent = 'لم تُعيَّن كلمة المرور بعد.';
       else err.textContent = 'كلمة المرور غير صحيحة.';
       return;

@@ -1,0 +1,18 @@
+/* admin panel never runs from a stale copy: drop any service worker and cached assets,
+   and let /admin?reset=1 force a clean reload once */
+(function () {
+  try {
+    var hard = /[?&]reset=1/.test(location.search);
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+    }
+    if (window.caches && caches.keys) {
+      caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+    }
+    if (hard) {
+      try { localStorage.setItem('mg_build', '2026-12-19 23:00'); } catch (e) {}
+      var u = location.pathname + location.hash;
+      if (!window.__resetDone) { window.__resetDone = 1; setTimeout(function () { location.replace(u); }, 250); }
+    }
+  } catch (e) {}
+})();

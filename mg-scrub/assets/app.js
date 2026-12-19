@@ -212,14 +212,17 @@ async function compress(file) {
 fileInput.addEventListener('change', async () => {
   const file = fileInput.files && fileInput.files[0];
   if (!file) return;
-  if (!file.type.startsWith('image/')) return toast('يُرجى اختيار ملف صورة صالح');
+  if (!file.type.startsWith('image/')) return toast('يُرجى اختيار ملف صورة صالح (JPG أو PNG)');
+  if (file.size > 15 * 1024 * 1024) return toast('حجم الصورة كبير جدًا، الحد الأقصى 15 ميجابايت');
   try {
     imageData = await compress(file);
     $('#preview').src = imageData;
     upload.classList.add('has-file');
     setError('image', '');
   } catch {
-    toast('تعذّرت قراءة الصورة، يُرجى اختيار صورة أخرى');
+    toast(/heic|heif/i.test(file.type + file.name)
+      ? 'صيغة HEIC غير مدعومة هنا، حوّل الصورة لـ JPG أو اختارها من الكاميرا مباشرة'
+      : 'تعذّرت قراءة الصورة، يُرجى اختيار صورة JPG أو PNG أخرى');
   }
 });
 
@@ -248,7 +251,10 @@ function validate() {
   let ok = true;
   const fail = (f, m) => { setError(f, m); ok = false; };
 
-  if (v('#name').length < 3) fail('name', 'يُرجى كتابة الاسم بالكامل');
+  const nm = v('#name').trim().replace(/\s+/g, ' ');
+  const NAME_RE = /^[\u0621-\u064AA-Za-z][\u0621-\u064AA-Za-z '\-]{2,69}$/;
+  if (nm.length < 3) fail('name', 'يُرجى كتابة الاسم بالكامل');
+  else if (!NAME_RE.test(nm)) fail('name', 'الاسم بالحروف العربية أو الإنجليزية فقط، بدون أرقام أو رموز');
   else setError('name', '');
 
   if (!/^01\d{9}$/.test(v('#phone').replace(/[\s-]/g, ''))) fail('phone', 'رقم الهاتف يجب أن يبدأ بـ 01 ويتكوّن من 11 رقمًا');
@@ -574,7 +580,10 @@ async function submitOrder() {
         toast('تعذّر التحقق من المتصفح، يُرجى إعادة المحاولة');
         if (window.turnstile && tsWidget !== null) window.turnstile.reset(tsWidget);
       } else if (data.error === 'rate_limited') {
-        toast('تجاوزت عدد المحاولات المسموح به، يُرجى المحاولة لاحقًا');
+        const retry = data.retry_after || data.retryAfter;
+        toast(res.status === 429 && !retry
+          ? 'الخدمة مشغولة، جرّب بعد قليل'
+          : 'تجاوزت عدد المحاولات المسموح به، يُرجى المحاولة لاحقًا');
       } else if (data.error === 'form_expired' || data.error === 'too_fast' || data.error === 'rejected') {
         fetchFormToken().catch(() => {});
         toast(data.message || 'انتهت صلاحية الصفحة، اعمل تحديث للصفحة وجرّب تاني.');

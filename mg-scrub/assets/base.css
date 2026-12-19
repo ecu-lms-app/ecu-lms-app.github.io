@@ -264,3 +264,12 @@ img { pointer-events: none; }
 .foot__link:active { opacity: .65; }
 
 .foot b { letter-spacing: 0.18em; color: var(--red); font-size: 13px; }
+
+/* ---------- focus-visible ring (keyboard users see where they are) ---------- */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--red) !important;
+  outline-offset: 2px;
+}
+/* ---------- every tap target at least 44px tall ---------- */
+.top a, .top button, .brand, .searchtab, .foot a, .jump a { min-height: 44px; }
+.top a, .top button, .brand { display: inline-flex; align-items: center; }

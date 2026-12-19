@@ -1,8 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script>/* refuse to be framed: clickjacking guard */
-(function(){try{if(window.top!==window.self){document.documentElement.style.visibility="hidden";window.top.location.replace(window.location.href);return;}}catch(e){document.documentElement.style.visibility="hidden";}})();</script>
+<script src="/assets/guard.js"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -23,7 +22,6 @@
 <meta property="og:site_name" content="MG SCRUB">
 <meta property="og:locale" content="ar_EG">
 <title>تتبّع الطلب — MG SCRUB</title>
-<link rel="icon" href="assets/logo.svg?v=9" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -621,7 +619,21 @@ body.is-searching { overflow: hidden; }
 
 /* ---------- secondary copy reads easier ---------- */
 .tl__body span, .hint { font-size: 13px; line-height: 1.7; color: #5f5f5f; }
+.svc { display: flex; gap: 8px; align-items: center; margin: 12px 0 6px; padding: 10px 12px;
+  border-radius: 12px; background: #fff7e6; border: 1px solid #f2d9a8; color: #7a5a12; font-size: 13px; line-height: 1.6; }
+.svc[hidden] { display: none; }
+
+/* ---------- keyboard focus ring ---------- */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible { outline: 2px solid #cc0000 !important; outline-offset: 2px; }
+/* ---------- tap targets: nothing below 44px ---------- */
+.topbar a, .topbar button, .brand, .searchtab, .foot a, .jump a, .btn--sm { min-height: 44px; }
+.topbar a, .topbar button, .brand { display: inline-flex; align-items: center; }
 </style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-16x16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/assets/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 </head>
 <body>
 <header class="topbar">
@@ -633,6 +645,10 @@ body.is-searching { overflow: hidden; }
 </header>
 
 <main class="wrap">
+  <div class="svc" id="svcBanner" hidden role="status">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 8v5"/><path d="M12 16.5h.01"/><circle cx="12" cy="12" r="8.5"/></svg>
+    <span>خدمة الطلبات مشغولة دلوقتي، البحث ممكن يفشل. جرّب بعد شوية.</span>
+  </div>
   <section class="intro" style="padding-bottom:0">
     <p class="eyebrow">متابعة الطلب</p>
     <h1>حالة طلبك</h1>
@@ -913,7 +929,7 @@ body.is-searching { overflow: hidden; }
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=aaa3cd" defer></script>
-<script src="assets/order.js?v=fd60c7" defer></script>
+<script src="assets/order.js?v=2598a9" defer></script>
 <script src="assets/motion.js?v=2bb518" defer></script>
 <script src="assets/errors.js?v=9228ae" defer></script>
   <script src="assets/nocopy.js?v=41fbcf" defer></script>

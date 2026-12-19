@@ -1,8 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script>/* refuse to be framed: clickjacking guard */
-(function(){try{if(window.top!==window.self){document.documentElement.style.visibility="hidden";window.top.location.replace(window.location.href);return;}}catch(e){document.documentElement.style.visibility="hidden";}})();</script>
+<script src="/assets/guard.js"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -23,8 +22,6 @@
 <meta name="twitter:image" content="https://mgscrub-ecu.pages.dev/assets/share-1200x630.png">
 <meta property="og:site_name" content="MG SCRUB">
 <meta property="og:locale" content="ar_EG">
-<link rel="icon" href="assets/logo.svg?v=9" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="assets/logo-180.png?v=9">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -655,7 +652,8 @@ img { pointer-events: none; }
 .steps__dot { display: inline-flex; align-items: center; justify-content: center; }
 .steps__dot i {
   display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-  font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .02em;
+  font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: 0; line-height: 1;
+  font-variant-numeric: tabular-nums; text-align: center; padding: 5px 0 0; box-sizing: border-box; direction: ltr; unicode-bidi: isolate;
   color: var(--muted); background: #f1f1f1; border: 1px solid var(--line);
   transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease-out);
 }
@@ -680,16 +678,11 @@ img { pointer-events: none; }
   -webkit-backdrop-filter: none; backdrop-filter: none;
   background: var(--bg);
 }
-/* depth without repaint cost */
-.card {
-  background: linear-gradient(180deg, #ffffff 0%, #fffdfd 100%);
-  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 18px 34px -28px rgba(204,0,0,.45);
-  border-color: rgba(204,0,0,.08);
-}
+/* selection feedback only: no change to the shape of anything */
+/* hairline under each card title (kept by request) */
 .card__head { border-bottom: 1px solid rgba(204,0,0,.07); padding-bottom: 10px; }
 .chip span, .opt, .seg label { transition: background-color .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease), transform .16s var(--ease-out); }
 .chip:active span, .opt:active { transform: scale(.97); }
-.chip input:checked + span { box-shadow: 0 6px 14px -10px rgba(204,0,0,.9); }
 .checkout__total { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 
 .input:focus, .input:focus-visible { border-color: #cc0000; background: #fff; box-shadow: 0 0 0 3px rgba(204,0,0,.10); }
@@ -697,7 +690,18 @@ img { pointer-events: none; }
 .field.is-error .err { animation: errnudge .12s ease-in-out 1; }
 @media (prefers-reduced-motion: reduce) { .field.is-error .err { animation: none; } }
 .card__head p, .intro p { font-size: 13px; line-height: 1.7; color: #5f5f5f; }
+
+/* ---------- keyboard focus ring ---------- */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible { outline: 2px solid #cc0000 !important; outline-offset: 2px; }
+/* ---------- tap targets: nothing below 44px ---------- */
+.topbar a, .topbar button, .brand, .searchtab, .foot a, .jump a, .btn--sm { min-height: 44px; }
+.topbar a, .topbar button, .brand { display: inline-flex; align-items: center; }
 </style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-16x16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/assets/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 </head>
 <body>
 <header class="topbar">
@@ -736,18 +740,18 @@ img { pointer-events: none; }
       <div class="grid">
         <div class="field" data-field="name">
           <label for="name">الاسم بالكامل <span class="req">*</span></label>
-          <input class="input" id="name" name="name" type="text" placeholder="الاسم كما هو في الكلية" autocomplete="name" required>
+          <input class="input" id="name" name="name" type="text" placeholder="الاسم كما هو في الكلية" autocomplete="name" required aria-required="true">
           <span class="err" data-err role="alert"></span>
         </div>
         <div class="grid grid--2">
           <div class="field" data-field="phone">
             <label for="phone">رقم الهاتف <span class="req">*</span></label>
-            <input class="input" id="phone" name="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel" required>
+            <input class="input" id="phone" name="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel" required aria-required="true">
             <span class="err" data-err role="alert"></span>
           </div>
           <div class="field" data-field="code">
             <label for="code">الكود الجامعي <span class="req">*</span></label>
-            <input class="input" id="code" name="code" type="text" inputmode="numeric" placeholder="أدخل الكود" required>
+            <input class="input" id="code" name="code" type="text" inputmode="numeric" placeholder="أدخل الكود" required aria-required="true">
             <span class="err" data-err role="alert"></span>
           <button class="btn btn--ghost btn--sm" type="button" id="reportCode" hidden style="margin-top:8px">الكود مسجَّل عندي؟ أبلِغ الإدارة</button>
           </div>
@@ -756,7 +760,7 @@ img { pointer-events: none; }
           <label>الفرقة الدراسية <span class="req">*</span></label>
           <div class="seg" data-seg="year" role="radiogroup" aria-label="الفرقة الدراسية">
             <span class="seg__thumb" aria-hidden="true"></span>
-            <input type="radio" id="year-1" name="year" value="1" checked>
+            <input type="radio" id="year-1" name="year" value="1" checked aria-required="true">
             <label for="year-1">الفرقة الأولى</label>
             <input type="radio" id="year-2" name="year" value="2">
             <label for="year-2">الفرقة الثانية</label>
@@ -775,7 +779,7 @@ img { pointer-events: none; }
         <div class="field" data-field="size">
           <label>المقاس <span class="req">*</span></label>
           <div class="chips" role="radiogroup" aria-label="المقاس">
-            <label class="chip"><input type="radio" name="size" value="S" required><span>S</span></label>
+            <label class="chip"><input type="radio" name="size" value="S" required aria-required="true" aria-required="true"><span>S</span></label>
             <label class="chip"><input type="radio" name="size" value="M"><span>M</span></label>
             <label class="chip"><input type="radio" name="size" value="L" checked><span>L</span></label>
             <label class="chip"><input type="radio" name="size" value="XL"><span>XL</span></label>
@@ -789,7 +793,7 @@ img { pointer-events: none; }
           <label>الأكمام <span class="req">*</span></label>
           <div class="seg" data-seg="sleeves">
             <span class="seg__thumb" aria-hidden="true"></span>
-            <input type="radio" id="sleeves-without" name="sleeves" value="without" checked>
+            <input type="radio" id="sleeves-without" name="sleeves" value="without" checked aria-required="true">
             <label for="sleeves-without">بدون أكمام</label>
             <input type="radio" id="sleeves-with" name="sleeves" value="with">
             <label for="sleeves-with">بأكمام</label>
@@ -824,7 +828,7 @@ img { pointer-events: none; }
           <label>طريقة السداد <span class="req">*</span></label>
           <div class="plans" id="payPlans" role="radiogroup" aria-label="طريقة السداد">
             <label class="plan">
-              <input type="radio" id="plan-full" name="pay_plan" value="full">
+              <input type="radio" id="plan-full" name="pay_plan" value="full" aria-required="true">
               <span class="plan__box">
                 <span class="plan__tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>
                 <span class="plan__t">المبلغ كامل</span>
@@ -850,7 +854,7 @@ img { pointer-events: none; }
           <label>وسيلة الدفع <span class="req">*</span></label>
           <div class="seg" data-seg="method" role="radiogroup" aria-label="وسيلة الدفع">
             <span class="seg__thumb" aria-hidden="true"></span>
-            <input type="radio" id="m-instapay" name="method" value="instapay">
+            <input type="radio" id="m-instapay" name="method" value="instapay" aria-required="true">
             <label for="m-instapay">إنستاباي</label>
             <input type="radio" id="m-wallet" name="method" value="wallet">
             <label for="m-wallet">محفظة إلكترونية</label>
@@ -1027,10 +1031,11 @@ img { pointer-events: none; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=aaa3cd" defer></script>
-<script src="assets/app.js?v=782689" defer></script>
+<script src="assets/app.js?v=23508c" defer></script>
 <script src="assets/motion.js?v=2bb518" defer></script>
 <script src="assets/errors.js?v=9228ae" defer></script>
   <script src="assets/nocopy.js?v=41fbcf" defer></script>
 <script src="assets/steps.js?v=bac8e8" defer></script>
+<script src="assets/perfprobe.js" defer></script>
 </body>
 </html>

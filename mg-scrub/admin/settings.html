@@ -1,27 +1,9 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<script>/* refuse to be framed: clickjacking guard */
-(function(){try{if(window.top!==window.self){document.documentElement.style.visibility="hidden";window.top.location.replace(window.location.href);return;}}catch(e){document.documentElement.style.visibility="hidden";}})();</script>
+<script src="/assets/guard.js"></script>
 
-<script>/* admin panel never runs from a stale copy: drop any service worker and cached assets,
-   and let /admin?reset=1 force a clean reload once */
-(function () {
-  try {
-    var hard = /[?&]reset=1/.test(location.search);
-    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-      navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
-    }
-    if (window.caches && caches.keys) {
-      caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
-    }
-    if (hard) {
-      try { localStorage.setItem('mg_build', '2026-12-19 22:55'); } catch (e) {}
-      var u = location.pathname + location.hash;
-      if (!window.__resetDone) { window.__resetDone = 1; setTimeout(function () { location.replace(u); }, 250); }
-    }
-  } catch (e) {}
-})();</script>
+<script src="/assets/admin-boot.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f4ec">
@@ -29,12 +11,16 @@
 <meta name="description" content="لوحة إدارة متجر MG SCRUB.">
 <meta name="referrer" content="no-referrer">
 <title>الإعدادات — MG SCRUB</title>
-<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/base.css?v=09f7c5">
-<link rel="stylesheet" href="/assets/app.css?v=5ab5c4">
+<link rel="stylesheet" href="/assets/app.css?v=e9fed3">
 <link rel="stylesheet" href="/assets/admin.css?v=6a754f">
 
 <link rel="prefetch" href="/admin">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-16x16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/assets/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 </head>
 <body data-page="settings">
 
@@ -76,7 +62,7 @@
         </button>
       </div>
 
-      <p class="setlist__meta">الجلسة تُغلق تلقائيًا بعد 12 ساعة بدون استخدام.<br><span>نسخة اللوحة: 2026-12-19 22:55</span></p>
+      <p class="setlist__meta">الجلسة تُغلق تلقائيًا بعد 12 ساعة بدون استخدام.<br><span>نسخة اللوحة: 2026-12-19 23:00</span></p>
     </div>
   </div>
 </section>

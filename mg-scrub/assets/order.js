@@ -43,9 +43,38 @@ const readSaved = () => {
   } catch {}
   return null;
 };
+/* tell the student up front when the order service is unreachable */
+async function checkService() {
+  const box = document.getElementById('svcBanner');
+  if (!box) return;
+  try {
+    const c = new AbortController();
+    const t = setTimeout(() => c.abort(), 4000);
+    const r = await fetch(API + '/api/orders/lookup', {
+      method: 'POST', signal: c.signal, cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ no: 'SC-0000-0000', ref: 'AAAAAAAAAA', code: '000000000' }),
+    });
+    clearTimeout(t);
+    const d = await r.json().catch(() => ({}));
+    box.hidden = !(r.status === 429 || d.error === 'rate_limited' || r.status >= 500);
+  } catch { box.hidden = false; }
+}
+try { checkService(); } catch {}
+
 const saveSaved = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
 
 const clearSaved = () => { try { localStorage.removeItem(KEY); } catch {} };
+
+/* a real per-IP limiter always sends retry_after; a 429 without it means the store
+   itself is unavailable (quota/maintenance), which is not the student's attempts */
+const BUSY_MSG = 'الخدمة مشغولة، جرّب بعد قليل';
+const MANY_MSG = 'تجاوزت عدد المحاولات المسموح به، يُرجى المحاولة لاحقًا';
+function limitMsg(res, data) {
+  const retry = data && (data.retry_after || data.retryAfter);
+  if (res && res.status === 429 && !retry) return BUSY_MSG;
+  return MANY_MSG;
+}
 
 async function lookup(no, ref, code, quiet) {
   try {
@@ -58,7 +87,7 @@ async function lookup(no, ref, code, quiet) {
     try { data = await res.json(); } catch { data = null; }
     if (!res.ok || !data || !data.ok) {
       if (res.status === 404) return 'gone';
-      if (!quiet) toast(res.status === 429 ? 'تجاوزت عدد المحاولات المسموح به، يُرجى المحاولة لاحقًا' : 'لا يوجد طلب مطابق للبيانات المدخلة');
+      if (!quiet) toast(res.status === 429 ? limitMsg(res, data) : 'لا يوجد طلب مطابق للبيانات المدخلة');
       return 'notfound';
     }
     saveSaved({ code, no, ref, at: Date.now() });
@@ -591,7 +620,7 @@ if (findBtn) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok || !data.orders || !data.orders.length) {
-        toast(res.status === 429 ? 'تجاوزت عدد المحاولات، جرّب بعد قليل' : 'لا يوجد طلب بهذه البيانات');
+        toast(res.status === 429 ? limitMsg(res, data) : 'لا يوجد طلب بهذه البيانات');
         return;
       }
       const o = data.orders[0];

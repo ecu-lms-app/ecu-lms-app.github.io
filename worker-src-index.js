@@ -1871,8 +1871,8 @@ function validateOrder(b) {
     b = { ...b, size: first.size, sleeves: first.sleeves, labcoat: first.labcoat === true || first.labcoat === "true" };
   }
   const name = S(b.name).replace(/\s+/g, " ");
-  if (name.length < 3 || name.length > 70)
-    e.name = "الاسم غير صحيح";
+  if (name.length < 3 || name.length > 70 || !/^[\u0621-\u064AA-Za-z][\u0621-\u064AA-Za-z '\-]{2,69}$/.test(name))
+    e.name = "\u0627\u0644\u0627\u0633\u0645 \u0628\u0627\u0644\u062d\u0631\u0648\u0641 \u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0623\u0648 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629 \u0641\u0642\u0637";
   const phone = S(b.phone).replace(/[\s-]/g, "");
   if (!/^01\d{9}$/.test(phone))
     e.phone = "رقم الهاتف يجب أن يكون 11 رقمًا ويبدأ بـ 01";
@@ -3227,7 +3227,7 @@ var src_default = {
       if (path === "/api/orders/lookup" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
                 const ip = clientIp(request);
-        const rl = await doCall(env, "rate", { key: "lookup:ip:" + ip, max: 1200, windowMs: 36e5 });
+        const rl = await doCall(env, "rate", { key: "lookup:ip:" + ip, max: 100, windowMs: 36e5 });
         if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
         let body;
         try {
