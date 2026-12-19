@@ -337,7 +337,7 @@
       });
 
       /* footer sits at the bottom of the page */
-      const fy = H - 118;
+      const fy = H - 170;
       if (draw) {
         g.textAlign = 'center';
         g.direction = 'rtl';
@@ -347,17 +347,19 @@
         g.strokeStyle = '#ececec';
         g.lineWidth = 2;
         g.beginPath(); g.moveTo(P, fy); g.lineTo(W - P, fy); g.stroke();
-        mark(g, W / 2 - 96, fy + 22, 34);
-        g.textAlign = 'left';
+        /* footer lockup: the real logo asset above the wordmark, both centred */
+        const lgS = 52, wmSize = 26;
+        mark(g, W / 2 - lgS / 2, fy + 34, lgS);
+        g.textAlign = 'center';
         g.direction = 'ltr';
         g.fillStyle = RED;
-        g.font = font(800, 28);
-        g.fillText('MG SCRUB', W / 2 - 50, fy + 48);
+        g.font = font(800, wmSize);
+        g.fillText('MG SCRUB', W / 2, fy + 117);
         g.direction = 'rtl';
         g.textAlign = 'center';
         g.fillStyle = '#8a8a8a';
         g.font = font(500, 20);
-        g.fillText('خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية', W / 2, fy + 80);
+        g.fillText('خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية', W / 2, fy + 143);
         /* the order-number/date line was removed at the user's request; its space stays */
       }
       return y;
@@ -366,7 +368,7 @@
     const probe = document.createElement('canvas');
     probe.width = W; probe.height = 100;
     const need = paint(probe.getContext('2d'), 2000, false);
-    const H = Math.max(1754, Math.round(need) + 200);
+    const H = Math.max(1754, Math.round(need) + 250);
 
     /* the saved image is rasterised at 3x: a 1240-wide layout would blur the
        moment the student pinches into the code or the QR */
