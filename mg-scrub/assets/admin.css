@@ -388,3 +388,27 @@ body:has(#authView:not([hidden])) .auth__card .field { margin-top: 0; }
 
 /* icon-only buttons: spin the icon itself, never add the text-button spinner */
 .btn--icon[aria-busy="true"]::after, .iconbtn[aria-busy="true"]::after { content: none; display: none; }
+
+/* settings: grouped list (icons in tinted circles, thin dividers, no separate boxes) */
+.setlist { padding: 4px 0 0; }
+.setlist__h { font-size: 12px; font-weight: 700; color: var(--muted); margin: 14px 6px 8px; }
+.setgroup { background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.setrow {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px;
+  padding: 12px 14px; background: none; border: 0; border-bottom: 1px solid var(--line);
+  font: inherit; color: var(--ink); text-align: right; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.setrow:last-child { border-bottom: 0; }
+.setrow:active { background: #faf8f4; }
+.setrow__ico { width: 38px; height: 38px; border-radius: 50%; background: #fdf0ee; color: var(--red); display: grid; place-items: center; flex: 0 0 auto; }
+.setrow__ico svg { width: 20px; height: 20px; }
+.setrow__lbl { flex: 1; min-width: 0; display: block; }
+.setrow__lbl b { display: block; font-size: 15px; font-weight: 700; }
+.setrow__lbl i { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.setrow__badge { font-size: 12px; font-weight: 700; color: var(--red); background: #fdf0ee; border-radius: 999px; padding: 3px 9px; }
+.setrow__badge:empty { display: none; }
+.setrow__chev { color: #c9c2b8; display: grid; place-items: center; flex: 0 0 auto; }
+.setrow__chev svg { width: 16px; height: 16px; }
+.setlist__meta { padding: 16px 8px 0; text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.9; }
+#soundBtn.is-on .setrow__badge { color: #1f7a3d; background: #e9f6ee; }

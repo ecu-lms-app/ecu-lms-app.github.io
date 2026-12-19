@@ -16,7 +16,7 @@
       caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
     }
     if (hard) {
-      try { localStorage.setItem('mg_build', '2026-12-19 01:36'); } catch (e) {}
+      try { localStorage.setItem('mg_build', '2026-12-19 06:34'); } catch (e) {}
       var u = location.pathname + location.hash;
       if (!window.__resetDone) { window.__resetDone = 1; setTimeout(function () { location.replace(u); }, 250); }
     }
@@ -32,7 +32,7 @@
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/base.css?v=d6af6b">
 <link rel="stylesheet" href="/assets/app.css?v=ce1039">
-<link rel="stylesheet" href="/assets/admin.css?v=deba99">
+<link rel="stylesheet" href="/assets/admin.css?v=57495b">
 
 <link rel="prefetch" href="/admin/orders">
 <link rel="prefetch" href="/admin/messages">
@@ -72,7 +72,7 @@
           <span class="dash__name">MG SCRUB</span>
           <span id="lastSync" class="dash__sync">—</span>
         </div>
-        <div class="dash__acts"><button class="btn btn--ghost btn--icon" id="refresh" type="button" aria-label="تحديث" title="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg></button></div>
+        <div class="dash__acts"><a class="btn btn--ghost btn--icon" id="shopBtn" href="/order" target="_blank" rel="noopener" aria-label="المتجر" title="المتجر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 8h11.2l-1 11.3a1.7 1.7 0 0 1-1.7 1.5H9.1a1.7 1.7 0 0 1-1.7-1.5z"/><path d="M9 8V6.3a3 3 0 0 1 6 0V8"/><path d="M9.6 12.2h4.8"/></svg></a><button class="btn btn--ghost btn--icon" id="refresh" type="button" aria-label="تحديث" title="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg></button></div>
       </div>
     </div>
 
@@ -135,7 +135,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=175452" defer></script>
+<script src="/assets/admin.js?v=ed88ce" defer></script>
 <script src="/assets/motion.js?v=442451" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>

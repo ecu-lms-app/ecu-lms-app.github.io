@@ -482,12 +482,19 @@ function beep() {
 const soundBtn = $('#soundBtn');
 if (soundBtn) {
   const on = () => localStorage.getItem('mg_sound') === '1';
+  const SVG_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>';
+  const SVG_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg>';
   const paint = () => {
-    soundBtn.innerHTML = on()
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 3.6 1.2 5.2 2 6H4c.8-.8 2-2.4 2-6"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg>';
-    if (!soundBtn.classList.contains('iconbtn')) {
-      soundBtn.insertAdjacentHTML('beforeend', `<span style="margin-inline-start:8px">${on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول'}</span>`);
+    const ico = soundBtn.querySelector('[data-sound-ico]');
+    if (ico) {
+      ico.innerHTML = on() ? SVG_ON : SVG_OFF;
+      const st = soundBtn.querySelector('[data-sound-state]');
+      if (st) st.textContent = on() ? 'مفعّل' : 'مقفول';
+    } else {
+      soundBtn.innerHTML = on() ? SVG_ON : SVG_OFF;
+      if (!soundBtn.classList.contains('iconbtn')) {
+        soundBtn.insertAdjacentHTML('beforeend', `<span style="margin-inline-start:8px">${on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول'}</span>`);
+      }
     }
     soundBtn.classList.toggle('is-on', on());
     soundBtn.setAttribute('aria-label', on() ? 'التنبيه الصوتي مفعّل' : 'التنبيه الصوتي مقفول');
@@ -895,7 +902,7 @@ async function loadErrors() {
     const data = await api('/api/admin/errors');
     const items = data.items || [];
     setText('#errorsPageCount', items.length ? items.length + ' خطأ مسجّل' : 'مفيش أخطاء مسجّلة');
-    const ec = $('#errorsCount'); if (ec) ec.textContent = items.length ? '(' + items.length + ')' : '';
+    const ec = $('#errorsCount'); if (ec) { const plain = ec.classList.contains('setrow__badge'); ec.textContent = items.length ? (plain ? String(items.length) : '(' + items.length + ')') : ''; }
     if (!items.length) { box.innerHTML = '<div class="empty">مفيش أخطاء مسجّلة</div>'; return; }
     box.innerHTML = '';
     items.forEach((it) => {
@@ -1379,7 +1386,7 @@ async function refreshInboxCounts() {
     const [f, e] = await Promise.all([api('/api/admin/feedback'), api('/api/admin/errors')]);
     const fc = $('#feedbackCount'); const ec = $('#errorsCount');
     if (fc) fc.textContent = (f.items || []).length ? '(' + f.items.length + ')' : '';
-    if (ec) ec.textContent = (e.items || []).length ? '(' + e.items.length + ')' : '';
+    if (ec) { const n0 = (e.items || []).length; const plain = ec.classList.contains('setrow__badge'); ec.textContent = n0 ? (plain ? String(n0) : '(' + n0 + ')') : ''; }
     const n = (f.items || []).length;
     setText('#sectMsgs', n ? n + ' جديد' : '');
   } catch {}

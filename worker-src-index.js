@@ -2616,16 +2616,24 @@ var doCall = /* @__PURE__ */ __name(async (env, op, args) => {
 var makeToken = /* @__PURE__ */ __name(async (env, device) => {
   const exp = Date.now() + SESSION_MS;
   const epoch = (await doCall(env, "epoch", {})).epoch || 0;
-  const dev = S(device).slice(0, 40) || "admin";
-  return `${exp}.${await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + epoch + "|" + dev)}.${epoch}`;
+  // the device is recorded in the audit trail only: binding the token to it logged
+  // people out whenever their browser regenerated the device string
+  return `${exp}.${await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + epoch)}.${epoch}`;
 }, "makeToken");
 var checkToken = /* @__PURE__ */ __name(async (env, header, device) => {
   const t = S(header).replace(/^Bearer\s+/i, "");
   const [exp, sig, ep] = t.split(".");
-  if (!exp || !sig || !/^\d{10,16}$/.test(exp) || Number(exp) < Date.now()) return false;
-  const dev = S(device).slice(0, 40) || "admin";
-  const want = await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + (ep || 0) + "|" + dev);
-  if (!safeEqual(sig, want)) return false;
+  if (!exp || !sig || !/^\d{10,16}$/.test(exp)) return false;
+  if (Number(exp) < Date.now()) return false;
+  let want = await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + (ep || 0));
+  let ok = safeEqual(sig, want);
+  if (!ok) {
+    // tokens issued before the device binding was dropped still verify with it
+    const dev = S(device).slice(0, 40) || "admin";
+    want = await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + (ep || 0) + "|" + dev);
+    ok = safeEqual(sig, want);
+  }
+  if (!ok) return false;
   const epoch = (await doCall(env, "epoch", {})).epoch || 0;
   return Number(ep || 0) === Number(epoch);
 }, "checkToken");
