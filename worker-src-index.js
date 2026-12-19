@@ -2153,6 +2153,13 @@ var Store = class {
           const year = (/* @__PURE__ */ new Date()).getUTCFullYear();
           const no = `SC-${year}-${String(next).padStart(4, "0")}`;
           const at = nowIso();
+          const takenCodes = new Set((await listAll(s, "order:")).map(([, o]) => String(o.delivery_code || "")));
+          let deliveryCode = "";
+          for (let i = 0; i < 400 && !deliveryCode; i++) {
+            const cand = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
+            if (!takenCodes.has(cand)) deliveryCode = cand;
+          }
+          if (!deliveryCode) deliveryCode = String(1000 + Math.floor(Math.random() * 9000));
           const order = {
             no,
             ref: randToken(10),
@@ -2162,7 +2169,7 @@ var Store = class {
             created_at: at,
             paid_at: null,
             delivered_at: null,
-            delivery_code: String(1e3 + crypto.getRandomValues(new Uint32Array(1))[0] % 9e3),
+            delivery_code: deliveryCode,
             status_history: [{ status: "pending", at, by: "system" }],
             name: args.order.name,
             phone: args.order.phone,
@@ -2408,6 +2415,10 @@ var Store = class {
           if (args.delivered) {
             if (!["paid", "ready"].includes(order.status)) return Response.json({ ok: false, error: "not_paid" });
             if (order.delivered_at) return Response.json({ ok: true, order, changed: 0 });
+            if (!order.delivery_code) return Response.json({ ok: false, error: "no_code" });
+            const wantCode = String(args.code == null ? "" : args.code).replace(/\D/g, "");
+            if (!wantCode) return Response.json({ ok: false, error: "code_required" });
+            if (wantCode !== String(order.delivery_code)) return Response.json({ ok: false, error: "bad_code" });
             const at = nowIso();
             order.delivered_at = at;
             order.delivered_by = args.by || "admin";
@@ -2828,7 +2839,7 @@ var csvCell = (v) => {
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 var csvOf = (orders) => {
-  const head = ["رقم الطلب", "الكود الجامعي", "الاسم", "الهاتف", "الفرقة", "المقاس", "الأكمام", "الطلب", "الإجمالي", "طريقة السداد", "المدفوع الآن", "المتبقي", "طريقة الدفع", "رقم التحويل", "الحالة", "التاريخ", "تأكيد الدفع", "التسليم", "كود التسليم", "الرقم المرجعي"];
+  const head = ["رقم الطلب", "الكود الجامعي", "الاسم", "الهاتف", "الفرقة", "المقاس", "الأكمام", "الطلب", "الإجمالي", "طريقة السداد", "المدفوع الآن", "المتبقي", "طريقة الدفع", "رقم التحويل", "الحالة", "التاريخ", "تأكيد الدفع", "التسليم", "الرقم المرجعي"];
   const rows = orders.map((o) => [
     o.no,
     o.code,
@@ -2848,7 +2859,6 @@ var csvOf = (orders) => {
     o.created_at,
     o.paid_at || "",
     o.delivered_at || "",
-    o.delivery_code || "",
     o.ref
   ]);
   return "\uFEFF" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
@@ -3798,10 +3808,12 @@ var src_default = {
             } catch {
               return json({ ok: false, error: "bad_json" }, 400, origin);
             }
-            const out = await doCall(env, "deliver", { no, delivered: body.delivered !== false, by: device });
+            const out = await doCall(env, "deliver", { no, delivered: body.delivered !== false, code: body.code == null ? "" : body.code, by: device });
             if (out.ok) await audit(body.delivered !== false ? "deliver" : "undeliver", { no });
             if (!out.ok) {
               if (out.error === "not_paid") return json({ ok: false, error: "not_paid" }, 409, origin);
+              if (out.error === "no_code") return json({ ok: false, error: "no_code" }, 409, origin);
+              if (out.error === "code_required" || out.error === "bad_code") return json({ ok: false, error: out.error }, 422, origin);
               return json({ ok: false, error: "not_found" }, 404, origin);
             }
             return json({ ok: true, order: out.order }, 200, origin);

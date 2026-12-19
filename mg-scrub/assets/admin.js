@@ -648,7 +648,7 @@ function printDeliverySheet(rows) {
   const body = sorted.map((o, i) => `<div class="delivrow">
       <div class="delivrow__top"><b>${i + 1}. ${esc(o.name)}</b><span class="badge ${o.status === 'paid' ? 'badge--paid' : 'badge--pending'}">${o.status === 'paid' ? 'مدفوع' : 'قيد المراجعة'}</span></div>
       <div class="delivrow__meta"><span>المقاس ${esc((o.items && o.items.length > 1) ? String(o.items.length) + ' قطع' : o.size)}</span><span>${(o.items && o.items.length > 1) ? '—' : (o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام')}</span><span>${esc((o.items && o.items.length > 1) ? itemsText(o) : (o.labcoat ? 'سكرب + بالطو' : 'سكرب'))}</span></div>
-      <div class="delivrow__meta"><span class="mono">${esc(o.code)}</span><span class="mono">${esc(o.no)}</span><span>كود التسليم <b class="mono">${esc(o.delivery_code || '—')}</b></span></div>
+      <div class="delivrow__meta"><span class="mono">${esc(o.code)}</span><span class="mono">${esc(o.no)}</span><span>${o.delivered_at ? 'تم التسليم' : 'لم يُسلَّم'}</span></div>
     </div>`).join('');
   sheet.innerHTML = `<div class="sheet__bar"></div>
     <div class="sheet__head"><h2>كشف التسليم</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
@@ -755,8 +755,8 @@ async function openSheet(no) {
       <span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>
       ${o.delivered_at ? '<span class="badge badge--delivered">تم التسليم</span>' : ''}
       <div class="delivery" style="margin:12px 0 2px">
-        <div><b>كود التسليم</b><small>اطلبه من الطالب عند التسليم وقارنه</small></div>
-        <span class="delivery__code">${esc(o.delivery_code || '—')}</span>
+        <div><b>تأكيد التسليم</b><small>اكتب رمز التأكيد اللي يقوله الطالب عند الاستلام</small></div>
+        ${o.delivered_at ? '' : '<input class="input mono" id="delivCode" dir="ltr" inputmode="numeric" maxlength="6" placeholder="------" aria-label="رمز التأكيد" style="max-width:120px;text-align:center">'}
       </div>
       ${o.image ? `<img class="sheet__img" src="${o.image}" alt="إثبات التحويل">` : `<p class="sheet__noimg">${o.method === 'cash' ? 'لا توجد صورة تحويل — الدفع نقدًا عند الطلب' : 'لا توجد صورة تحويل'}</p>`}
       ${prev.length ? `<p class="sheet__time">صور سابقة (${prev.length}):</p><div class="sheet__prev">${prev.map((x) => `<img src="${x.image}" alt="صورة تحويل سابقة">`).join('')}</div>` : ''}
@@ -836,17 +836,37 @@ async function openSheet(no) {
     const bDeliver = $('#toggleDeliver');
     if (bDeliver) bDeliver.addEventListener('click', async () => {
       const wantDelivered = !o.delivered_at;
+      const codeEl = $('#delivCode');
+      const code = codeEl ? codeEl.value.replace(/\D/g, '') : '';
+      if (wantDelivered && code.length < 3) {
+        toast('اكتب رمز التأكيد اللي قاله الطالب');
+        if (codeEl) codeEl.focus();
+        return;
+      }
       if (wantDelivered && !confirm(`تسجيل تسليم الطلب ${o.no}؟ هيظهر في «الطلبات التي تم تسليمها».`)) return;
       bDeliver.disabled = true;
       bDeliver.textContent = 'جارٍ الحفظ…';
       try {
         const res = await api(`/api/admin/orders/${encodeURIComponent(o.no)}/deliver`, {
           method: 'POST',
-          body: JSON.stringify({ delivered: wantDelivered }),
+          body: JSON.stringify({ delivered: wantDelivered, code }),
         });
         if (!res.ok) {
           if (res.error === 'not_paid') {
             toast('لا يمكن تسجيل التسليم قبل تأكيد استلام الدفع');
+            bDeliver.disabled = false;
+            bDeliver.textContent = 'تم التسليم';
+            return;
+          }
+          if (res.error === 'bad_code' || res.error === 'code_required') {
+            toast('رمز التأكيد غلط');
+            bDeliver.disabled = false;
+            bDeliver.textContent = 'تم التسليم';
+            if (codeEl) { codeEl.value = ''; codeEl.focus(); }
+            return;
+          }
+          if (res.error === 'no_code') {
+            toast('الطلب مالوش رمز تأكيد — تواصل مع الدعم');
             bDeliver.disabled = false;
             bDeliver.textContent = 'تم التسليم';
             return;
@@ -1065,34 +1085,50 @@ function orderCard(o, host) {
         <div><dt>نوع الطلب</dt><dd>${esc(editVal('labcoat', o.labcoat))}</dd></div>
         <div><dt>الإجمالي</dt><dd>${Number(o.price).toLocaleString('en-US')} ج.م</dd></div>
         <div><dt>طريقة الدفع</dt><dd>${esc(editVal('method', o.method))}</dd></div>
-        <div><dt>كود التسليم</dt><dd class="mono" dir="ltr">${esc(o.delivery_code || '—')}</dd></div>
       </dl>
       ${!paid ? '<p class="warn">هذا الطلب لم يُؤكَّد استلام دفعه بعد. يُرجى التحقق قبل التسليم.</p>' : ''}
       ${delivered ? `<p class="ok">تم تسجيل التسليم في ${fmt(o.delivered_at)}</p>` : ''}
       <div class="actions">
         ${delivered
           ? '<button class="btn btn--ghost" type="button" data-undo>إلغاء تسجيل التسليم</button>'
-          : '<button class="btn" type="button" data-deliver>تم التسليم</button>'}
+          : '<input class="input mono" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="رمز التأكيد" aria-label="رمز التأكيد" data-dcode style="max-width:130px;text-align:center"><button class="btn" type="button" data-deliver>تم التسليم</button>'}
       </div>
     </div>
   `;
   const deliver = host.querySelector('[data-deliver]');
   const undo = host.querySelector('[data-undo]');
-  if (deliver) deliver.addEventListener('click', () => markDelivered(o, true, deliver));
+  if (deliver) deliver.addEventListener('click', () => {
+    const inp = host.querySelector('[data-dcode]');
+    const code = inp ? inp.value.replace(/\D/g, '') : '';
+    if (code.length < 3) { toast('اكتب رمز التأكيد اللي قاله الطالب'); if (inp) inp.focus(); return; }
+    markDelivered(o, true, deliver, code);
+  });
   if (undo) undo.addEventListener('click', () => markDelivered(o, false, undo));
 }
 
-async function markDelivered(o, delivered, btn) {
+async function markDelivered(o, delivered, btn, code) {
   btn.disabled = true;
   btn.textContent = 'جارٍ الحفظ…';
   try {
     const data = await api(`/api/admin/orders/${encodeURIComponent(o.no)}/deliver`, {
       method: 'POST',
-      body: JSON.stringify({ delivered }),
+      body: JSON.stringify({ delivered, code: code || '' }),
     });
     if (!data.ok) {
       if (data.error === 'not_paid') {
         toast('لا يمكن تسجيل التسليم قبل تأكيد استلام الدفع');
+        btn.disabled = false;
+        btn.textContent = 'تم التسليم';
+        return;
+      }
+      if (data.error === 'bad_code' || data.error === 'code_required') {
+        toast('رمز التأكيد غلط');
+        btn.disabled = false;
+        btn.textContent = 'تم التسليم';
+        return;
+      }
+      if (data.error === 'no_code') {
+        toast('الطلب مالوش رمز تأكيد — تواصل مع الدعم');
         btn.disabled = false;
         btn.textContent = 'تم التسليم';
         return;
@@ -1633,7 +1669,7 @@ on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); r
       name: o.name || '', phone: o.phone || '', code: o.code || '', year: o.year || 1,
       size: o.size || 'M', sleeves: o.sleeves || 'without', labcoat: !!o.labcoat,
       method: o.method || 'cash', pay_plan: o.pay_plan || 'full', price: o.price || 0,
-      status: o.status || 'pending', delivery_code: o.delivery_code || '', notes: o.notes || '',
+      status: o.status || 'pending', notes: o.notes || '',
     };
     sheet.innerHTML = `<div class="sheet__bar"></div>
       <div class="sheet__head"><h2>تعديل ${esc(o.no)}</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
@@ -1653,7 +1689,6 @@ on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); r
       ${field('السعر (ج.م)', `<input class="input mono" id="efPrice" dir="ltr" inputmode="numeric" value="${esc(cur.price)}">`)}
       <p class="hint" id="efPriceHint" hidden style="margin-top:6px;color:#8a8a8a;font-size:12px">السعر بيتحدد تلقائيًا من القطع.</p>
       ${field('الحالة', select('efStatus', Object.entries(STATUS_LABEL), cur.status))}
-      ${field('كود التسليم', `<input class="input mono" id="efDcode" dir="ltr" inputmode="numeric" value="${esc(cur.delivery_code)}">`)}
       ${field('ملاحظات', `<textarea class="input" id="efNotes" rows="3" maxlength="500">${esc(cur.notes)}</textarea>`)}
       <p class="auth__err" id="efErr" role="alert"></p>
       <div class="sheet__acts">
@@ -1729,13 +1764,12 @@ on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); r
         year: Number(val('efYear')), size: val('efSize'), sleeves: val('efSleeves'),
         labcoat: val('efLabcoat') === '1', method: val('efMethod'), pay_plan: val('efPlan'),
         price: Number(val('efPrice')), status: val('efStatus'),
-        delivery_code: val('efDcode').replace(/\D/g, ''), notes: val('efNotes').trim(),
+        notes: val('efNotes').trim(),
       };
       if (next.name.length < 3) { err.textContent = 'الاسم لازم 3 حروف على الأقل.'; return; }
       if (!/^0?1\d{8,11}$/.test(next.phone)) { err.textContent = 'رقم الهاتف غير صحيح (أرقام فقط، يبدأ بـ 01).'; return; }
       if (!/^\d{6,12}$/.test(next.code)) { err.textContent = 'الكود الجامعي لازم أرقام فقط (6 إلى 12 رقم).'; return; }
       if (!isFinite(next.price) || next.price < 0 || next.price > 100000) { err.textContent = 'السعر لازم رقم بين 0 و100000.'; return; }
-      if (next.delivery_code && !/^\d{3,6}$/.test(next.delivery_code)) { err.textContent = 'كود التسليم لازم من 3 إلى 6 أرقام.'; return; }
       const changes = {};
       Object.keys(next).forEach((k) => { if (String(next[k]) !== String(cur[k])) changes[k] = next[k]; });
       if (JSON.stringify(items) !== JSON.stringify(items0)) {
