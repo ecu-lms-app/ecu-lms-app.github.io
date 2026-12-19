@@ -150,15 +150,20 @@
         g.fillRect(0, 0, W, H);
         g.fillStyle = RED;
         g.fillRect(0, 0, W, HB);
-        const ms = 88;
-        mark(g, W - P - ms, (HB - ms) / 2, ms);
+        const ms = 84;
+        /* the logo asset is red-on-white with a red outline: on the red band it needs
+           a white plate behind it, or its outline disappears into the band */
+        g.fillStyle = '#ffffff';
+        rr(g, W - P - ms - 22, (HB - ms) / 2 - 11, ms + 22, ms + 22, 24);
+        g.fill();
+        mark(g, W - P - ms - 11, (HB - ms) / 2, ms);
         g.textAlign = 'right';
         g.fillStyle = '#ffffff';
         g.font = font(800, 42);
-        g.fillText('MG SCRUB', W - P - ms - 24, HB / 2 + 2);
+        g.fillText('MG SCRUB', W - P - ms - 56, HB / 2 + 2);
         g.font = font(500, 22);
         g.fillStyle = 'rgba(255,255,255,.88)';
-        g.fillText('الزي التمريضي · كلية التمريض', W - P - ms - 24, HB / 2 + 34);
+        g.fillText('الزي التمريضي · كلية التمريض', W - P - ms - 56, HB / 2 + 34);
         g.font = font(700, 21);
         const tag = 'إيصال طلب';
         const tw = g.measureText(tag).width + 42;
@@ -212,7 +217,7 @@
         g.lineWidth = 2;
         rr(g, qx - 24, y - 24, QR + 48, QR + 48, 24);
         g.stroke();
-        const qcv = qrCanvas(qr, 720);
+        const qcv = qrCanvas(qr, 1440);
         g.drawImage(qcv, qx, y, QR, QR);
         if (!markReady) markQueue.push(function () { try { g.drawImage(qcv, qx, y, QR, QR); } catch (e) {} });
       }
@@ -334,12 +339,8 @@
       /* footer sits at the bottom of the page */
       const fy = H - 118;
       if (draw) {
-        /* support strip */
         g.textAlign = 'center';
         g.direction = 'rtl';
-        g.fillStyle = '#8a8a8a';
-        g.font = font(500, 21);
-        g.fillText('للاستفسار أو تعديل بيانات الطلب: واتساب 0121 265 4956', W / 2, fy - 74);
         g.fillStyle = '#c9c9c9';
         g.font = font(500, 19);
         g.fillText('احتفظ بهذا الإيصال حتى استلام الزي', W / 2, fy - 42);
@@ -368,9 +369,13 @@
     const need = paint(probe.getContext('2d'), 2000, false);
     const H = Math.max(1754, Math.round(need) + 200);
 
+    /* the saved image is rasterised at 3x: a 1240-wide layout would blur the
+       moment the student pinches into the code or the QR */
+    const SCALE = 3;
     const c = document.createElement('canvas');
-    c.width = W; c.height = H;
+    c.width = W * SCALE; c.height = H * SCALE;
     const g = c.getContext('2d');
+    g.scale(SCALE, SCALE);
     g.direction = 'rtl';
     g.textBaseline = 'alphabetic';
     paint(g, H, true);
