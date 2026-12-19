@@ -16,7 +16,7 @@
       caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
     }
     if (hard) {
-      try { localStorage.setItem('mg_build', '2026-12-19 06:48'); } catch (e) {}
+      try { localStorage.setItem('mg_build', '2026-12-19 06:49'); } catch (e) {}
       var u = location.pathname + location.hash;
       if (!window.__resetDone) { window.__resetDone = 1; setTimeout(function () { location.replace(u); }, 250); }
     }
@@ -106,7 +106,7 @@
   </a>
   <a class="sect__row" href="/admin/messages">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 4z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4"/></svg>
-    <span><b>الرسائل والبلاغات وتعديل الطلبات</b><i>رسائل الطلاب والبلاغات وتعديل بيانات الطلبات</i></span>
+    <span><b>الرسائل وتعديل الطلبات</b><i>رسائل الطلاب والبلاغات وتعديل بيانات الطلبات</i></span>
     <span class="sect__n" id="sectMsgs"></span>
   </a>
   <a class="sect__row" href="/admin/tools">
