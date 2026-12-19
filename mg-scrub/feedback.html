@@ -27,7 +27,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/logo-180.png?v=9">
 <link rel="stylesheet" href="assets/base.css?v=d6af6b">
-<link rel="stylesheet" href="assets/app.css?v=05f31e">
+<link rel="stylesheet" href="assets/app.css?v=c4e451">
 <style>
   .doc { max-width: 640px; margin: 0 auto; padding: 26px 18px 0; }
   .doc__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -116,6 +116,7 @@ img { pointer-events: none; }
   <p class="lead">اكتب لنا مشكلتك أو سؤالك، ويوصل للإدارة مباشرة. يمكنك إرفاق صور توضّح المشكلة، وهي اختيارية.</p>
 
   <form class="fbcard" id="fbForm" novalidate>
+    <div class="fbstep"><span>01</span></div>
     <div class="field">
       <label>نوع الرسالة</label>
       <div class="seg" id="kindSeg">
@@ -123,6 +124,7 @@ img { pointer-events: none; }
         <button type="button" data-kind="complaint">شكوى</button>
       </div>
     </div>
+    <div class="fbstep"><span>02</span></div>
     <div class="field" data-field="fbName">
       <label for="fbName">الاسم <span class="req">*</span></label>
       <input class="input" id="fbName" maxlength="70" placeholder="اكتب اسمك بالكامل" autocomplete="name" required>

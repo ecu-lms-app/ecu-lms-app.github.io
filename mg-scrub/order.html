@@ -392,9 +392,18 @@ h1, h2 { color: var(--red); }
 .timeline { display: grid; }
 .tl { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
 .tl__dot { position: relative; display: grid; place-items: start center; }
-.tl__dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #d9d9d9; margin-top: 7px; }
-.tl--done .tl__dot::before { background: var(--red); }
+.tl__dot::before {
+  content: ""; width: 11px; height: 11px; border-radius: 50%; background: #dcdcdc; margin-top: 6px;
+  transition: box-shadow .25s var(--ease), transform .25s var(--ease-out), background .2s var(--ease);
+  background-repeat: no-repeat; background-position: center; background-size: 8px 8px;
+}
+.tl--done .tl__dot::before { background-color: var(--red); }
+.tl--current .tl__dot::before { box-shadow: 0 0 0 5px rgba(204, 0, 0, .13); transform: scale(1.18); }
+.tl--done:not(.tl--current) .tl__dot::before {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'><path d='M5 13l4 4 10-10'/></svg>");
+}
 .tl__dot::after { content: ""; position: absolute; top: 21px; bottom: -6px; width: 1.5px; background: var(--line); }
+.tl--done .tl__dot::after { background: #f0c9c9; }
 .tl:last-child .tl__dot::after { display: none; }
 .tl__body { padding-bottom: 14px; }
 .tl__body b { font-size: 14px; font-weight: 700; }
@@ -600,6 +609,18 @@ body.is-searching { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .searchview.is-open, .searchview.is-closing, .searchview [data-panel].is-in { animation: none !important; }
 }
+
+/* ---------- focus ring + quiet error nudge ---------- */
+.input:focus, .input:focus-visible {
+  border-color: #cc0000; background: #fff;
+  box-shadow: 0 0 0 3px rgba(204, 0, 0, .10);
+}
+@keyframes errnudge { 0%, 100% { transform: none; } 30% { transform: translateX(2px); } 70% { transform: translateX(-2px); } }
+.field.is-error .err { animation: errnudge .12s ease-in-out 1; }
+@media (prefers-reduced-motion: reduce) { .field.is-error .err { animation: none; } }
+
+/* ---------- secondary copy reads easier ---------- */
+.tl__body span, .hint { font-size: 13px; line-height: 1.7; color: #5f5f5f; }
 </style>
 </head>
 <body>
@@ -658,6 +679,11 @@ body.is-searching { overflow: hidden; }
         </div>
       </section>
     </form>
+    <div class="skel" id="lookSkel" hidden aria-hidden="true">
+      <div class="skel__row skel__row--lg"></div>
+      <div class="skel__row"></div>
+      <div class="skel__row skel__row--sm"></div>
+    </div>
 
     <div class="form" data-panel="find" hidden>
       <section class="card">
@@ -891,5 +917,6 @@ body.is-searching { overflow: hidden; }
 <script src="assets/motion.js?v=442451" defer></script>
 <script src="assets/errors.js?v=9228ae" defer></script>
   <script src="assets/nocopy.js?v=41fbcf" defer></script>
+<script src="assets/orderux.js?v=c2daa5" defer></script>
 </body>
 </html>

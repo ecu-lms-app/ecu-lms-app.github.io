@@ -268,6 +268,7 @@ const PAGE = 40;
 let offset = 0;
 let total = 0;
 let counters = {};
+let lastVer = -1;
 let query = '';
 let lastPending = null;
 let searchTimer = null;
@@ -327,6 +328,7 @@ async function load(reset = true) {
     offset = orders.length;
     total = Number(data.total || 0);
     counters = data.counters || {};
+    if (data.ver != null) lastVer = Number(data.ver) || 0;
     maybeSound(data.orders || []);
     if (typeof refreshInboxCounts === 'function' && Date.now() - badgeAt > 60000) { badgeAt = Date.now(); refreshInboxCounts(); refreshReportsCount(); }
     setSync(new Date().toISOString());
@@ -714,11 +716,23 @@ on('#logoutAll', 'click', async () => {
 });
 
 /* refresh the list while the panel is open, and tell him when a new order lands */
-setInterval(() => {
+setInterval(async () => {
   const dash = $('#dashView');
   if (document.hidden || !token || (dash && dash.hidden)) return;
   if (document.activeElement && document.activeElement.id === 'search') return;
   if (!$('#orders')) return;
+  try {
+    // two tiny keys instead of re-reading every order on every tick
+    const v = await api('/api/admin/orders/version');
+    if (!v || !v.ok) return;
+    if (Number(v.ver) === lastVer) {
+      if (v.counters) counters = v.counters;
+      return;
+    }
+    lastVer = Number(v.ver);
+  } catch (e) {
+    return;
+  }
   load(true);
 }, 45000);
 

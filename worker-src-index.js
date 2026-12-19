@@ -2114,6 +2114,14 @@ var decImg = async (env, stored) => {
     return null;
   }
 };
+/* counters + version: the panel polls these two keys instead of re-reading every order */
+var bumpMeta = async (s, delta) => {
+  const c = (await s.get("meta:counters")) || { all: 0, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
+  for (const k of Object.keys(delta || {})) c[k] = Math.max(0, Number(c[k] || 0) + Number(delta[k]));
+  await s.put("meta:counters", c);
+  await s.put("meta:ver", ((await s.get("meta:ver")) || 0) + 1);
+  return c;
+};
 var listAll = async (s, prefix) => {
   const out = [];
   let startAfter;
@@ -2143,17 +2151,7 @@ var Store = class {
       switch (op) {
         case "create": {
           const code = args.order.code;
-          let used = await s.get("code:" + code);
-          if (!used) {
-            const existing = await listAll(s, "order:");
-            for (const [, o] of existing) {
-              if (o.code === code) {
-                used = o.no;
-                break;
-              }
-            }
-            if (used) await s.put("code:" + code, used);
-          }
+          const used = await s.get("code:" + code);
           if (used) return Response.json({ ok: false, error: "code_used" });
           const n = await s.get("meta:counter") || 0;
           const next = n + 1;
@@ -2161,11 +2159,11 @@ var Store = class {
           const year = (/* @__PURE__ */ new Date()).getUTCFullYear();
           const no = `SC-${year}-${String(next).padStart(4, "0")}`;
           const at = nowIso();
-          const takenCodes = new Set((await listAll(s, "order:")).map(([, o]) => String(o.delivery_code || "")));
+          // probe the delivery-code index instead of scanning every order
           let deliveryCode = "";
           for (let i = 0; i < 400 && !deliveryCode; i++) {
             const cand = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
-            if (!takenCodes.has(cand)) deliveryCode = cand;
+            if (!(await s.get("dcode:" + cand))) deliveryCode = cand;
           }
           if (!deliveryCode) deliveryCode = String(1000 + Math.floor(Math.random() * 9000));
           const order = {
@@ -2199,7 +2197,32 @@ var Store = class {
           await s.put("order:" + no, order);
           if (args.order.method !== "cash" && args.order.image) await s.put("img:" + no, await encImg(this.env, args.order.image));
           await s.put("code:" + code, no);
+          await s.put("dcode:" + deliveryCode, no);
+          await s.put("daycode:" + code + ":" + String(at).slice(0, 10), { no, created_at: at });
+          await bumpMeta(s, { all: 1, pending: 1, undelivered: 1 });
           return Response.json({ ok: true, order });
+        }
+        case "version": {
+          const ver = (await s.get("meta:ver")) || 0;
+          const counters = (await s.get("meta:counters")) || { all: 0, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
+          return Response.json({ ok: true, ver, counters });
+        }
+        case "daycodeCheck": {
+          const v = await s.get("daycode:" + args.code + ":" + args.day);
+          return Response.json({ ok: true, no: v && v.no ? v.no : null, created_at: v && v.created_at ? v.created_at : null });
+        }
+        case "migrateIndexes": {
+          const all = await listAll(s, "order:");
+          let codes = 0, dcodes = 0, days = 0;
+          for (const [, o] of all) {
+            if (o.code && !(await s.get("code:" + o.code))) { await s.put("code:" + o.code, o.no); codes += 1; }
+            if (o.delivery_code && !(await s.get("dcode:" + o.delivery_code))) { await s.put("dcode:" + o.delivery_code, o.no); dcodes += 1; }
+            if (o.code && o.created_at) {
+              const k = "daycode:" + o.code + ":" + String(o.created_at).slice(0, 10);
+              if (!(await s.get(k))) { await s.put(k, { no: o.no, created_at: o.created_at }); days += 1; }
+            }
+          }
+          return Response.json({ ok: true, orders: all.length, codes, dcodes, days });
         }
         case "snapshot": {
           const all = await listAll(s, "order:");
@@ -2253,10 +2276,12 @@ var Store = class {
             orders = orders.filter((o) => [o.name, o.phone, o.code, o.no, o.ref].some((v) => String(v || "").toLowerCase().includes(q)));
           }
           const total = orders.length;
-          if (args.all) return Response.json({ ok: true, orders, total, counters });
+          try { await s.put("meta:counters", counters); } catch {}
+          const ver = (await s.get("meta:ver")) || 0;
+          if (args.all) return Response.json({ ok: true, orders, total, counters, ver });
           const offset = Math.max(0, Number(args.offset) || 0);
           const limit = Math.min(200, Math.max(1, Number(args.limit) || 60));
-          return Response.json({ ok: true, orders: orders.slice(offset, offset + limit), total, counters });
+          return Response.json({ ok: true, orders: orders.slice(offset, offset + limit), total, counters, ver });
         }
         case "adminGet": {
           const order = await s.get("order:" + args.no);
@@ -2279,10 +2304,12 @@ var Store = class {
             return Response.json({ ok: true, unchanged: true, order });
           }
           const at = nowIso();
+          const prevStatus = String(order.status || "pending");
           order.status = args.status;
           order.paid_at = args.status === "paid" ? order.paid_at || at : null;
           order.status_history = (order.status_history || []).concat([{ status: args.status, at, by: args.by || "admin" }]).slice(-40);
           await s.put("order:" + args.no, order);
+          await bumpMeta(s, { [prevStatus]: -1, [String(args.status)]: 1 });
           return Response.json({ ok: true, order });
         }
         case "update": {
@@ -2329,6 +2356,7 @@ var Store = class {
         case "adminEdit": {
           const order = await s.get("order:" + args.no);
           if (!order) return Response.json({ ok: false, error: "not_found" });
+          const prevStatus = String(order.status || "pending");
           const FIELDS = ["name", "phone", "code", "year", "size", "sleeves", "labcoat", "method", "transfer", "pay_plan", "price", "status", "delivery_code", "notes"];
           const changes = args.changes || {};
           const diff = [];
@@ -2386,6 +2414,8 @@ var Store = class {
           order.updated_at = at;
           order.edits = (order.edits || []).concat([{ at, changes: diff, by: args.by || "admin", admin: true }]).slice(-EDIT_KEEP);
           await s.put("order:" + order.no, order);
+          const nextStatus = String(order.status || "pending");
+          await bumpMeta(s, nextStatus === prevStatus ? {} : { [prevStatus]: -1, [nextStatus]: 1 });
           return Response.json({ ok: true, order, changed: diff.length, diff });
         }
         case "delete": {
@@ -2395,8 +2425,13 @@ var Store = class {
           await s.delete("img:" + args.no);
           const versions = order.image_versions || 1;
           for (let i = 1; i <= versions; i++) await s.delete(`img:${args.no}:${i}`);
-          if (order.code) await s.delete("code:" + order.code);
+          if (order.code) {
+            await s.delete("code:" + order.code);
+            await s.delete("daycode:" + order.code + ":" + String(order.created_at || "").slice(0, 10));
+          }
+          if (order.delivery_code) await s.delete("dcode:" + order.delivery_code);
           await s.put("del:" + args.no, { no: args.no, code: order.code || null, at: nowIso(), by: args.by || "admin" });
+          await bumpMeta(s, { all: -1, [String(order.status || "pending")]: -1, [order.delivered_at ? "delivered" : "undelivered"]: -1 });
           return Response.json({ ok: true, code: order.code || null });
         }
         case "purgeImage": {
@@ -2414,7 +2449,11 @@ var Store = class {
           const orders = await listAll(s, "order:");
           const imgs = await listAll(s, "img:");
           const codes = await listAll(s, "code:");
-          for (const [k] of [...orders, ...imgs, ...codes]) await s.delete(k);
+          const dcodes = await listAll(s, "dcode:");
+          const days = await listAll(s, "daycode:");
+          for (const [k] of [...orders, ...imgs, ...codes, ...dcodes, ...days]) await s.delete(k);
+          await s.put("meta:counters", { all: 0, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 });
+          await s.put("meta:ver", ((await s.get("meta:ver")) || 0) + 1);
           return Response.json({ ok: true, deleted: orders.length, images: imgs.length });
         }
         case "deliver": {
@@ -2440,6 +2479,8 @@ var Store = class {
             order.delivered_by = null;
           }
           await s.put("order:" + args.no, order);
+          if (args.delivered) await bumpMeta(s, { delivered: 1, undelivered: -1 });
+          else await bumpMeta(s, { delivered: -1, undelivered: 1 });
           return Response.json({ ok: true, order, changed: 1 });
         }
         case "imagesDump": {
@@ -2472,6 +2513,11 @@ var Store = class {
               coded++;
             }
             await s.put("order:" + no, o);
+            if (o.code) {
+              await s.put("code:" + o.code, no);
+              if (o.created_at) await s.put("daycode:" + o.code + ":" + String(o.created_at).slice(0, 10), { no, created_at: o.created_at });
+            }
+            if (o.delivery_code) await s.put("dcode:" + o.delivery_code, no);
             const img = args.images && args.images[no];
             if (img) await s.put("img:" + no, img);
           }
@@ -2483,6 +2529,18 @@ var Store = class {
               if (n > m) m = n;
             }
             if (m > maxSeq) await s.put("meta:seq", m);
+          }
+          {
+            const all = await listAll(s, "order:");
+            const c = { all: 0, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
+            for (const [, o] of all) {
+              const st = String(o.status || "pending");
+              c.all += 1;
+              c[st] = (c[st] || 0) + 1;
+              if (o.delivered_at) c.delivered += 1; else c.undelivered += 1;
+            }
+            await s.put("meta:counters", c);
+            await s.put("meta:ver", ((await s.get("meta:ver")) || 0) + 1);
           }
           return Response.json({ ok: true, added, skipped, replaced, coded });
         }
@@ -3138,9 +3196,9 @@ var src_default = {
         const price = (clean.items && clean.items.length ? clean.items : [{ labcoat: clean.labcoat }])
           .reduce((sum, it) => sum + (it.labcoat ? PRICES.coat : PRICES.scrub), 0);
         const today = new Date().toISOString().slice(0, 10);
-        const allNow = await doCall(env, "list", { all: true });
-        const sameDay = (allNow.orders || []).find((o) => String(o.code || "") === clean.code && String(o.created_at || "").slice(0, 10) === today);
-        if (sameDay) {
+        // one indexed lookup instead of reading every order on every submission
+        const sameDay = await doCall(env, "daycodeCheck", { code: clean.code, day: today });
+        if (sameDay && sameDay.no) {
           return json({ ok: false, error: "code_used_today", existing: { no: sameDay.no, created_at: sameDay.created_at }, errors: { code: `هذا الكود الجامعي مسجَّل اليوم في الطلب ${sameDay.no}. افتح «تتبّع طلب» وابحث برقم الموبايل والكود لمتابعته، أو تواصل مع خدمة العملاء.` } }, 409, origin);
         }
         const created = await doCall(env, "create", { order: { ...clean, price } });
@@ -3687,6 +3745,10 @@ var src_default = {
             }
           });
         }
+        if (path === "/api/admin/orders/version" && method === "GET") {
+          const v = await doCall(env, "version", {});
+          return json({ ok: true, ver: v.ver || 0, counters: v.counters || null }, 200, origin);
+        }
         if (path === "/api/admin/orders" && method === "GET") {
           await doCall(env, "sweep", {});
           const list = await doCall(env, "list", {
@@ -3701,6 +3763,11 @@ var src_default = {
             offset: Number(url.searchParams.get("offset") || 0)
           });
           return json({ ok: true, orders: (list.orders || []).map(stripCode), total: list.total || 0, counters: list.counters || {} }, 200, origin);
+        }
+        if (path === "/api/admin/migrate-indexes" && method === "POST") {
+          const out = await doCall(env, "migrateIndexes", {});
+          await audit("migrate_indexes", { orders: out.orders || 0 });
+          return json({ ok: true, ...out }, 200, origin);
         }
         if (path === "/api/admin/wipe" && method === "POST") {
           let body;
@@ -3833,7 +3900,7 @@ var src_default = {
             } catch {
               return json({ ok: false, error: "bad_json" }, 400, origin);
             }
-            const rlIp = await doCall(env, "rate", { key: "deliver:ip:" + clientIp(request), max: 30, windowMs: 6e5 });
+            const rlIp = await doCall(env, "rate", { key: "deliver:ip:" + clientIp(request), max: 240, windowMs: 6e5 });
             if (!rlIp.allowed) return json({ ok: false, error: "too_many_attempts", retry_after: rlIp.retryAfter }, 429, origin);
             const rlNo = await doCall(env, "rate", { key: "deliver:no:" + no, max: 10, windowMs: 6e5 });
             if (!rlNo.allowed) return json({ ok: false, error: "too_many_attempts", retry_after: rlNo.retryAfter }, 429, origin);

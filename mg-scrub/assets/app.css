@@ -304,3 +304,102 @@ body > main > footer.foot, body > .wrap > footer.foot { margin-top: auto; }
   .seg label { font-size: 13px; padding: 0 6px; }
   .chips--two .chip span { font-size: 13px; }
 }
+
+/* ---------- 1) stepper pinned under the topbar (visual position only) ---------- */
+.steps {
+  position: sticky; top: 57px; z-index: 35;
+  display: flex; align-items: center; gap: 0;
+  padding: 7px 16px 8px; background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: saturate(1.2) blur(8px); backdrop-filter: saturate(1.2) blur(8px);
+  border-bottom: 1px solid var(--line-2);
+}
+.steps__dot { display: inline-flex; align-items: center; gap: 6px; }
+.steps__dot i {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .02em;
+  color: var(--muted); background: #f1f1f1; border: 1px solid var(--line);
+  transition: background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease-out), border-color .2s var(--ease);
+}
+.steps__dot.is-on i { background: var(--red); border-color: var(--red); color: #fff; transform: scale(1.06); }
+.steps__dot.is-done i { background: var(--red-tint); border-color: #f0c9c9; color: var(--red); }
+.steps__line { flex: 1 1 auto; height: 2px; border-radius: 2px; background: var(--line); margin: 0 8px; transition: background .25s var(--ease); }
+.steps__line.is-done { background: #f0c9c9; }
+
+/* ---------- 2) the sticky checkout reads as a solid bar ---------- */
+.checkout {
+  box-shadow: 0 -10px 24px -18px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: saturate(1.2) blur(10px); backdrop-filter: saturate(1.2) blur(10px);
+  background: rgba(255, 255, 255, .96);
+}
+.checkout__total { letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+
+/* ---------- 3) price card instead of a sentence ---------- */
+.pricebar {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px;
+  padding: 12px; border-radius: var(--r-lg); background: #fff;
+  border: 1px solid var(--line-2); box-shadow: var(--shadow-1);
+}
+.pricebar__item { display: grid; gap: 2px; justify-items: center; padding: 6px 4px; border-radius: var(--r-md); background: #fafafa; border: 1px solid var(--line-2); }
+.pricebar__item b { color: var(--red); font-size: 21px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.pricebar__item span { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.pricebar__item em { font-style: normal; font-size: 10.5px; color: var(--muted); }
+.pricebar__note { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; color: var(--muted); padding-top: 2px; }
+.pricebar__note svg { width: 14px; height: 14px; color: var(--red); }
+
+/* ---------- 5) skeleton while a lookup runs ---------- */
+.skel { display: grid; gap: 10px; padding: 16px; }
+.skel__row { height: 12px; border-radius: 8px; background: linear-gradient(90deg, #f2f2f2 25%, #fafafa 37%, #f2f2f2 63%); background-size: 400% 100%; animation: skel 1.2s ease-in-out infinite; }
+.skel__row--lg { height: 18px; width: 55%; }
+.skel__row--sm { width: 70%; }
+@keyframes skel { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+
+/* ---------- 8) receipt reads as a document ---------- */
+@media screen {
+  .sheet { box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 44px -28px rgba(0,0,0,.45); }
+}
+.band { position: relative; }
+.band::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.75), rgba(255,255,255,0));
+}
+
+/* ---------- 9) buttons: solid, 48px, 14px radius, press feedback ---------- */
+.btn { min-height: 48px; border-radius: 14px; transition: transform .12s var(--ease-out), background .18s var(--ease), box-shadow .18s var(--ease); }
+.btn:active { transform: scale(.98); }
+.btn--ghost, .btn--sm { border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn:active { transition: none; transform: none; }
+  .skel__row { animation: none; }
+}
+
+/* ---------- 10) terms: quick chips index ---------- */
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.jump a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border-radius: 999px;
+  background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none;
+  font-size: 12.5px; font-weight: 700; min-height: 40px;
+}
+.jump a b { color: var(--red); font-size: 11px; font-weight: 800; }
+.jump a:active { background: var(--red-tint); border-color: #f0c9c9; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.rule, #s1, #s2, #s3, #s4, #s5, #s6 { scroll-margin-top: 76px; }
+
+/* ---------- 7) complaint form reads as two steps ---------- */
+.fbstep {
+  display: flex; align-items: center; gap: 8px; margin: 4px 0 2px;
+  font-size: 12.5px; font-weight: 800; color: var(--red);
+}
+.fbstep span {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--red-tint); border: 1px solid #f0c9c9; font-size: 10.5px; font-weight: 800; color: var(--red);
+}
+.fbstep::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line-2); }
+
+/* ---------- 6) focus ring + quiet error nudge (shared) ---------- */
+.input:focus, .input:focus-visible { border-color: #cc0000; background: #fff; box-shadow: 0 0 0 3px rgba(204, 0, 0, .10); }
+@keyframes errnudge { 0%, 100% { transform: none; } 30% { transform: translateX(2px); } 70% { transform: translateX(-2px); } }
+.field.is-error .err { animation: errnudge .12s ease-in-out 1; }
+@media (prefers-reduced-motion: reduce) { .field.is-error .err { animation: none; } }
+/* ---------- 10) secondary copy reads easier ---------- */
+.hint, .card__head p, .intro p, .fbcard label + .hint { font-size: 13px; line-height: 1.7; color: #5f5f5f; }
