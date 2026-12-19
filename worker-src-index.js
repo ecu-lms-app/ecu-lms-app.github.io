@@ -1788,6 +1788,14 @@ function corsHeaders(origin) {
   };
 }
 __name(corsHeaders, "corsHeaders");
+/* the delivery code never leaves the server for an admin surface: only the
+   student's own handover call returns it, and delivery is checked server-side */
+function stripCode(o) {
+  if (!o || typeof o !== "object") return o;
+  const copy = { ...o };
+  delete copy.delivery_code;
+  return copy;
+}
 function json(obj, status, origin, extra) {
   return new Response(JSON.stringify(obj), {
     status: status || 200,
@@ -1985,12 +1993,12 @@ var shell = /* @__PURE__ */ __name((title, body) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1a16">
 <title>${esc(title)}</title>
-<link rel="preload" href="https://ecu-lms-app.github.io/mg-scrub/assets/fonts/tajawal-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="https://ecu-lms-app.github.io/mg-scrub/assets/fonts/tajawal-arabic-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://mgscrub-ecu.pages.dev/assets/fonts/tajawal-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://mgscrub-ecu.pages.dev/assets/fonts/tajawal-arabic-800.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  @font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url('https://ecu-lms-app.github.io/mg-scrub/assets/fonts/tajawal-arabic-400.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+0000-00FF,U+2000-206F,U+20AC,U+2212}
-  @font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url('https://ecu-lms-app.github.io/mg-scrub/assets/fonts/tajawal-arabic-700.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+0000-00FF,U+2000-206F,U+20AC,U+2212}
-  @font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url('https://ecu-lms-app.github.io/mg-scrub/assets/fonts/tajawal-arabic-800.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+  @font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url('https://mgscrub-ecu.pages.dev/assets/fonts/tajawal-arabic-400.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+  @font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url('https://mgscrub-ecu.pages.dev/assets/fonts/tajawal-arabic-700.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+  @font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url('https://mgscrub-ecu.pages.dev/assets/fonts/tajawal-arabic-800.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+0000-00FF,U+2000-206F,U+20AC,U+2212}
   :root{--ink:#1a1a1a;--forest:#cc0000;--forest-2:#e01010;--gold:#cc0000;--ivory:#f6f6f6;--muted:#6b6b6b;--line:rgba(0,0,0,.10)}
   *{box-sizing:border-box}
   body{margin:0;background:var(--ivory);color:var(--ink);
@@ -3573,7 +3581,7 @@ var src_default = {
           if (!got.ok) return json({ ok: false, error: "not_found" }, 404, origin);
           const expected = await verifySig(env, got.order);
           if (!safeEqual(m2[2].toLowerCase(), expected)) return json({ ok: false, error: "bad_signature" }, 422, origin);
-          return json({ ok: true, order: got.order }, 200, origin);
+          return json({ ok: true, order: stripCode(got.order) }, 200, origin);
         }
         if (path === "/api/admin/find" && method === "POST") {
           let body;
@@ -3590,7 +3598,7 @@ var src_default = {
           if (!hit) return json({ ok: false, error: "not_found" }, 404, origin);
           const full = await doCall(env, "adminGet", { no: hit.no });
           if (!full.ok) return json({ ok: false, error: "not_found" }, 404, origin);
-          return json({ ok: true, order: full.order }, 200, origin);
+          return json({ ok: true, order: stripCode(full.order) }, 200, origin);
         }
         if (path === "/api/admin/reports" && method === "GET") {
           const out = await doCall(env, "listReports", {});
@@ -3692,7 +3700,7 @@ var src_default = {
             limit: Number(url.searchParams.get("limit") || 60),
             offset: Number(url.searchParams.get("offset") || 0)
           });
-          return json({ ok: true, orders: list.orders || [], total: list.total || 0, counters: list.counters || {} }, 200, origin);
+          return json({ ok: true, orders: (list.orders || []).map(stripCode), total: list.total || 0, counters: list.counters || {} }, 200, origin);
         }
         if (path === "/api/admin/wipe" && method === "POST") {
           let body;
@@ -3716,7 +3724,7 @@ var src_default = {
           if (!m[2] && method === "GET") {
             const got = await doCall(env, "adminGet", { no });
             if (!got.ok) return json({ ok: false, error: "not_found" }, 404, origin);
-            return json({ ok: true, order: got.order }, 200, origin);
+            return json({ ok: true, order: stripCode(got.order) }, 200, origin);
           }
           if (!m[2] && method === "DELETE") {
             const out = await doCall(env, "delete", { no, by: device });
@@ -3810,13 +3818,13 @@ var src_default = {
               return json({ ok: false, error: out.error }, st2, origin);
             }
             await audit("edit_order", { no, changed: out.changed || 0, diff: (out.diff || []).slice(0, 20) });
-            return json({ ok: true, order: out.order, changed: out.changed || 0, diff: out.diff || [] }, 200, origin);
+            return json({ ok: true, order: stripCode(out.order), changed: out.changed || 0, diff: out.diff || [] }, 200, origin);
           }
           if (m[2] === "/purge-image" && method === "POST") {
             const out = await doCall(env, "purgeImage", { no });
             if (!out.ok) return json({ ok: false, error: "not_found" }, 404, origin);
             await audit("purge_image", { no });
-            return json({ ok: true, order: out.order }, 200, origin);
+            return json({ ok: true, order: stripCode(out.order) }, 200, origin);
           }
           if (m[2] === "/deliver" && method === "POST") {
             let body;
@@ -3837,7 +3845,7 @@ var src_default = {
               if (out.error === "code_required" || out.error === "bad_code") return json({ ok: false, error: out.error }, 422, origin);
               return json({ ok: false, error: "not_found" }, 404, origin);
             }
-            return json({ ok: true, order: out.order }, 200, origin);
+            return json({ ok: true, order: stripCode(out.order) }, 200, origin);
           }
           if (m[2] && method === "POST") {
             let body;
@@ -3851,7 +3859,7 @@ var src_default = {
             const got = await doCall(env, "setStatus", { no, status, by: device });
             if (!got.ok) return json({ ok: false, error: "not_found" }, 404, origin);
             if (!got.unchanged) await audit("status", { no, status });
-            return json({ ok: true, unchanged: !!got.unchanged, order: got.order }, 200, origin);
+            return json({ ok: true, unchanged: !!got.unchanged, order: stripCode(got.order) }, 200, origin);
           }
         }
         return json({ ok: false, error: "not_found" }, 404, origin);

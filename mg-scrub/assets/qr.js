@@ -23,11 +23,15 @@
   var markImg = new Image();
   var markReady = false;
   var markQueue = [];
+  var markDone;
+  var markPromise = new Promise(function (res) { markDone = res; });
   markImg.onload = function () {
     markReady = true;
     var q = markQueue.splice(0);
     for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) {} }
+    try { markDone(); } catch (e) {}
   };
+  markImg.onerror = function () { try { markDone(); } catch (e) {} };
   markImg.src = MARK_SVG;
 
   /* draw the asset at (x,y,size). If it is not decoded yet, paint it the moment it is. */
@@ -91,30 +95,10 @@
     const lx = off + (n * cell - ls) / 2;
     const ly = off + (n * cell - ls) / 2;
     g.fillStyle = '#ffffff';
-    rr(g, lx - cell * 0.7, ly - cell * 0.7, ls + cell * 1.4, ls + cell * 1.4, ls * 0.28);
+    rr(g, lx, ly, ls, ls, ls * 0.24);
     g.fill();
-    drawMark(g, lx, ly, ls, { box: RED, ink: '#ffffff' });
+    mark(g, lx + ls * 0.14, ly + ls * 0.14, ls * 0.72);
     return c;
-  }
-
-  /* the brand mark, drawn from primitives so it stays sharp at any size */
-  function drawMark(g, x, y, size, opts) {
-    const box = (opts && opts.box) || '#ffffff';
-    const ink = (opts && opts.ink) || RED;
-    g.save();
-    g.fillStyle = box;
-    rr(g, x, y, size, size, size * 0.2);
-    g.fill();
-    g.translate(x, y);
-    g.scale(size / 96, size / 96);
-    g.strokeStyle = ink;
-    g.lineWidth = 6.4;
-    g.lineCap = 'square';
-    g.lineJoin = 'miter';
-    g.beginPath(); g.moveTo(24, 69); g.lineTo(24, 27); g.lineTo(37, 44.5); g.lineTo(50, 27); g.lineTo(50, 69); g.stroke();
-    g.beginPath(); g.arc(64, 48, 16, -Math.PI * 0.28, Math.PI * 1.62, false); g.stroke();
-    g.beginPath(); g.moveTo(80, 48); g.lineTo(66, 48); g.stroke();
-    g.restore();
   }
 
   /* the receipt, drawn on an A4 proportioned canvas */
@@ -167,7 +151,7 @@
         g.fillStyle = RED;
         g.fillRect(0, 0, W, HB);
         const ms = 88;
-        drawMark(g, W - P - ms, (HB - ms) / 2, ms, { box: '#ffffff', ink: RED });
+        mark(g, W - P - ms, (HB - ms) / 2, ms);
         g.textAlign = 'right';
         g.fillStyle = '#ffffff';
         g.font = font(800, 42);
@@ -362,7 +346,7 @@
         g.strokeStyle = '#ececec';
         g.lineWidth = 2;
         g.beginPath(); g.moveTo(P, fy); g.lineTo(W - P, fy); g.stroke();
-        drawMark(g, W / 2 - 96, fy + 22, 34, { box: '#ffffff', ink: RED });
+        mark(g, W / 2 - 96, fy + 22, 34);
         g.textAlign = 'left';
         g.direction = 'ltr';
         g.fillStyle = RED;
@@ -423,6 +407,7 @@
   /* save both images: the QR alone, and the details card */
   async function save(qr, order, pillText, pillTone, onMsg, deliveryCode) {
     try { await document.fonts.ready; } catch {}
+    try { await markPromise; } catch {}
     const [qrBlob, cardBlob] = await Promise.all([
       toBlob(qrCanvas(qr, 1440)),
       toBlob(cardCanvas(order, qr, pillText, pillTone, deliveryCode)),

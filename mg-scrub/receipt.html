@@ -29,7 +29,7 @@
   .band { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #cc0000; padding: 16px 18px; color: #fff; }
   .brand { display: flex; align-items: center; gap: 11px; }
   .mark { width: 40px; height: 40px; border-radius: 10px; background: #fff; display: grid; place-items: center; flex: 0 0 auto; }
-  .mark svg { width: 26px; height: 26px; display: block; }
+  .mark img { width: 26px; height: 26px; display: block; }
   .brand b { display: block; font-size: 17px; font-weight: 800; letter-spacing: .1em; line-height: 1.2; }
   .brand small { display: block; font-size: 11px; color: rgba(255,255,255,.85); }
   .tag { font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,.65); border-radius: 999px; padding: 5px 13px; white-space: nowrap; }
@@ -65,7 +65,7 @@
   .foot { margin-top: 16px; border-top: 1px solid #ececec; padding: 14px 18px 16px; text-align: center; }
   .foot .lock { display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
   .foot .lock .mark { width: 26px; height: 26px; border-radius: 7px; border: 1px solid #f0d0d0; }
-  .foot .lock .mark svg { width: 17px; height: 17px; }
+  .foot .lock .mark img { width: 17px; height: 17px; }
   .foot b { font-size: 17px; font-weight: 800; letter-spacing: .12em; color: #cc0000; }
   .foot span { display: block; margin-top: 5px; font-size: 11px; color: #8a8a8a; }
   .footlinks { margin-top: 9px; }
@@ -84,7 +84,7 @@
     section, .foot { break-inside: avoid; }
     /* everything compresses so one receipt lands on one A4 sheet */
     .mark { width: 32px; height: 32px; border-radius: 8px; }
-    .mark svg { width: 21px; height: 21px; }
+    .mark img { width: 21px; height: 21px; }
     .brand b { font-size: 15px; }
     .brand small { font-size: 10px; }
     .ord { padding: 9px 14px 2px; }
@@ -117,7 +117,7 @@ img { pointer-events: none; }
 <main class="sheet" id="sheet" hidden>
   <header class="band">
     <div class="brand">
-      <span class="mark"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M24 69V27l13 17.5L50 27v42" fill="none" stroke="#cc0000" stroke-width="6.4" stroke-linecap="square"/><path d="M74.3 35.7A16 16 0 1 0 80 48" fill="none" stroke="#cc0000" stroke-width="6.4"/><path d="M80 48H66" stroke="#cc0000" stroke-width="6.4"/></svg></span>
+      <span class="mark"><img src="assets/logo.svg?v=9" alt="MG SCRUB"></span>
       <div><b>MG SCRUB</b><small>الزي التمريضي · كلية التمريض</small></div>
     </div>
     <span class="tag">إيصال طلب</span>
@@ -182,7 +182,7 @@ img { pointer-events: none; }
   </section>
 
   <footer class="foot">
-    <div class="lock"><span class="mark"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M24 69V27l13 17.5L50 27v42" fill="none" stroke="#cc0000" stroke-width="6.4" stroke-linecap="square"/><path d="M74.3 35.7A16 16 0 1 0 80 48" fill="none" stroke="#cc0000" stroke-width="6.4"/><path d="M80 48H66" stroke="#cc0000" stroke-width="6.4"/></svg></span><b>MG SCRUB</b></div>
+    <div class="lock"><span class="mark"><img src="assets/logo.svg?v=9" alt="MG SCRUB"></span><b>MG SCRUB</b></div>
     <span>خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية</span>
     <div class="footlinks">
       <a href="terms">سياسة الاسترجاع</a>
@@ -195,7 +195,7 @@ img { pointer-events: none; }
   <button type="button" id="printBtn">طباعة / حفظ PDF</button>
   <a href="order" id="backLink">صفحة التتبع</a>
 </div>
-<script src="assets/qr.js?v=82dac7" defer></script>
+<script src="assets/qr.js?v=ef2bdb" defer></script>
 <script src="assets/receipt.js?v=61ea00" defer></script>
 <script src="assets/errors.js?v=9228ae" defer></script>
   <script src="assets/nocopy.js?v=41fbcf" defer></script>

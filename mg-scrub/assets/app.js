@@ -114,8 +114,8 @@ function applyPlan() {
   }
   const cnow = $('#checkoutNow');
   if (cnow) {
-    if (split) { cnow.hidden = false; cnow.innerHTML = `يتبقى عليك <b>${fmt(split.later)}</b> ج.م تُدفع عند الاستلام`; }
-    else cnow.hidden = true;
+    if (split && planOf() === 'half' && split.later > 0) { cnow.hidden = false; cnow.innerHTML = `يتبقى عليك <b>${fmt(split.later)}</b> ج.م تُدفع عند الاستلام`; }
+    else { cnow.hidden = true; cnow.innerHTML = ''; }
   }
 }
 $$('input[name="pay_plan"]').forEach((i) => i.addEventListener('change', () => renderPrice()));
@@ -405,7 +405,7 @@ const fillReview = () => {
   $('#rvPlan').textContent = p.pay_plan === 'half' ? 'ديبوزيت نصف المبلغ' : p.pay_plan === 'full' ? 'المبلغ كامل' : '—';
   $('#rvNow').textContent = split ? fmtN(split.now) : '—';
   const laterRow = $('#rvLaterRow');
-  if (laterRow) laterRow.hidden = false;
+  if (laterRow) laterRow.hidden = p.pay_plan !== 'half';
   $('#rvLater').textContent = split ? fmtN(split.later) : '—';
   $('#rvMethod').textContent = methodLabels[p.method] || '—';
   const rvK = $('#rvTransferK');
@@ -430,7 +430,21 @@ const openReview = () => {
   send.disabled = false;
   send.textContent = 'تأكيد وإرسال';
   const sheetEl = document.querySelector('.review__sheet');
-  if (sheetEl) sheetEl.focus();
+  const bodyEl = document.querySelector('.review__body');
+  /* the sheet keeps its scroll position between opens, and the verification widget
+     can scroll itself into view a moment after it appears: hold the sheet at the top
+     for the first moment so the total and the student's data are always in view,
+     and let go the instant the student touches the sheet. */
+  if (bodyEl) {
+    bodyEl.scrollTop = 0;
+    let guardUntil = Date.now() + 1600;
+    const release = () => { guardUntil = 0; };
+    ['pointerdown', 'touchstart', 'wheel'].forEach((ev) => document.addEventListener(ev, release, { once: true, passive: true }));
+    const pin = () => { if (Date.now() < guardUntil && bodyEl.scrollTop !== 0) bodyEl.scrollTop = 0; };
+    bodyEl.addEventListener('scroll', pin, { passive: true });
+    setTimeout(() => { guardUntil = 0; bodyEl.removeEventListener('scroll', pin); }, 1700);
+  }
+  if (sheetEl) { try { sheetEl.focus({ preventScroll: true }); } catch { sheetEl.focus(); } }
 };
 
 /* keep keyboard focus inside the dialog while it is open */
@@ -600,11 +614,12 @@ $('#saveQr').addEventListener('click', async () => {
 /* ---------- share the store ---------- */
 const shareBtn = $('#shareStore');
 if (shareBtn) {
-  const SHARE_TEXT = 'سكراب التمريض من MG SCRUB — المقاسات من S لـ 3XL والاستلام من الكلية. اطلب من هنا: https://ecu-lms-app.github.io/mg-scrub/';
+  const SHARE_URL = location.origin + '/';
+  const SHARE_TEXT = 'سكراب التمريض من MG SCRUB — المقاسات من S لـ 3XL والاستلام من الكلية. اطلب من هنا: ' + SHARE_URL;
   shareBtn.addEventListener('click', async () => {
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'MG SCRUB', text: SHARE_TEXT, url: 'https://ecu-lms-app.github.io/mg-scrub/' });
+        await navigator.share({ title: 'MG SCRUB', text: SHARE_TEXT, url: SHARE_URL });
         return;
       }
     } catch {}

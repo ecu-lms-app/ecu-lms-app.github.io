@@ -95,7 +95,6 @@ function render(data) {
   $('#dDelivery').textContent = delivered ? 'تم التسليم' : 'لم يُسلَّم بعد';
   $('#dItems').textContent = itemsText(o);
   $('#dSize').textContent = (o.items && o.items.length > 1) ? `${o.items.length} قطع` : o.size;
-  $('#dSize').textContent = o.size;
   $('#dSleeves').textContent = o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
   $('#dPrice').textContent = `${Number(o.price).toLocaleString('en-US')} ج.م`;
   const isCash = o.method === 'cash';
@@ -652,7 +651,6 @@ function checkStatus() {
     body: JSON.stringify(watchCreds),
   }).then((r) => {
     if (r.status === 404) {
-      if (watchCreds && watchCreds.no) dropMine(watchCreds.no);
       clearSaved();
       watchCreds = null;
       if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
