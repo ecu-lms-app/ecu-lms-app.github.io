@@ -16,7 +16,7 @@
       caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
     }
     if (hard) {
-      try { localStorage.setItem('mg_build', '2026-12-19 06:40'); } catch (e) {}
+      try { localStorage.setItem('mg_build', '2026-12-19 06:41'); } catch (e) {}
       var u = location.pathname + location.hash;
       if (!window.__resetDone) { window.__resetDone = 1; setTimeout(function () { location.replace(u); }, 250); }
     }
