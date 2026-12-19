@@ -358,8 +358,7 @@
         g.fillStyle = '#8a8a8a';
         g.font = font(500, 20);
         g.fillText('خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية', W / 2, fy + 80);
-        g.font = font(500, 18);
-        g.fillText(o.no + ' · ' + longDate(o.created_at), W / 2, fy + 106);
+        /* the order-number/date line was removed at the user's request; its space stays */
       }
       return y;
     }
