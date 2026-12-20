@@ -221,6 +221,21 @@ function releaseGate() {
   try { document.documentElement.classList.remove('auth-gate'); } catch {}
   const o = $('#authGate'); if (o) o.remove();
 }
+/* hide the panel again while the session is re-checked (returning from the background,
+   or after another tab signed out) */
+function raiseGate(msg) {
+  try { document.documentElement.classList.add('auth-gate'); } catch {}
+  if (!document.body) return;
+  let g = $('#authGate');
+  if (!g) {
+    g = document.createElement('div');
+    g.id = 'authGate';
+    g.setAttribute('role', 'status');
+    g.setAttribute('aria-live', 'polite');
+    document.body.appendChild(g);
+  }
+  g.textContent = msg || 'جارٍ التحقق من الجلسة…';
+}
 function tokenExpired(t) {
   const exp = Number(String(t || '').split('.')[0]) || 0;
   return !exp || exp <= Date.now();
@@ -252,9 +267,36 @@ function showDash() {
   if (a) a.hidden = true;
   if (d) d.hidden = false;
 }
+/* drop everything the panel has drawn, so nothing protected survives a logout,
+   a back button or a session end */
+function wipePanelState() {
+  try { orders = []; counters = {}; total = 0; offset = 0; } catch {}
+  ['#orders', '#deliveredList', '#errorsList', '#auditList', '#scanResult', '#findResult', '#sheet', '#sheetBody'].forEach((sel) => {
+    try { const el = $(sel); if (el) el.innerHTML = ''; } catch {}
+  });
+  try { const sw = $('#sheetWrap'); if (sw) sw.classList.remove('is-on'); } catch {}
+  try { if (typeof closeSheet === 'function') closeSheet(); } catch {}
+}
+/* ask the server to kill this exact token, so logging out is real and not just local */
+function revokeToken(t) {
+  if (!t) return;
+  try {
+    fetch(API + '/api/admin/logout', {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t, 'X-Device': DEVICE },
+      body: '{}',
+    }).catch(() => {});
+  } catch {}
+}
 function logout(silent) {
+  const dead = token;
   token = '';
   clearToken();
+  wipePanelState();
+  revokeToken(dead);
+  /* tell any other open tab of the panel to drop its session too */
+  try { localStorage.setItem('mg_admin_out', String(Date.now())); } catch {}
   /* sub-pages have no sign-in form of their own: go back to the panel entrance */
   if (!$('#dashView') && !$('#authView')) { location.replace('/admin'); return; }
   showAuth();
@@ -266,11 +308,7 @@ function showSessionEnded() {
   clearToken();
   token = '';
   /* drop anything the panel had loaded so a back button or a refresh cannot show it */
-  try { orders = []; counters = {}; total = 0; offset = 0; } catch {}
-  try { const o = $('#orders'); if (o) o.innerHTML = ''; } catch {}
-  try { const d = $('#deliveredList'); if (d) d.innerHTML = ''; } catch {}
-  try { const e = $('#errorsList'); if (e) e.innerHTML = ''; } catch {}
-  try { const u = $('#auditList'); if (u) u.innerHTML = ''; } catch {}
+  wipePanelState();
   releaseGate();
   if (location.pathname === '/admin' || location.pathname === '/admin.html') {
     showAuth();
@@ -1433,8 +1471,28 @@ if (token) {
    the session before anything protected is shown again */
 window.addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
-  try { document.documentElement.classList.add('auth-gate'); } catch {}
+  raiseGate();
   checkSession();
+});
+
+/* back from the background after a while (phone app switch, screen off): the session may have
+   ended server-side, so the panel is hidden again and re-checked before anything shows */
+let hiddenSince = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenSince = Date.now(); return; }
+  const away = hiddenSince ? Date.now() - hiddenSince : 0;
+  hiddenSince = 0;
+  if (away < 60000) return;
+  raiseGate();
+  checkSession();
+});
+
+/* signing out in one tab signs out the others: no tab keeps a live panel */
+window.addEventListener('storage', (e) => {
+  if (!e || e.key !== 'mg_admin_out') return;
+  if (!token && !readToken()) { showSessionEnded(); return; }
+  try { toast('تم تسجيل الخروج'); } catch {}
+  showSessionEnded();
 });
 
 /* ---------- scan & find ---------- */
@@ -1947,7 +2005,7 @@ async function refreshInboxCounts() {
 
 /* ---------- admin action log ---------- */
 const AUDIT_LABEL = {
-  login: 'دخول', login_failed: 'محاولة دخول فاشلة', logout_all: 'خروج من كل الأجهزة',
+  login: 'دخول', login_failed: 'محاولة دخول فاشلة', logout: 'خروج', logout_all: 'خروج من كل الأجهزة',
   status: 'تغيير حالة', deliver: 'تسجيل تسليم', undeliver: 'إلغاء تسليم',
   delete_order: 'حذف طلب', purge_image: 'حذف صورة تحويل', export_csv: 'تصدير ملف الطلبات',
   wipe: 'محو المتجر', backup: 'نسخة احتياطية', restore: 'استعادة نسخة'
@@ -1976,7 +2034,7 @@ const AUDIT_GROUP = {
   status: 'pay', deliver: 'deliver', undeliver: 'deliver',
   edit_order: 'edit', delete_order: 'delete', purge_image: 'delete',
   backup: 'backup', restore: 'backup', wipe: 'backup', export_csv: 'backup', logout_all: 'backup',
-  login: 'login', login_failed: 'login', logout_all: 'login',
+  login: 'login', login_failed: 'login', logout: 'login', logout_all: 'login',
 };
 const AUDIT_ICON = {
   pay: '<path d="M4 7h16v10H4z"/><path d="M8 12h8"/>',

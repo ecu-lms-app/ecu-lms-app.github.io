@@ -2753,7 +2753,28 @@ var Store = class {
             await s.put("meta:epoch", cur + 1);
             return Response.json({ ok: true, epoch: cur + 1 });
           }
-          return Response.json({ ok: true, epoch: cur });
+          // signing out kills every token issued to that device before the sign-out, not just
+          // the one in the browser's hand: checked here so this stays one call instead of two
+          let revoked = false;
+          const dev = S(args.dev);
+          const exp = Number(args.exp) || 0;
+          if (dev && exp) {
+            const list = (await s.get("meta:revoked")) || {};
+            const until = Number(list[dev]) || 0;
+            if (until >= exp) revoked = true;
+          }
+          return Response.json({ ok: true, epoch: cur, revoked });
+        }
+        case "revoke": {
+          const dev = S(args.dev);
+          const exp = Number(args.exp) || 0;
+          if (!dev || !exp) return Response.json({ ok: false });
+          const list = (await s.get("meta:revoked")) || {};
+          const now = Date.now();
+          for (const k of Object.keys(list)) if (!(Number(list[k]) > now)) delete list[k];
+          list[dev] = Math.max(Number(list[dev]) || 0, exp);
+          await s.put("meta:revoked", list);
+          return Response.json({ ok: true, devices: Object.keys(list).length });
         }
         case "metric": {
           const k = "m:" + String(args.day) + ":" + String(args.event);
@@ -2927,8 +2948,9 @@ var checkToken = /* @__PURE__ */ __name(async (env, header, device) => {
   const dev = S(device).slice(0, 40) || "admin";
   const want = await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + (ep || 0) + "|" + dev);
   if (!safeEqual(sig, want)) return false;
-  const epoch = (await doCall(env, "epoch", {})).epoch || 0;
-  return Number(ep || 0) === Number(epoch);
+  const st = await doCall(env, "epoch", { dev, exp: Number(exp) });
+  if (st && st.revoked) return false;
+  return Number(ep || 0) === Number(st ? st.epoch || 0 : 0);
 }, "checkToken");
 var verifySig = /* @__PURE__ */ __name(async (env, order) => {
   if (order.vkey) return (await hmac(env.QR_SECRET || env.SIGN_SECRET, "verify|" + order.no + "|" + order.vkey)).slice(0, 32);
@@ -3850,6 +3872,15 @@ var src_default = {
           const limit = Math.min(300, Math.max(1, Number(url.searchParams.get("limit")) || 100));
           const out = await doCall(env, "auditList", { limit });
           return json({ ok: true, entries: out.entries || [], total: out.total || 0 }, 200, origin);
+        }
+        if (path === "/api/admin/logout" && method === "POST") {
+          // signing out kills this exact token server-side, not just in the browser
+          const cur = S(request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+          const cexp = Number(String(cur).split(".")[0]) || 0;
+          const cdev = S(request.headers.get("X-Device")).slice(0, 40) || "admin";
+          try { await doCall(env, "revoke", { dev: cdev, exp: cexp }); } catch {}
+          await audit("logout");
+          return json({ ok: true }, 200, origin);
         }
         if (path === "/api/admin/logout-all" && method === "POST") {
           const out = await doCall(env, "epoch", { bump: true });
