@@ -293,6 +293,7 @@ function logout(silent) {
   const dead = token;
   token = '';
   clearToken();
+  try { sessionStorage.removeItem('mg_verified_at'); } catch {}
   wipePanelState();
   revokeToken(dead);
   /* tell any other open tab of the panel to drop its session too */
@@ -306,6 +307,7 @@ function logout(silent) {
 /* no session: go straight to the sign-in form, never a half-empty page */
 function showSessionEnded() {
   clearToken();
+  try { sessionStorage.removeItem('mg_verified_at'); } catch {}
   token = '';
   /* drop anything the panel had loaded so a back button or a refresh cannot show it */
   wipePanelState();
@@ -341,6 +343,9 @@ on('#loginForm', 'submit', async (e) => {
     }
     token = data.token;
     saveToken(token);
+    /* a password just accepted by the server counts as a verified session: the first list the
+       admin opens must not show the check splash again */
+    try { sessionStorage.setItem('mg_verified_at', String(Date.now())); } catch {}
     try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
     const pwEl = $('#password'); if (pwEl) pwEl.value = '';
     showDash();
@@ -1601,6 +1606,8 @@ carryToken();
 /* keep the splash up until the session is checked, so the panel never appears and then bounces to sign-in */
 function startSession(st) {
   if (st === 'auth') { reportAuthFail(); showSessionEnded(); return; }
+  /* the next panel page may skip the splash: this session was just confirmed by the server */
+  if (st === 'ok') { try { sessionStorage.setItem('mg_verified_at', String(Date.now())); } catch {} }
   /* a network problem is not a session: never render the panel on a guess */
   if (st !== 'ok') { showCheckFailed(); return; }
   showDash();

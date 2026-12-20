@@ -3,7 +3,19 @@
 (function () {
   /* hide the panel until the server confirms the session: nothing protected is drawn from
      local state, and a slow or failed check can never reveal it */
+  /* moving between panel pages is not a cold open: if this session was verified moments ago
+     the page paints its own (still empty) shell and admin.js checks the session in the
+     background, so no data is ever drawn from a session the server has not confirmed */
+  var fresh = false;
   try {
+    var at = Number(sessionStorage.getItem('mg_verified_at') || 0);
+    var tok = localStorage.getItem('mg_admin_token') || sessionStorage.getItem('mg_admin_token') || '';
+    try { if (!tok) { var cm = document.cookie.match(/(?:^|;\s*)mg_t=([^;]+)/); tok = cm ? decodeURIComponent(cm[1]) : ''; } } catch (e2) {}
+    if (!tok) { var hm = (location.hash || '').match(/[#&]t=([^&]+)/); tok = hm ? decodeURIComponent(hm[1]) : ''; }
+    fresh = !!tok && at > 0 && (Date.now() - at) < 120000;
+  } catch (e) {}
+  /* only the gate is skipped: the stale-cache cleanup below always runs */
+  if (!fresh) try {
     document.documentElement.classList.add('auth-gate');
     var gate = document.createElement('div');
     gate.id = 'authGate';
