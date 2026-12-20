@@ -1109,41 +1109,93 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet
 let sheetSeq = 0;
 /* ---------- printable receipt straight from the panel ---------- */
 const PRINT_STATUS = { pending: 'جاري المراجعة', paid: 'تم التأكد من الدفع', unpaid: 'لم يتم استلام النقود', ready: 'جاهز للاستلام' };
-function printReceipt(o) {
+const PRINT_LOGO = '<svg viewBox="0 0 96 96" width="34" height="34" aria-hidden="true"><rect x="2.6" y="2.6" width="90.8" height="90.8" rx="19" fill="#fff"/><rect x="4.4" y="4.4" width="87.2" height="87.2" rx="17.4" fill="none" stroke="#cc0000" stroke-width="3.6"/><path d="M24 69V27l13 17.5L50 27v42" fill="none" stroke="#cc0000" stroke-width="6.4" stroke-linecap="square"/><path d="M74.3 35.7 A16.0 16.0 0 1 0 80.0 48.0" fill="none" stroke="#cc0000" stroke-width="6.4" stroke-linecap="square"/><path d="M80 48v21" fill="none" stroke="#cc0000" stroke-width="6.4" stroke-linecap="square"/></svg>';
+let qrLibPromise = null;
+function loadQrLib() {
+  if (window.MGQr) return Promise.resolve(window.MGQr);
+  if (qrLibPromise) return qrLibPromise;
+  qrLibPromise = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = '/assets/qr.js';
+    sc.onload = () => res(window.MGQr);
+    sc.onerror = () => rej(new Error('qr'));
+    document.head.appendChild(sc);
+  });
+  return qrLibPromise;
+}
+/* prints the receipt alone: nothing from the panel, one sheet, A4 or an 80mm roll */
+async function printReceipt(o, mode) {
+  const thermal = mode === '80';
   let area = document.getElementById('printArea');
   if (!area) {
     area = document.createElement('div');
     area.id = 'printArea';
     document.body.appendChild(area);
   }
-  const row = (k, v) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`;
+  const row = (k, v, cls) => `<tr${cls ? ' class="' + cls + '"' : ''}><th>${esc(k)}</th><td>${v}</td></tr>`;
   const pieces = (o.items && o.items.length) ? o.items : [{ size: o.size, sleeves: o.sleeves, labcoat: o.labcoat }];
   const piecesTxt = pieces.map((it) => `${esc(it.size)} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`).join('<br>');
-  const paidNow = o.pay_plan === 'half' ? Number(o.paid_now || 0) : Number(o.price || 0);
-  const later = o.pay_plan === 'half' ? Number(o.due_later || 0) : 0;
+  /* money is only "paid" once the admin confirmed it: a pending order prints 0 */
+  const settled = o.status === 'paid' || o.status === 'ready';
+  const paidNow = settled ? (o.pay_plan === 'half' ? Number(o.paid_now || 0) : Number(o.price || 0)) : 0;
+  const later = settled && o.pay_plan === 'half' ? Number(o.due_later || 0) : (o.pay_plan === 'half' ? Number(o.due_later || 0) : 0);
+  const money = (n) => Number(n || 0).toLocaleString('en-US') + ' ج.م';
+  const st = PRINT_STATUS[o.status] || o.status;
+  const paid = o.status === 'paid' || o.status === 'ready';
   area.innerHTML = `
-    <div class="pr">
+    <div class="pr${thermal ? ' pr--thermal' : ''}">
       <div class="pr__head">
-        <img src="/assets/logo.svg" alt="">
-        <div class="pr__brand"><b>MG SCRUB</b><span>خدمة طلابية مستقلة · كلية التمريض · الجامعة المصرية الصينية</span></div>
+        <span class="pr__logo">${PRINT_LOGO}</span>
+        <span class="pr__brand"><b>MG SCRUB</b><i>الزي التمريضي · كلية التمريض · الجامعة المصرية الصينية</i></span>
+        <span class="pr__kind">إيصال طلب</span>
       </div>
-      <h1>إيصال طلب</h1>
-      <p class="pr__no mono" dir="ltr">${esc(o.no)}</p>
-      <table>
-        ${row('الطالب', esc(o.name))}
-        ${row('الكود الجامعي', `<span class="mono" dir="ltr">${esc(o.code)}</span>`)}
-        ${row('الهاتف', `<span class="mono" dir="ltr">${esc(o.phone)}</span>`)}
-        ${row('الفرقة', esc({ 1: 'الأولى', 2: 'الثانية' }[o.year] || o.year))}
-        ${row('القطع', piecesTxt)}
-        ${row('الإجمالي', Number(o.price || 0).toLocaleString('en-US') + ' ج.م')}
-        ${row('السداد', o.pay_plan === 'half' ? `ديبوزيت · دُفع ${paidNow.toLocaleString('en-US')} ج.م · الباقي ${later.toLocaleString('en-US')} ج.م عند الاستلام` : 'المبلغ كامل')}
-        ${row('طريقة الدفع', o.method === 'cash' ? 'نقدي عند الاستلام' : (o.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي'))}
-        ${row('حالة الطلب', esc(PRINT_STATUS[o.status] || o.status))}
+      <div class="pr__id">
+        <div><small>رقم الطلب</small><b class="mono" dir="ltr">${esc(o.no)}</b></div>
+        <span class="pr__pill ${paid ? 'is-paid' : o.status === 'unpaid' ? 'is-unpaid' : 'is-pending'}">${esc(st)}</span>
+      </div>
+      <div class="pr__body">
+        <div class="pr__qrbox"><div class="pr__qrimg"></div><small>رمز التحقق من الطلب</small></div>
+        <table>
+          ${row('الطالب', esc(o.name))}
+          ${row('الكود الجامعي', `<span class="mono" dir="ltr">${esc(o.code)}</span>`)}
+          ${row('الهاتف', `<span class="mono" dir="ltr">${esc(o.phone)}</span>`)}
+          ${row('الفرقة', esc({ 1: 'الأولى', 2: 'الثانية' }[o.year] || o.year))}
+          ${row('القطع', piecesTxt)}
+        </table>
+      </div>
+      <table class="pr__money">
+        ${row('الإجمالي', money(o.price))}
+        ${row('السداد', o.pay_plan === 'half' ? 'ديبوزيت نصف المبلغ' : 'المبلغ كامل')}
+        ${row('المدفوع', money(paidNow))}
+        ${o.pay_plan === 'half' ? row('الباقي عند الاستلام', money(later)) : ''}
+        ${row('طريقة الدفع', o.method === 'cash' ? 'نقدي عند الاستلام' : (o.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي') + (o.transfer ? ' · من ' + esc(o.transfer) : ''))}
+        ${row('الرقم المرجعي', `<span class="mono" dir="ltr">${esc(o.ref || '—')}</span>`)}
+      </table>
+      <table class="pr__dates">
         ${row('تاريخ الإرسال', esc(fmt(o.created_at)))}
+        ${o.paid_at ? row('تاريخ تأكيد الدفع', esc(fmt(o.paid_at))) : ''}
         ${o.delivered_at ? row('تاريخ التسليم', esc(fmt(o.delivered_at))) : ''}
       </table>
-      <p class="pr__foot">هذا الإيصال صادر من لوحة إدارة المتجر. سياسة الاسترجاع متاحة على mgscrub-ecu.pages.dev/terms</p>
+      <p class="pr__verify">للتحقق من صحة الإيصال: <span class="mono" dir="ltr">${esc(o.verify_url || '')}</span></p>
+      <p class="pr__foot">هذا الإيصال صادر من إدارة متجر MG SCRUB · سياسة الاسترجاع على mgscrub-ecu.pages.dev/terms · طُبع ${esc(fmt(new Date().toISOString()))}</p>
     </div>`;
+  /* the QR is drawn locally: the print job must not wait on the network */
+  if (o.qr) {
+    try {
+      const Q = await loadQrLib();
+      const cv = Q.canvas(o.qr, thermal ? 640 : 900);
+      cv.className = 'pr__qr';
+      const box = area.querySelector('.pr__qrimg');
+      if (box) box.appendChild(cv);
+    } catch {}
+  }
+  let rule = document.getElementById('prPageRule');
+  if (!rule) {
+    rule = document.createElement('style');
+    rule.id = 'prPageRule';
+    document.head.appendChild(rule);
+  }
+  rule.textContent = thermal ? '@page{size:80mm 240mm;margin:3mm}' : '@page{size:A4;margin:12mm}';
   const done = () => {
     document.body.classList.remove('is-printing-receipt');
     try { window.removeEventListener('afterprint', done); } catch {}
@@ -1153,6 +1205,24 @@ function printReceipt(o) {
   setTimeout(done, 60000);
   try { window.print(); } catch { done(); toast('تعذّرت الطباعة على هذا الجهاز'); }
 }
+
+/* ---------- order sheet actions ---------- */
+const ACT_ICON = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  ready: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7.5 4.2v8.6L12 20.5 4.5 16.3V7.7z"/><path d="M8.6 11.9l2.5 2.5 4.4-4.4"/></svg>',
+  hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l4-4 3 3 3-3 3 3 3-3"/><path d="M3.5 17.5h17"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v5"/><path d="M12 16.3v.1"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5h9a5 5 0 0 1 0 10h-2"/><path d="M9 7l-4.5 4.5L9 16"/></svg>',
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4.5h10V9"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14.5h10V20H7z"/></svg>',
+  receipt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12.5h6"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 6l16 12"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.8 7l.9 12.5h8.6L17.2 7"/></svg>',
+};
+const actRow = (id, icon, label, cls, disabled, hint) =>
+  `<button class="act${cls ? ' act--' + cls : ''}" id="${id}" type="button"${disabled ? ' disabled' : ''}>` +
+  `<span class="act__ico">${ACT_ICON[icon] || ''}</span>` +
+  `<span class="act__t">${label}${hint ? `<small>${hint}</small>` : ''}</span>` +
+  '</button>';
 
 async function openSheet(no) {
   if (!sheet || !sheetWrap) return;
@@ -1164,7 +1234,12 @@ async function openSheet(no) {
     const data = await api('/api/admin/orders/' + encodeURIComponent(no));
     if (seq !== sheetSeq) return;
     const o = data.order;
+    o.verify_url = data.verify_url || '';
+    o.qr = data.qr || null;
     const paid = o.status === 'paid';
+    /* exactly one obvious next step: confirm the money, then hand the scrubs over */
+    const goPaid = o.status === 'pending' || o.status === 'unpaid';
+    const goDeliver = !o.delivered_at && !goPaid;
     const prev = o.previous_images || [];
     sheet.innerHTML = `
       <div class="sheet__bar"></div>
@@ -1213,28 +1288,37 @@ async function openSheet(no) {
             </div>`).join('')
           : '<div class="log__row"><span class="log__ico">•</span><span class="log__what">لا يوجد سجل مسجَّل لهذا الطلب قبل تفعيل السجل</span></div>'}
       </div>
-      <div class="sheet__actions">
-        <button class="btn" id="setPaid"${paid ? ' disabled' : ''}>تأكيد استلام الدفع</button>
-        <button class="btn btn--danger" id="setUnpaid"${o.status === 'unpaid' ? ' disabled' : ''}>لم يتم استلام النقود</button>
-        ${o.status === 'paid' ? '<button class="btn" id="setReady">جاهز للاستلام</button>' : ''}
-        ${o.status && o.status !== 'pending' ? '<button class="btn btn--ghost" id="setPending">إرجاع إلى جاري المراجعة</button>' : ''}
-        ${o.delivered_at
-          ? '<button class="btn btn--ghost" id="toggleDeliver">إلغاء تسجيل التسليم</button>'
-          : '<button class="btn btn--ghost" id="toggleDeliver">تم التسليم</button>'}
-        <button class="btn btn--ghost" id="printReceipt">طباعة الإيصال</button>
-        <button class="btn btn--ghost" id="purgeImg"${o.image ? '' : ' disabled'}>حذف صورة التحويل</button>
-        <button class="btn btn--danger" id="deleteOrder">حذف الطلب</button>
+      <div class="acts">
+        <div class="acts__main">
+          ${goPaid ? actRow('setPaid', 'check', 'تأكيد استلام الدفع', 'go', false, 'يظهر للطالب إن الدفع تم') : ''}
+          ${o.status === 'paid' ? actRow('setReady', 'ready', 'جاهز للاستلام', '', false, 'يبلغ الطالب إن الزي جاهز') : ''}
+          ${!o.delivered_at ? actRow('toggleDeliver', 'hand', 'تسجيل التسليم', goDeliver ? 'go' : '', false, 'محتاج كود التسليم من الطالب') : ''}
+          ${actRow('setUnpaid', 'alert', 'لم يتم استلام النقود', '', o.status === 'unpaid')}
+          ${o.status && o.status !== 'pending' ? actRow('setPending', 'undo', 'إرجاع إلى جاري المراجعة') : ''}
+          ${o.delivered_at ? actRow('toggleDeliver', 'undo', 'إلغاء تسجيل التسليم') : ''}
+        </div>
+        <div class="acts__print">
+          ${actRow('printReceipt', 'print', 'طباعة A4')}
+          ${actRow('printThermal', 'receipt', 'حراري 80مم')}
+        </div>
+        <div class="acts__danger">
+          <b class="acts__danger-t">خيارات مفيش رجوع فيها</b>
+          ${actRow('purgeImg', 'image', 'حذف صورة التحويل', 'danger', !o.image)}
+          ${actRow('deleteOrder', 'trash', 'حذف الطلب', 'danger')}
+        </div>
       </div>
       <p class="sheet__time">${paid ? 'تم التأكيد · ' + fmt(o.paid_at) : 'أُرسل · ' + fmt(o.created_at)}</p>
     `;
     $('#closeSheet').addEventListener('click', closeSheet);
     const bPrint = $('#printReceipt');
-    if (bPrint) bPrint.addEventListener('click', () => printReceipt(o));
+    if (bPrint) bPrint.addEventListener('click', () => printReceipt(o, 'a4'));
+    const bThermal = $('#printThermal');
+    if (bThermal) bThermal.addEventListener('click', () => printReceipt(o, '80'));
     let statusBusy = false;
     const setStatus = async (status, okMsg) => {
       if (statusBusy) return;
       statusBusy = true;
-      const btns = [...document.querySelectorAll('.sheet__actions .btn')];
+      const btns = [...document.querySelectorAll('.acts .act')];
       const wasDisabled = new Map(btns.map((b) => [b, b.disabled]));
       btns.forEach((b) => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
       try {

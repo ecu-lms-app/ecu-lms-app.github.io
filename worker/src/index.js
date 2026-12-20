@@ -4058,7 +4058,11 @@ var src_default = {
           if (!m[2] && method === "GET") {
             const got = await doCall(env, "adminGet", { no });
             if (!got.ok) return json({ ok: false, error: "not_found" }, 404, origin);
-            return json({ ok: true, order: stripCode(got.order) }, 200, origin);
+            // the printed receipt carries the same verification QR the student sees;
+            // the delivery code still never leaves the server for an admin surface
+            const sig = await verifySig(env, got.order);
+            const vurl = `${WORKER_URL}/v/${no}.${sig}`;
+            return json({ ok: true, order: stripCode(got.order), verify_url: vurl, qr: qrData(vurl) }, 200, origin);
           }
           if (!m[2] && method === "DELETE") {
             const out = await doCall(env, "delete", { no, by: device });

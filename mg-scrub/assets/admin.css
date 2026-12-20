@@ -381,7 +381,7 @@ body:has(#authView:not([hidden])) .auth__card .field { margin-top: 0; }
 .sheet__acts { display: flex; gap: 8px; margin-top: 12px; }
 .sheet__acts .btn { flex: 1 1 auto; }
 @media print {
-  body * { visibility: hidden !important; }
+  body:not(.is-printing-receipt) * { visibility: hidden !important; }
   #sheet, #sheet * { visibility: visible !important; }
   #sheetWrap { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; }
   #sheet { position: static !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
@@ -488,22 +488,60 @@ body:has(#authView:not([hidden])) .auth__card .field { margin-top: 0; }
 /* ---------- printable receipt ---------- */
 #printArea { display: none; }
 @media print {
+  html, body { background: #fff !important; }
   body.is-printing-receipt > *:not(#printArea) { display: none !important; }
   body.is-printing-receipt #printArea { display: block !important; }
-  body.is-printing-receipt #printArea, body.is-printing-receipt #printArea * { visibility: visible !important; }
-  #printArea .pr { color: #111; font-family: inherit; padding: 6mm 2mm; }
-  #printArea .pr__head { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #cc0000; padding-bottom: 8px; }
-  #printArea .pr__head img { width: 42px; height: 42px; }
-  #printArea .pr__brand { display: grid; gap: 2px; }
-  #printArea .pr__brand b { font-size: 17px; letter-spacing: .12em; color: #cc0000; }
-  #printArea .pr__brand span { font-size: 10.5px; color: #555; }
-  #printArea h1 { font-size: 16px; margin: 12px 0 2px; }
-  #printArea .pr__no { font-size: 14px; font-weight: 800; letter-spacing: .06em; margin: 0 0 10px; }
-  #printArea table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  #printArea th, #printArea td { border: 1px solid #d8d8d8; padding: 6px 8px; text-align: start; vertical-align: top; }
-  #printArea th { width: 32%; background: #faf7f4; font-weight: 700; }
-  #printArea .pr__foot { margin-top: 12px; font-size: 10px; color: #666; }
-  @page { size: A4; margin: 12mm; }
+  #printArea, #printArea * { visibility: visible !important;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  #printArea .pr { color: #111; font-size: 12px; line-height: 1.5; break-inside: avoid; }
+  #printArea .pr__head { display: flex; align-items: center; gap: 10px;
+    border-bottom: 3px solid #cc0000; padding-bottom: 9px; }
+  #printArea .pr__logo { display: inline-flex; flex: 0 0 auto; }
+  #printArea .pr__brand { display: grid; gap: 1px; }
+  #printArea .pr__brand b { font-size: 16px; letter-spacing: .1em; color: #cc0000; }
+  #printArea .pr__brand i { font-style: normal; font-size: 9.5px; color: #666; }
+  #printArea .pr__kind { margin-inline-start: auto; font-size: 12px; font-weight: 800; color: #111; }
+
+  #printArea .pr__id { display: flex; align-items: center; gap: 10px; padding: 12px 0 6px; }
+  #printArea .pr__id small { display: block; font-size: 9.5px; color: #777; }
+  #printArea .pr__id b { display: block; font-size: 20px; font-weight: 800; letter-spacing: .02em; }
+  #printArea .pr__pill { margin-inline-start: auto; font-size: 10.5px; font-weight: 800;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  #printArea .pr__pill.is-paid { color: #1c6b4a; background: #eaf6ef; }
+  #printArea .pr__pill.is-pending { color: #b4560b; background: #fff4e6; }
+  #printArea .pr__pill.is-unpaid { color: #b3261e; background: #fdecec; }
+
+  #printArea .pr__body { display: grid; grid-template-columns: 34mm minmax(0, 1fr); gap: 10px; align-items: start; }
+  #printArea .pr__qrbox { text-align: center; width: 34mm; }
+  #printArea .pr__qrbox .pr__qr { width: 34mm !important; height: auto !important; display: block; }
+  #printArea .pr__body table { min-width: 0; }
+  #printArea .pr__qrbox small { display: block; margin-top: 4px; font-size: 8.5px; color: #777; }
+
+  #printArea table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  #printArea th, #printArea td { border: 1px solid #dcdcdc; padding: 5px 7px; text-align: start; vertical-align: top; }
+  #printArea th { width: 34%; background: #faf7f4; font-weight: 700; color: #333; }
+  #printArea .pr__money, #printArea .pr__dates { margin-top: 8px; }
+  #printArea .pr__verify { margin: 8px 0 0; font-size: 8.5px; color: #666; word-break: break-all; }
+  #printArea .pr__verify .mono { direction: ltr; unicode-bidi: embed; }
+  #printArea .pr__foot { margin: 6px 0 0; font-size: 8.5px; color: #777;
+    border-top: 1px solid #eee; padding-top: 6px; }
+
+  /* 80mm roll: one column, nothing wider than the paper */
+  #printArea .pr--thermal { font-size: 10.5px; }
+  #printArea .pr--thermal .pr__head { gap: 7px; padding-bottom: 6px; }
+  #printArea .pr--thermal .pr__brand b { font-size: 13px; }
+  #printArea .pr--thermal .pr__brand i { font-size: 8px; }
+  #printArea .pr--thermal .pr__kind { font-size: 9px; white-space: nowrap; }
+  #printArea .pr--thermal .pr__id { padding: 8px 0 4px; }
+  #printArea .pr--thermal .pr__id b { font-size: 16px; }
+  #printArea .pr--thermal .pr__body { grid-template-columns: 1fr; gap: 6px; }
+  #printArea .pr--thermal .pr__qrbox { margin: 0 auto 4px; width: 40mm; }
+  #printArea .pr--thermal .pr__qrbox .pr__qr { width: 40mm !important; }
+  #printArea .pr--thermal th, #printArea .pr--thermal td { padding: 3px 5px; font-size: 9.5px; }
+  #printArea .pr--thermal th { width: 40%; }
+  #printArea .pr--thermal .pr__money, #printArea .pr--thermal .pr__dates { margin-top: 5px; }
+  #printArea .pr--thermal .pr__verify, #printArea .pr--thermal .pr__foot { font-size: 8px; }
 }
 
 /* ---------- delivery code field: label + inline error, and a toast that stays on top ---------- */
@@ -542,3 +580,30 @@ body:has(#authView:not([hidden])) .auth__card .field { margin-top: 0; }
   position: fixed; inset-inline: 0; top: 40vh; text-align: center; z-index: 90;
   font-size: 13px; font-weight: 700; color: #6b6b6b;
 }
+
+
+/* ---------- order sheet: the action list ---------- */
+.acts { display: grid; gap: 14px; margin: 16px 0 6px; }
+.acts__main { display: grid; gap: 8px; }
+.act { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; text-align: start;
+  border: 1px solid var(--line-2); border-radius: 14px; background: #fff; font-family: inherit;
+  font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.act:active { background: #fdf6f6; }
+.act:disabled { opacity: .45; cursor: default; }
+.act__ico { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center;
+  justify-content: center; background: #f6f3f1; color: var(--red); flex: 0 0 auto; }
+.act__ico svg { width: 18px; height: 18px; }
+.act__t { display: grid; gap: 2px; line-height: 1.25; min-width: 0; }
+.act__t small { font-size: 11px; font-weight: 500; color: var(--muted); }
+.act--go { background: var(--red); border-color: var(--red); color: #fff; }
+.act--go .act__ico { background: rgba(255,255,255,.18); color: #fff; }
+.act--go .act__t small { color: rgba(255,255,255,.88); }
+.act--go:active { background: #a80000; }
+.acts__print { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acts__print .act { padding: 10px 8px; font-size: 12px; justify-content: center; gap: 6px; white-space: nowrap; }
+.acts__print .act__t { display: block; }
+.acts__print .act__ico { width: 26px; height: 26px; border-radius: 9px; }
+.acts__danger { display: grid; gap: 8px; padding: 12px; border: 1px solid #f0d6d6; border-radius: 14px; background: #fdf8f8; }
+.acts__danger-t { font-size: 11px; font-weight: 800; color: #a33; }
+.acts__danger .act { border-color: #f1dede; color: #a01a1a; }
+.acts__danger .act .act__ico { background: #fdecec; color: #b3261e; }
