@@ -3967,7 +3967,7 @@ var src_default = {
           if (!subs.length) return json({ ok: false, error: "no_devices" }, 409, origin);
           const results = [];
           for (const sub of subs) {
-            results.push(await pushSend(env, sub, { title: "MG SCRUB", body: "الإشعارات شغالة على هذا الجهاز", url: "/admin/orders", tag: "mg-test" }));
+            results.push(await pushSend(env, sub, { title: "MG SCRUB", body: "الإشعارات شغالة على هذا الجهاز", url: "/admin/orders", tag: "mg-test", icon: PUSH_ICON, badge: PUSH_BADGE }));
           }
           const sent = results.filter((r) => r && r.ok).length;
           return json({ ok: sent > 0, devices: subs.length, sent, results }, 200, origin);
@@ -4394,12 +4394,15 @@ async function pushSend(env, sub, payload) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
 }
+var PUSH_ICON = SITE_URL + "/assets/icon-512.png";
+var PUSH_BADGE = SITE_URL + "/assets/badge-96.png";
 async function pushAll(env, ctx, payload) {
   try {
     const out = await doCall(env, "pushList", {});
     const subs = (out && out.subs) || [];
     if (!subs.length) return;
-    const results = await Promise.all(subs.map((sub) => pushSend(env, sub, payload)));
+    const body = Object.assign({ icon: PUSH_ICON, badge: PUSH_BADGE }, payload);
+    const results = await Promise.all(subs.map((sub) => pushSend(env, sub, body)));
     /* a push service that answers 404/410 means the device is gone: drop it */
     for (let i = 0; i < subs.length; i++) {
       if (results[i] && (results[i].status === 404 || results[i].status === 410)) {

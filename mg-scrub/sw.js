@@ -1,6 +1,6 @@
 /* MG SCRUB service worker — keeps the app shell so the site opens from the home screen,
    always tries the network first so a deploy is never masked by a stale cache. */
-const CACHE = 'mg-scrub-v10-2026-12-20b';
+const CACHE = 'mg-scrub-v11-2026-12-21';
 const CACHE_MAX = 40;
 const CACHEABLE = /\.(css|js|svg|png|jpg|jpeg|webp|woff2|webmanifest)$/;
 const SHELL = [
@@ -66,10 +66,15 @@ self.addEventListener('push', (e) => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch { data = { body: (e.data && e.data.text()) || '' }; }
   const title = data.title || 'MG SCRUB';
+  /* absolute URLs: Android resolves a relative icon against the worker's own scope, and a
+     wrong resolution shows the notification with no logo at all */
+  const base = self.registration.scope || 'https://mgscrub-ecu.pages.dev/';
   const opts = {
     body: data.body || 'وصل طلب جديد',
-    icon: './assets/icon-192.png',
-    badge: './assets/icon-192.png',
+    icon: data.icon || (base + 'assets/icon-512.png'),
+    /* the small status-bar icon is masked to a silhouette: it has to be a white glyph on
+       transparent, never the coloured logo */
+    badge: data.badge || (base + 'assets/badge-96.png'),
     tag: data.tag || 'mg-order',
     dir: 'rtl',
     lang: 'ar',
