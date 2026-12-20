@@ -78,7 +78,7 @@ async function checkService() {
     const r = await fetch(API + '/api/orders/lookup', {
       method: 'POST', signal: c.signal, cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ no: 'SC-0000-0000', ref: 'AAAAAAAAAA', code: '000000000' }),
+      body: JSON.stringify({ probe: true }),
     });
     clearTimeout(t);
     const d = await r.json().catch(() => ({}));
@@ -664,6 +664,7 @@ $('#editForm').addEventListener('submit', async (ev) => {
     method: methodV,
     phone: $('#ePhone').value.trim(),
     transfer: methodV === 'cash' ? '' : $('#eTransfer').value.trim(),
+    pay_plan: (lastOrder && lastOrder.pay_plan) || 'full',
   };
   if (editImage) payload.image = editImage;
 
@@ -707,8 +708,11 @@ if (findBtn) {
   $('#findBtn').addEventListener('click', async () => {
     const phone = $('#findPhone').value.trim().replace(/[\s-]/g, '');
     const code = $('#findCode').value.trim().replace(/[\s-]/g, '');
+    const nameEl = $('#findName');
+    const name = nameEl ? nameEl.value.trim() : '';
     if (!/^01\d{9}$/.test(phone)) return toast('رقم الموبايل يجب أن يكون 11 رقمًا ويبدأ بـ 01');
     if (!code) return toast('أدخل الكود الجامعي');
+    if (name.length < 2) { toast('اكتب اسمك كما هو في الكلية'); if (nameEl) nameEl.focus(); return; }
     const btn = $('#findBtn');
     btn.disabled = true;
     btn.setAttribute('aria-busy', 'true');
@@ -718,7 +722,7 @@ if (findBtn) {
       const res = await fetch(API + '/api/orders/find', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone, code }),
+        body: JSON.stringify({ phone, code, name }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok || !data.orders || !data.orders.length) {

@@ -304,8 +304,12 @@
 /* scanner page: quick search block */
 .sbox { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-top: 12px; display: grid; gap: 10px; }
 .sbox__t { font-size: 14.5px; font-weight: 800; }
-.tabs--4 { grid-template-columns: repeat(4, 1fr); margin-bottom: 0; }
-.tabs--4 .tab { font-size: 11.5px; min-height: 42px; padding: 0 4px; }
+.pwform { display: grid; gap: 10px; padding: 14px 15px; border: 1px solid var(--line, #ececec); border-radius: 16px; background: #fff; margin: 8px 0 4px; }
+.pwform[hidden] { display: none; }
+.pwform .btn { width: 100%; }
+.tabs--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; }
+.tabs--4 .tab { font-size: 11px; min-height: 42px; padding: 0 3px; white-space: nowrap; letter-spacing: -0.2px; }
+@media (max-width: 359px) { .tabs--4 .tab { font-size: 10.5px; padding: 0 2px; } }
 .sbox .search { margin: 0; }
 .sbox__res { margin-top: 2px; }
 

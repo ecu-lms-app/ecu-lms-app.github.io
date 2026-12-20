@@ -429,6 +429,7 @@ async function load(reset = true) {
   setPageTitle();
   refreshToken();
   const box = $('#orders');
+  if (!box) return;
   if (reset) {
     offset = 0;
     orders = [];
@@ -463,6 +464,17 @@ async function load(reset = true) {
     if (String(err && err.message) === 'unauthorized') return;
     box.innerHTML = '<div class="empty">تعذّر تحميل الطلبات</div>';
   }
+}
+
+/* whichever list this page shows, redraw that one */
+async function reloadCurrent() {
+  try {
+    if ($('#orders')) await load(true);
+    else if ($('#deliveredList')) await loadDelivered();
+    else if ($('#errorsList')) await loadErrors();
+    else if ($('#auditList')) await loadAudit();
+    else loadCounters();
+  } catch {}
 }
 
 async function loadStats() {
@@ -824,6 +836,49 @@ if (pushBtn) {
   } catch { txt = raw; }
   el.textContent = txt && txt !== 'Invalid Date' ? 'آخر تحديث للوحة: ' + txt : 'آخر تحديث للوحة: —';
 })();
+
+/* rotate the panel password: the current one is verified server-side, the new one is
+   hashed there, and every other open session is dropped */
+const pwForm = $('#pwForm');
+if (pwForm) {
+  const pwOpen = $('#pwOpen');
+  if (pwOpen) pwOpen.addEventListener('click', () => {
+    pwForm.hidden = !pwForm.hidden;
+    if (!pwForm.hidden) { const f = $('#pwCur'); if (f) f.focus(); }
+  });
+  pwForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cur = ($('#pwCur') || {}).value || '';
+    const n1 = ($('#pwNew') || {}).value || '';
+    const n2 = ($('#pwNew2') || {}).value || '';
+    const btn = $('#pwSave');
+    if (n1.length < 10) return toast('كلمة المرور الجديدة لازم 10 أحرف على الأقل');
+    if (n1 !== n2) return toast('كلمتا المرور الجديدتان غير متطابقتين');
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الحفظ…';
+    try {
+      const res = await fetch(API + '/api/admin/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, 'X-Device': DEVICE },
+        body: JSON.stringify({ current: cur, next: n1 }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.ok) {
+        toast(d.message || (d.error === 'bad_current' ? 'كلمة المرور الحالية غير صحيحة' : 'تعذّر تغيير كلمة المرور'));
+        return;
+      }
+      if (d.token) { token = d.token; saveToken(token); }
+      pwForm.reset();
+      pwForm.hidden = true;
+      toast('تم تغيير كلمة المرور، والجلسات الأخرى اتقفلت');
+    } catch {
+      toast('تعذّر الاتصال بالخادم');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'حفظ كلمة المرور';
+    }
+  });
+}
 
 const soundBtn = $('#soundBtn');
 if (soundBtn) {
@@ -1271,10 +1326,10 @@ async function openSheet(no) {
       </div>
       <span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>
       ${o.delivered_at ? '<span class="badge badge--delivered">تم التسليم</span>' : ''}
-      <div class="delivery" style="margin:12px 0 2px">
-        <div><b>تأكيد التسليم</b><small>اكتب كود التسليم اللي يقوله الطالب عند الاستلام</small></div>
-        ${o.delivered_at ? '' : '<div class="dcode"><input class="input mono" id="delivCode" dir="ltr" inputmode="numeric" maxlength="6" placeholder="------" aria-label="كود التسليم" aria-describedby="delivCodeLbl" data-dcode><span class="dcode__lbl" id="delivCodeLbl">كود التسليم</span></div>'}
-      </div>
+      ${o.delivered_at ? '' : `<div class="delivery" style="margin:12px 0 2px">
+        <div><b>تأكيد التسليم</b><small>اكتب كود التسليم الذي يقوله الطالب عند الاستلام</small></div>
+        <div class="dcode"><input class="input mono" id="delivCode" dir="ltr" inputmode="numeric" maxlength="6" placeholder="------" aria-label="كود التسليم" aria-describedby="delivCodeLbl" data-dcode><span class="dcode__lbl" id="delivCodeLbl">كود التسليم</span></div>
+      </div>`}
       <span class="dcode__err" data-dcode-err role="alert"></span>
       ${o.image ? `<img class="sheet__img" src="${o.image}" alt="إثبات التحويل">` : `<p class="sheet__noimg">${o.method === 'cash' ? 'لا توجد صورة تحويل — الدفع نقدًا عند الطلب' : 'لا توجد صورة تحويل'}</p>`}
       ${prev.length ? `<p class="sheet__time">صور سابقة (${prev.length}):</p><div class="sheet__prev">${prev.map((x) => `<img src="${x.image}" alt="صورة تحويل سابقة">`).join('')}</div>` : ''}
@@ -1324,7 +1379,7 @@ async function openSheet(no) {
           ${actRow('printThermal', 'receipt', 'حراري 80مم')}
         </div>
         <div class="acts__danger">
-          <b class="acts__danger-t">خيارات مفيش رجوع فيها</b>
+          <b class="acts__danger-t">خيارات لا رجوع فيها</b>
           ${actRow('purgeImg', 'image', 'حذف صورة التحويل', 'danger', !o.image)}
           ${actRow('deleteOrder', 'trash', 'حذف الطلب', 'danger')}
         </div>
@@ -1382,7 +1437,7 @@ async function openSheet(no) {
         });
         if (!res.ok) {
           if (res.error === 'not_paid') {
-            dcodeError(sheet, 'الطلب لسه مدفوعش — أكّد استلام الدفع الأول', codeEl);
+            dcodeError(sheet, 'الطلب لم يُدفع بعد — أكّد استلام الدفع أولًا', codeEl);
             bDeliver.disabled = false;
             bDeliver.textContent = 'تم التسليم';
             return;
@@ -1407,7 +1462,7 @@ async function openSheet(no) {
         dcodeFails = 0;
         toast(wantDelivered ? 'تم تسجيل تسليم الطلب' : 'أُلغي تسجيل التسليم');
         closeSheet();
-        load(true);
+        reloadCurrent();
       } catch (e) {
         toast(e && e.message === 'rate_limited' ? 'محاولات كتير على الطلب ده — استنى دقيقة وجرب تاني' : 'تعذّر حفظ التسليم');
         bDeliver.disabled = false;
@@ -1456,9 +1511,9 @@ async function loadErrors() {
   try {
     const data = await api('/api/admin/errors');
     const items = data.items || [];
-    setText('#errorsPageCount', items.length ? items.length + ' خطأ مسجّل' : 'مفيش أخطاء مسجّلة');
+    setText('#errorsPageCount', items.length ? items.length + ' خطأ مسجّل' : 'لا توجد أخطاء مسجّلة');
     const ec = $('#errorsCount'); if (ec) { const plain = ec.classList.contains('setrow__badge'); ec.textContent = items.length ? (plain ? String(items.length) : '(' + items.length + ')') : ''; }
-    if (!items.length) { box.innerHTML = '<div class="empty">مفيش أخطاء مسجّلة</div>'; return; }
+    if (!items.length) { box.innerHTML = '<div class="empty">لا توجد أخطاء مسجّلة</div>'; return; }
     box.innerHTML = '';
     items.forEach((it) => {
       const el = document.createElement('div');
@@ -1490,7 +1545,7 @@ async function loadDelivered() {
     const n = list.length || Number(d.total || 0);
     setText('#delivCount', n ? `${n} طلب تم تسليمه` : '');
     setText('#sectDelivered', n ? n + ' طلب' : '');
-    if (!list.length) { box.innerHTML = '<div class="empty">لسه مفيش طلبات اتسلّمت</div>'; return; }
+    if (!list.length) { box.innerHTML = '<div class="empty">لا توجد طلبات سُلّمت بعد</div>'; return; }
     box.innerHTML = '';
     list.forEach((o) => {
       const el = document.createElement('button');
@@ -1715,7 +1770,7 @@ async function markDelivered(o, delivered, btn, code, host) {
     });
     if (!data.ok) {
       if (data.error === 'not_paid') {
-        dcodeError(scope, 'الطلب لسه مدفوعش — أكّد استلام الدفع الأول', inp);
+        dcodeError(scope, 'الطلب لم يُدفع بعد — أكّد استلام الدفع أولًا', inp);
         btn.disabled = false;
         btn.textContent = 'تم التسليم';
         return;
@@ -2176,7 +2231,7 @@ function paintAudit() {
     return [it.no, it.by, it.action, it.status].filter(Boolean).join(' ').toLowerCase().includes(q);
   });
   const shown = auditState.rows.length;
-  setText('#auditCount', !rows.length ? 'مفيش إجراءات مطابقة'
+  setText('#auditCount', !rows.length ? 'لا توجد إجراءات مطابقة'
     : (rows.length === shown ? `${shown} إجراء محفوظ · الأحدث الأول` : `${rows.length} من ${shown} إجراء`));
   if (!rows.length) { box.innerHTML = '<div class="empty">لا يوجد سجل مطابق</div>'; return; }
   box.innerHTML = rows.map((it) => {
@@ -2232,7 +2287,7 @@ async function openRestore(file) {
   if (!orders.length) { toast('الملف لا يحتوي على طلبات'); return; }
   const valid = orders.filter((o) => o && /^SC-\d{4}-\d{4,5}$/i.test(String(o.no || '')) && o.ref && o.code);
   const invalid = orders.length - valid.length;
-  if (!valid.length) { toast('مفيش طلبات صالحة في الملف'); return; }
+  if (!valid.length) { toast('لا توجد طلبات صالحة في الملف'); return; }
 
   let existing = new Set();
   try {
@@ -2531,7 +2586,7 @@ on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); r
         if (String(piecesTotal(items)) !== String(cur.price)) changes.price = piecesTotal(items);
       }
       const n = Object.keys(changes).length;
-      if (!n) { toast('مفيش أي تغييرات'); return; }
+      if (!n) { toast('لا توجد أي تغييرات'); return; }
       const list = Object.keys(changes).map((k) => `• ${FIELD_LABEL[k]}: من «${k === 'items' ? piecesText(items0) : String(cur[k])}» إلى «${k === 'items' ? piecesText(changes.items) : String(changes[k])}»`).join('\n');
       if (!confirm(`تأكيد تعديل ${n} حقل في الطلب ${o.no}؟\n\n${list}`)) return;
       save.disabled = true;

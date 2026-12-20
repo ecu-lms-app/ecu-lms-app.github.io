@@ -1757,6 +1757,22 @@ var nowIso = /* @__PURE__ */ __name(() => (/* @__PURE__ */ new Date()).toISOStri
 var S = /* @__PURE__ */ __name((v) => typeof v === "string" ? v.trim() : "", "S");
 var CODE_RE = /^(129250|129260)\d{3}$/;
 var CODE_MSG = "الكود الجامعي غير صحيح";
+function normName(v) {
+  return String(v == null ? "" : v).toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+    .replace(/\u0649/g, "\u064A")
+    .replace(/\u0629/g, "\u0647")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+function nameMatches(want, stored) {
+  const have = normName(stored);
+  if (!want || !have) return false;
+  if (have === want) return true;
+  const tokens = have.split(" ");
+  return want.split(" ").every((t) => tokens.includes(t));
+}
 var normRef = /* @__PURE__ */ __name((v) => S(v).toUpperCase().replace(/[\s-]/g, ""), "normRef");
 function sniffImage(dataUrl) {
   const m = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
@@ -2142,13 +2158,33 @@ var statsBump = async (s, order, dir) => {
   add("item:" + (order.labcoat ? "coat" : "scrub"), dir);
   await s.put("meta:stats", st);
 };
-var bumpMeta = async (s, delta) => {
-  const c = (await s.get("meta:counters")) || { all: 0, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
-  for (const k of Object.keys(delta || {})) c[k] = Math.max(0, Number(c[k] || 0) + Number(delta[k]));
+/* the counters, the size/sleeves stats and the order index are derived from the orders
+   themselves: every path that changes an order recomputes them, so a student edit, an admin
+   edit, a delivery or a restore can never leave the panel showing numbers that disagree */
+var recount = async (s) => {
+  const all = await listAll(s, "order:");
+  const full = all.map(([, o]) => o);
+  const c = { all: full.length, pending: 0, paid: 0, unpaid: 0, ready: 0, delivered: 0, undelivered: 0 };
+  const st = {};
+  const add = (k) => { st[k] = (st[k] || 0) + 1; };
+  for (const o of full) {
+    const k = String(o.status || "pending");
+    /* delivered is a delivery state, not a status: an order marked delivered either way
+       counts once, and never at the same time as not-delivered */
+    if (k !== "delivered") c[k] = (c[k] || 0) + 1;
+    if (o.delivered_at || k === "delivered") c.delivered += 1; else c.undelivered += 1;
+    add("size:" + String(o.size || "?"));
+    add("sleeves:" + String(o.sleeves || "?"));
+    add("year:" + String(o.year || "?"));
+    add("item:" + (o.labcoat ? "coat" : "scrub"));
+  }
   await s.put("meta:counters", c);
+  await s.put("meta:stats", st);
+  await s.put("idx:orders", full.map((o) => ({ no: o.no, seq: Number(o.seq) || 0 })));
   await s.put("meta:ver", ((await s.get("meta:ver")) || 0) + 1);
   return c;
 };
+var bumpMeta = async (s, delta) => { try { return await recount(s); } catch (e) { return null; } };
 var listAll = async (s, prefix) => {
   const out = [];
   let startAfter;
@@ -2282,7 +2318,7 @@ var Store = class {
             cur.count = Number(cur.count || 0) + 1;
             let locked = false, retryAfter = 0;
             if (cur.count >= 3) {
-              const DUR = [60, 300, 900];
+              const DUR = [300, 1800, 3600];
               const d = DUR[Math.min(Number(cur.level || 0), 2)];
               cur.until = now + d * 1000;
               cur.count = 0;
@@ -2357,11 +2393,12 @@ var Store = class {
           const all = await listAll(s, "order:");
           const full = all.map(([, o]) => o).sort((a, b) => b.seq - a.seq);
           let orders = full;
-          const counters = { all: full.length, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
+          const counters = { all: full.length, pending: 0, paid: 0, unpaid: 0, ready: 0, delivered: 0, undelivered: 0 };
           for (const o of full) {
             const st = o.status || "pending";
-            counters[st] = (counters[st] || 0) + 1;
-            if (o.delivered_at) counters.delivered += 1;
+            /* delivered is a delivery state, not a status: counted once, never twice */
+            if (st !== "delivered") counters[st] = (counters[st] || 0) + 1;
+            if (o.delivered_at || st === "delivered") counters.delivered += 1;
             else counters.undelivered += 1;
           }
           const q = S(args.q).toLowerCase();
@@ -2407,7 +2444,7 @@ var Store = class {
           const previous = [];
           for (let i = 1; i < versions; i++) {
             const v = await s.get(`img:${args.no}:${i}`);
-            if (v) previous.push({ version: i, image: v });
+            if (v) previous.push({ version: i, image: await decImg(this.env, v) });
           }
           return Response.json({ ok: true, order: { ...order, image: image || null, previous_images: previous } });
         }
@@ -2466,6 +2503,7 @@ var Store = class {
             order.updated_at = nowIso();
             order.edits = (order.edits || []).concat([{ at: order.updated_at, changes: diff }]).slice(-EDIT_KEEP);
             await s.put("order:" + args.no, order);
+            await bumpMeta(s, {});
           }
           return Response.json({ ok: true, order, changed: diff.length });
         }
@@ -2531,7 +2569,7 @@ var Store = class {
           order.edits = (order.edits || []).concat([{ at, changes: diff, by: args.by || "admin", admin: true }]).slice(-EDIT_KEEP);
           await s.put("order:" + order.no, order);
           const nextStatus = String(order.status || "pending");
-          await bumpMeta(s, nextStatus === prevStatus ? {} : { [prevStatus]: -1, [nextStatus]: 1 });
+          await bumpMeta(s, {});
           return Response.json({ ok: true, order, changed: diff.length, diff });
         }
         case "delete": {
@@ -2597,8 +2635,7 @@ var Store = class {
             order.delivered_by = null;
           }
           await s.put("order:" + args.no, order);
-          if (args.delivered) await bumpMeta(s, { delivered: 1, undelivered: -1 });
-          else await bumpMeta(s, { delivered: -1, undelivered: 1 });
+          await bumpMeta(s, {});
           return Response.json({ ok: true, order, changed: 1 });
         }
         case "imagesDump": {
@@ -2648,19 +2685,7 @@ var Store = class {
             }
             if (m > maxSeq) await s.put("meta:seq", m);
           }
-          {
-            const all = await listAll(s, "order:");
-            try { await s.put("idx:orders", all.map(([, o]) => ({ no: o.no, seq: Number(o.seq) || 0 }))); } catch (e) {}
-            const c = { all: 0, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
-            for (const [, o] of all) {
-              const st = String(o.status || "pending");
-              c.all += 1;
-              c[st] = (c[st] || 0) + 1;
-              if (o.delivered_at) c.delivered += 1; else c.undelivered += 1;
-            }
-            await s.put("meta:counters", c);
-            await s.put("meta:ver", ((await s.get("meta:ver")) || 0) + 1);
-          }
+          try { await recount(s); } catch (e) {}
           return Response.json({ ok: true, added, skipped, replaced, coded });
         }
         case "auditAdd": {
@@ -2744,7 +2769,7 @@ var Store = class {
           return Response.json({ ok: true, credential: await s.get("admin") || null });
         }
         case "setCredential": {
-          await s.put("admin", { salt: args.salt, hash: args.hash, set_at: nowIso() });
+          await s.put("admin", { salt: args.salt, hash: args.hash, iter: Number(args.iter) || PBKDF2_ITER, set_at: nowIso() });
           return Response.json({ ok: true });
         }
         case "epoch": {
@@ -3087,7 +3112,7 @@ var csvCell = (v) => {
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 var csvOf = (orders) => {
-  const head = ["رقم الطلب", "الكود الجامعي", "الاسم", "الهاتف", "الفرقة", "المقاس", "الأكمام", "الطلب", "الإجمالي", "طريقة السداد", "المدفوع الآن", "المتبقي", "طريقة الدفع", "رقم التحويل", "الحالة", "التاريخ", "تأكيد الدفع", "التسليم", "الرقم المرجعي"];
+  const head = ["رقم الطلب", "الكود الجامعي", "الاسم", "الهاتف", "الفرقة", "المقاس", "الأكمام", "الطلب", "الإجمالي", "طريقة السداد", "المدفوع الآن", "المتبقي", "طريقة الدفع", "رقم التحويل", "الحالة", "التاريخ", "تأكيد الدفع", "التسليم"];
   const rows = orders.map((o) => [
     o.no,
     o.code,
@@ -3106,8 +3131,7 @@ var csvOf = (orders) => {
     o.status,
     o.created_at,
     o.paid_at || "",
-    o.delivered_at || "",
-    o.ref
+    o.delivered_at || ""
   ]);
   return "\uFEFF" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
 };
@@ -3411,15 +3435,23 @@ var src_default = {
       }
       if (path === "/api/orders/lookup" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
-                const ip = clientIp(request);
-        const rl = await doCall(env, "rate", { key: "lookup:ip:" + ip, max: 100, windowMs: 36e5 });
-        if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
+        const ip = clientIp(request);
         let body;
         try {
           body = await request.json();
         } catch {
           return json({ ok: false, error: "bad_json" }, 400, origin);
         }
+        /* the page-open health check has its own bucket: it must never use up a student's searches */
+        if (body && body.probe) {
+          const rlProbe = await doCall(env, "rate", { key: "probe:ip:" + ip, max: 240, windowMs: 36e5 });
+          if (!rlProbe.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlProbe.retryAfter }, 429, origin);
+          const v = await doCall(env, "version", {});
+          if (!v || v.ver == null) return json({ ok: false, error: "service_busy" }, 503, origin);
+          return json({ ok: true, svc: "up" }, 200, origin);
+        }
+        const rl = await doCall(env, "rate", { key: "lookup:ip:" + ip, max: 400, windowMs: 36e5 });
+        if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
         const no = S(body.no).toUpperCase();
         const ref = normRef(body.ref);
         const code = S(body.code).replace(/[\s-]/g, "");
@@ -3511,7 +3543,7 @@ var src_default = {
       if (path === "/api/orders/find" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
                 const ip = clientIp(request);
-        const rl = await doCall(env, "rate", { key: "find:ip:" + ip, max: 120, windowMs: 36e5 });
+        const rl = await doCall(env, "rate", { key: "find:ip:" + ip, max: 300, windowMs: 36e5 });
         if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
         let body;
         try {
@@ -3522,11 +3554,24 @@ var src_default = {
         const phone = S(body.phone).replace(/[\s-]/g, "");
         const code = S(body.code).replace(/[\s-]/g, "");
         if (!/^01\d{9}$/.test(phone) || !CODE_RE.test(code)) return json({ ok: false, error: "not_found" }, 404, origin);
+        /* the phone and the university code are known to classmates: the student's own name is
+           what turns a hit into a reference number, so a code search cannot read a stranger's order */
+        const wantName = normName(body.name);
+        if (wantName.length < 2) return json({ ok: false, error: "name_required", message: "\u0627\u0643\u062a\u0628 \u0627\u0633\u0645\u0643 \u0643\u0645\u0627 \u0647\u0648 \u0641\u064a \u0627\u0644\u0643\u0644\u064a\u0629" }, 400, origin);
         const rlPhone = await doCall(env, "rate", { key: "find:phone:" + phone, max: 5, windowMs: 36e5 });
         if (!rlPhone.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlPhone.retryAfter }, 429, origin);
         const list = await doCall(env, "list", { all: true });
-        const hits = (list.orders || []).filter((o) => String(o.phone || "") === phone && String(o.code || "") === code);
-        if (!hits.length) return json({ ok: false, error: "not_found" }, 404, origin);
+        const hits = (list.orders || []).filter((o) => String(o.phone || "") === phone && String(o.code || "") === code && nameMatches(wantName, o.name));
+        if (!hits.length) {
+          try {
+            const miss = await doCall(env, "rate", { key: "findfail:" + phone, max: 3, windowMs: 36e5 });
+            if (!miss.allowed) {
+              const once = await doCall(env, "rate", { key: "findalert:" + phone, max: 1, windowMs: 6 * 36e5 });
+              if (once.allowed) notify(env, ctx, `\u0645\u062d\u0627\u0648\u0644\u0627\u062a \u0628\u062d\u062b \u0641\u0627\u0634\u0644\u0629 \u0645\u062a\u0643\u0631\u0631\u0629\n\u0631\u0642\u0645: ${phone}\nIP: ${ip}`);
+            }
+          } catch {}
+          return json({ ok: false, error: "not_found" }, 404, origin);
+        }
         return json({
           ok: true,
           count: hits.length,
@@ -3657,7 +3702,8 @@ var src_default = {
         if (!got.ok || String(got.order.code || "") !== code) return json({ ok: false, error: "not_found" }, 404, origin);
         if (got.order.status !== "pending") return json({ ok: false, error: "locked" }, 409, origin);
         if (!editable(got.order)) return json({ ok: false, error: "edit_window_closed" }, 409, origin);
-        const { errors, clean, image } = validateEdit(body || {});
+        const planIn = S((body || {}).pay_plan) || S(got.order.pay_plan) || "full";
+        const { errors, clean, image } = validateEdit({ ...(body || {}), pay_plan: planIn });
         if (Object.keys(errors).length) return json({ ok: false, errors }, 422, origin);
         const stored = got.order;
         const baseItems = Array.isArray(stored.items) && stored.items.length
@@ -3735,6 +3781,7 @@ var src_default = {
           try { lock = await doCall(env, "loginFail", { ip, mode: "fail" }); } catch {}
           if (lock && lock.locked) {
             try { await doCall(env, "addError", { where: "server", path: "/api/admin/login", method: "POST", message: "admin login locked", detail: "ip=" + ip + " for " + lock.retryAfter + "s (level " + lock.level + ")" }); } catch {}
+            try { notify(env, ctx, `\u0645\u062d\u0627\u0648\u0644\u0627\u062a \u062f\u062e\u0648\u0644 \u0641\u0627\u0634\u0644\u0629 \u0644\u0644\u0648\u062d\u0629\nIP: ${ip}\n\u062a\u0645 \u0627\u0644\u0642\u0641\u0644 ${Math.round(lock.retryAfter / 60)} \u062f\u0642\u064a\u0642\u0629`); } catch {}
             return json({ ok: false, error: "locked", retry_after: lock.retryAfter }, 429, origin);
           }
           try { await doCall(env, "rate", { key: "login:all", max: 300, windowMs: 9e5 }); } catch {}
@@ -3756,6 +3803,35 @@ var src_default = {
             await doCall(env, "auditAdd", { entry: { at: new Date().toISOString(), by: device, action, ...(extra || {}) } });
           } catch {}
         };
+        if (path === "/api/admin/password" && method === "POST") {
+          const ipPw = clientIp(request);
+          const rlPw = await doCall(env, "rate", { key: "pw:ip:" + ipPw, max: 5, windowMs: 9e5 });
+          if (!rlPw.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlPw.retryAfter }, 429, origin);
+          let body;
+          try {
+            body = await request.json();
+          } catch {
+            return json({ ok: false, error: "bad_json" }, 400, origin);
+          }
+          const curPw = S(body.current);
+          const nextPw = S(body.next);
+          if (nextPw.length < 10 || nextPw.length > 100) return json({ ok: false, error: "weak_password", message: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062c\u062f\u064a\u062f\u0629 \u0644\u0627\u0632\u0645 10 \u0623\u062d\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644" }, 422, origin);
+          if (nextPw === curPw) return json({ ok: false, error: "same_password", message: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062c\u062f\u064a\u062f\u0629 \u0647\u064a \u0646\u0641\u0633 \u0627\u0644\u062d\u0627\u0644\u064a\u0629" }, 422, origin);
+          const cred = await doCall(env, "credential", {});
+          if (!cred.ok || !cred.credential) return json({ ok: false, error: "not_configured" }, 409, origin);
+          const curHash = await pbkdf2(curPw, cred.credential.salt, Number(cred.credential.iter) || 100000);
+          if (!safeEqual(curHash, cred.credential.hash)) {
+            await audit("password_change_failed");
+            return json({ ok: false, error: "bad_current", message: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062d\u0627\u0644\u064a\u0629 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629" }, 401, origin);
+          }
+          const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+          const nextHash = await pbkdf2(nextPw, salt, PBKDF2_ITER);
+          const saved = await doCall(env, "setCredential", { salt, hash: nextHash, iter: PBKDF2_ITER });
+          if (!saved.ok) return json({ ok: false, error: "server_error" }, 500, origin);
+          await audit("password_changed");
+          try { await doCall(env, "epoch", { bump: true }); } catch {}
+          return json({ ok: true, token: await makeToken(env, request.headers.get("X-Device") || "") }, 200, origin);
+        }
         if (path === "/api/admin/touch" && method === "POST") {
           // real user activity extends the session: a fresh hour from now
           return json({ ok: true, token: await makeToken(env, request.headers.get("X-Device") || "") }, 200, origin);
@@ -3980,10 +4056,6 @@ var src_default = {
           return json({ ok: true, days: list, total }, 200, origin);
         }
         if (path === "/api/admin/stats" && method === "GET") {
-          const cached = await doCall(env, "statsCache", {});
-          if (cached && cached.ok && cached.stats) {
-            return json({ ok: true, ...cached.stats }, 200, origin);
-          }
           const list = await doCall(env, "list", { all: true });
           const orders = list.orders || [];
           const bySize = {};
@@ -3994,7 +4066,8 @@ var src_default = {
             bySize[o.size] = (bySize[o.size] || 0) + 1;
             bySleeves[o.sleeves === "with" ? "with" : "without"] += 1;
             byItem[o.labcoat ? "coat" : "scrub"] += 1;
-            if (o.status === "paid") revenue += Number(o.price) || 0;
+            /* money confirmed: paid, ready, or already delivered */
+            if (["paid", "ready", "delivered"].includes(o.status) || o.delivered_at) revenue += Number(o.price) || 0;
           }
           return json({ ok: true, total: orders.length, bySize, bySleeves, byItem, revenue, counters: list.counters }, 200, origin);
         }

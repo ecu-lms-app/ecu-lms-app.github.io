@@ -13,7 +13,7 @@
 <title>الإعدادات — MG SCRUB</title>
 <link rel="stylesheet" href="/assets/base.css?v=bd6e14">
 <link rel="stylesheet" href="/assets/app.css?v=17ed3a">
-<link rel="stylesheet" href="/assets/admin.css?v=9cebb5">
+<link rel="stylesheet" href="/assets/admin.css?v=306e48">
 
 <link rel="prefetch" href="/admin">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -65,6 +65,20 @@
 
       <h2 class="setlist__h">الحساب</h2>
       <div class="setgroup">
+        <button class="setrow" id="pwOpen" type="button">
+          <span class="setrow__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg></span>
+          <span class="setrow__lbl"><b>تغيير كلمة مرور اللوحة</b><i>تختارها أنت، وبعدها تُغلق الجلسات المفتوحة</i></span>
+          <span class="setrow__chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+        </button>
+        <form class="pwform" id="pwForm" hidden novalidate>
+          <div class="field"><label for="pwCur">كلمة المرور الحالية</label>
+            <input class="input" id="pwCur" type="password" autocomplete="current-password" spellcheck="false"></div>
+          <div class="field"><label for="pwNew">كلمة المرور الجديدة</label>
+            <input class="input" id="pwNew" type="password" autocomplete="new-password" spellcheck="false" placeholder="10 أحرف على الأقل"></div>
+          <div class="field"><label for="pwNew2">تأكيد كلمة المرور الجديدة</label>
+            <input class="input" id="pwNew2" type="password" autocomplete="new-password" spellcheck="false"></div>
+          <button class="btn" id="pwSave" type="submit">حفظ كلمة المرور</button>
+        </form>
         <button class="setrow" id="logout" type="button">
           <span class="setrow__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg></span>
           <span class="setrow__lbl"><b>خروج من هذا الجهاز</b><i>إنهاء الجلسة هنا فقط</i></span>
@@ -92,7 +106,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=0134a8" defer></script>
+<script src="/assets/admin.js?v=cfd50a" defer></script>
 <script src="/assets/motion.js?v=2bb518" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>
