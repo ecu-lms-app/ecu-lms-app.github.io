@@ -1,6 +1,6 @@
 /* MG SCRUB service worker — keeps the app shell so the site opens from the home screen,
    always tries the network first so a deploy is never masked by a stale cache. */
-const CACHE = 'mg-scrub-v11-2026-12-21';
+const CACHE = 'mg-scrub-v12-2026-12-21';
 const CACHE_MAX = 40;
 const CACHEABLE = /\.(css|js|svg|png|jpg|jpeg|webp|woff2|webmanifest)$/;
 const SHELL = [
@@ -74,7 +74,7 @@ self.addEventListener('push', (e) => {
     icon: data.icon || (base + 'assets/icon-512.png'),
     /* the small status-bar icon is masked to a silhouette: it has to be a white glyph on
        transparent, never the coloured logo */
-    badge: data.badge || (base + 'assets/badge-96.png'),
+    badge: data.badge || (base + 'assets/badge-96.png?v=2'),
     tag: data.tag || 'mg-order',
     dir: 'rtl',
     lang: 'ar',

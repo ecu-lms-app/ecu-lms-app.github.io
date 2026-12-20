@@ -4395,7 +4395,7 @@ async function pushSend(env, sub, payload) {
   }
 }
 var PUSH_ICON = SITE_URL + "/assets/icon-512.png";
-var PUSH_BADGE = SITE_URL + "/assets/badge-96.png";
+var PUSH_BADGE = SITE_URL + "/assets/badge-96.png?v=2";
 async function pushAll(env, ctx, payload) {
   try {
     const out = await doCall(env, "pushList", {});
