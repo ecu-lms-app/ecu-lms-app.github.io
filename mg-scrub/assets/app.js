@@ -133,34 +133,12 @@ function applyPlan() {
   }
 }
 $$('input[name="pay_plan"]').forEach((i) => i.addEventListener('change', () => renderPrice()));
-function renderSummary() {
-  const box = $('#picksum');
-  if (!box) return;
-  const size = (document.querySelector('input[name="size"]:checked') || {}).value || '';
-  const sleeves = (document.querySelector('input[name="sleeves"]:checked') || {}).value || '';
-  const coat = (document.querySelector('input[name="labcoat"]:checked') || {}).value === 'true';
-  const rows = document.querySelectorAll('.itemcard').length;
-  const count = rows + 1;
-  const p = currentPrice();
-  if (!size) { box.hidden = true; return; }
-  box.hidden = false;
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set('psSize', count > 1 ? 'متعددة' : size);
-  set('psSleeves', sleeves === 'with' ? 'بأكمام' : 'بدون أكمام');
-  set('psType', count > 1 ? 'مختلفة' : (coat ? 'سكرب + بالطو' : 'سكرب فقط'));
-  set('psCount', String(count));
-  set('psTotal', p === null ? '—' : `${p.toLocaleString('en-US')} ج.م`);
-}
-
 function renderPrice() {
   const p = currentPrice();
   $('#total').innerHTML = p === null ? '— <small>ج.م</small>' : `${p.toLocaleString('en-US')} <small>ج.م</small>`;
   applyPlan();
-  renderSummary();
 }
 $$('input[name="labcoat"]').forEach((i) => i.addEventListener('change', renderPrice));
-$$('input[name="size"]').forEach((i) => i.addEventListener('change', renderSummary));
-$$('input[name="sleeves"]').forEach((i) => i.addEventListener('change', renderSummary));
 renderPrice();
 
 /* ---------- copy pay number ---------- */

@@ -1,0 +1,41 @@
+<div class="scan" id="scanView" role="dialog" aria-modal="true" aria-label="مسح رمز الطلب" hidden>
+  <div class="scan__bar">
+    <b>مسح رمز الطلب</b>
+    <button class="scan__close" type="button" id="closeScan" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+  </div>
+  <div class="scan__stage">
+    <video id="scanVideo" playsinline muted></video>
+    <div class="scan__frame" aria-hidden="true"></div>
+    <p class="scan__hint" id="scanHint">وجّه الكاميرا نحو رمز الـ QR في كارت الطلب</p>
+  </div>
+  <div class="scan__fallback">
+    <label class="btn btn--ghost btn--sm" for="scanPhoto">التقاط صورة للرمز</label>
+    <input type="file" id="scanPhoto" accept="image/*" capture="environment" hidden>
+  </div>
+  <div class="scan__result" id="scanResult" hidden></div>
+</div>
+
+<div class="find" id="findView" role="dialog" aria-modal="true" aria-label="بحث عن طلب" hidden>
+  <div class="find__bar">
+    <div class="find__title">
+      <b>بحث عن طلب</b>
+      <span>بالكود الجامعي والرقم المرجعي</span>
+    </div>
+    <button class="find__close" type="button" id="closeFind" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+  </div>
+  <div class="find__body">
+    <form class="find__card" id="findForm">
+      <div class="field">
+        <label for="fCode">الكود الجامعي</label>
+        <input class="input mono" id="fCode" inputmode="numeric" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="fRef">الرقم المرجعي</label>
+        <input class="input mono" id="fRef" autocomplete="off" autocapitalize="characters" required>
+      </div>
+      <button class="btn" type="submit" id="findBtn">بحث</button>
+    </form>
+    <div class="find__result" id="findResult" hidden></div>
+  </div>
+</div>
+

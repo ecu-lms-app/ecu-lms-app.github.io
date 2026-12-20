@@ -144,10 +144,17 @@
 .scan__hint { margin-top: 12px; font-size: 12.5px; color: rgba(255, 255, 255, 0.72); text-align: center; }
 .scan__fallback { padding: 10px 16px 22px; display: grid; justify-items: center; }
 .scan__fallback .btn--ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 255, 255, 0.22); }
-.scan__result { padding: 0 16px 26px; }
+.scan__result { padding: 0 16px 104px; }
 .scan.is-result .scan__stage, .scan.is-result .scan__hint, .scan.is-result .scan__fallback { display: none; }
 .scan.is-result { grid-template-rows: auto 1fr; }
 .scan.is-result .scan__result { padding-top: 18px; }
+/* the "scan another" action stays put at the bottom of the screen, below the card */
+.scan.has-again { padding-bottom: 128px; }
+.scan__fail { margin: 0; padding: 20vh 6px 22px; font-size: 14px; font-weight: 700; line-height: 1.6; color: #ffd9d9; text-align: center; }
+.scanagain { position: fixed; inset-inline: 0; bottom: calc(48px + env(safe-area-inset-bottom)); z-index: 97; padding: 0 40px; display: flex; justify-content: center; pointer-events: none; }
+.scanagain__btn { pointer-events: auto; width: 100%; max-width: 320px; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 12px 26px -12px rgba(204, 0, 0, 0.75); }
+.scanagain__btn svg { width: 20px; height: 20px; flex: 0 0 auto; }
 
 /* ---------- manual lookup sheet (calm, light) ---------- */
 .find { position: fixed; inset: 0; z-index: 94; background: var(--bg); color: var(--ink); display: grid; grid-template-rows: auto 1fr; overflow-y: auto; }
@@ -305,12 +312,16 @@
 /* the pending-orders card leads with a red title */
 .sect__row--hot b { color: var(--red); }
 
+/* delivery-section card leads with the amber title used by "under review" (icon stays red) */
+.sect__row--deliv b { color: #107a8c; }
+
+/* delivered-orders card leads with a blue title (icon stays red) */
+.sect__row--delivered b { color: #1f4b99; }
+
 /* confirmed-orders card leads with a green title */
 .sect__row--ok b { color: var(--ok); }
 
-/* ---------- orders page: one-line header, search + filter button ---------- */
-.phead--tight { margin-bottom: 12px; gap: 10px; }
-.phead--tight h1 { font-size: 20px; }
+/* ---------- orders page: search + filter button ---------- */
 .phead__back--icon { min-width: 40px; padding: 0; justify-content: center; }
 .iconbtn {
   width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
@@ -436,17 +447,23 @@ body:has(#authView:not([hidden])) .auth__card .field { margin-top: 0; }
 .order.is-sel .order__check { background: var(--red); border-color: var(--red); }
 .order.is-sel .order__check::after { content: ''; position: absolute; inset: 0; margin: auto; width: 10px; height: 6px;
   border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
-.bulkbar { position: fixed; inset-inline: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
-  background: #1b1b1b; color: #fff; border-radius: 16px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+.bulkbar { position: fixed; inset-inline: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40;
+  background: #fff; color: var(--ink); border: 1px solid var(--line-2); border-radius: 18px; padding: 10px 12px 12px;
+  box-shadow: 0 18px 40px -18px rgba(17,17,17,.5), 0 2px 8px rgba(17,17,17,.05); }
 .bulkbar[hidden] { display: none; }
-.bulkbar__top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.bulkbar__top b { font-size: 13px; font-weight: 800; }
-.bulkbar__link { background: none; border: 0; color: #ffb3b3; font: inherit; font-size: 12px; font-weight: 700; padding: 4px 2px; cursor: pointer; margin-inline-start: auto; }
-.bulkbar__link + .bulkbar__link { margin-inline-start: 0; }
-.bulkbar__acts { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; }
-.bulkbar__btn { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font: inherit;
-  font-size: 12.5px; font-weight: 700; padding: 10px 6px; border-radius: 10px; cursor: pointer; }
-.bulkbar__btn--ok { background: var(--red); border-color: var(--red); }
+.bulkbar__top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bulkbar__count { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.bulkbar__count b { color: var(--ink); font-size: 14px; font-weight: 800; }
+.bulkbar__link { background: none; border: 0; color: var(--red); font: inherit; font-size: 12.5px; font-weight: 800;
+  padding: 2px 0; cursor: pointer; margin-inline-start: auto; }
+.bulkbar__link--muted { color: #9a9a9a; font-weight: 700; margin-inline-start: 0; }
+.bulkbar__sep { width: 1px; height: 14px; background: var(--line-2); flex: 0 0 auto; }
+.bulkbar__acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bulkbar__btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  min-height: 58px; padding: 8px 4px; border-radius: 13px; border: 1px solid var(--line); background: #faf8f4;
+  color: var(--ink); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.bulkbar__btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.bulkbar__btn--ok { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 10px 22px -12px rgba(204,0,0,.85); }
 .bulkbar__btn:disabled { opacity: .55; }
 
 /* ---------- audit screen ---------- */
@@ -517,4 +534,11 @@ body:has(#authView:not([hidden])) .auth__card .field { margin-top: 0; }
   .deliver-card .rows div[data-opt] { display: none; }
   .deliver-card { padding: 10px; gap: 7px; }
   .deliver-card .rows { gap: 5px 10px; padding-top: 7px; }
+}
+
+/* ---------- session gate: the panel stays hidden until the server confirms the session ---------- */
+.auth-gate body > *:not(#authGate):not(#toast):not(.toast) { visibility: hidden !important; }
+#authGate {
+  position: fixed; inset-inline: 0; top: 40vh; text-align: center; z-index: 90;
+  font-size: 13px; font-weight: 700; color: #6b6b6b;
 }

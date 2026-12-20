@@ -725,17 +725,6 @@ input:focus, textarea:focus, select:focus, input:focus-visible, textarea:focus-v
 }
 input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { text-decoration: none !important; }
 
-/* ---------- live summary of what the student picked ---------- */
-.picksum { margin-top: 14px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; overflow: hidden; }
-.picksum[hidden] { display: none; }
-.picksum__row { display: grid; grid-template-columns: repeat(4, 1fr); }
-.picksum__cell { display: grid; gap: 2px; padding: 10px 4px; text-align: center; border-inline-end: 1px solid var(--line-2); min-width: 0; }
-.picksum__cell:last-child { border-inline-end: 0; }
-.picksum__cell i { font-style: normal; font-size: 10.5px; color: var(--muted); }
-.picksum__cell b { font-size: 12px; font-weight: 800; color: var(--ink); white-space: nowrap; }
-.picksum__total { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: #fdf6f6; border-top: 1px solid var(--line-2); }
-.picksum__total span { font-size: 12px; color: var(--muted); }
-.picksum__total b { font-size: 15px; font-weight: 800; color: var(--red); font-variant-numeric: tabular-nums; }
 /* ---------- sending state: a shimmer instead of a frozen label ---------- */
 .btn.is-loading { position: relative; color: transparent !important; }
 .btn.is-loading::after { content: ''; position: absolute; inset: 0; margin: auto; width: 84px; height: 12px; border-radius: 6px;
@@ -863,15 +852,6 @@ input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { text-dec
       <div id="extraItems"></div>
       <button class="btn btn--ghost btn--sm" type="button" id="addItem" style="margin-top:14px">+ أضف قطعة أخرى</button>
       <p class="hint" id="itemsHint" style="margin-top:8px">تقدر تطلب أكتر من قطعة في نفس الطلب.</p>
-      <div class="picksum" id="picksum" role="status" aria-live="polite" hidden>
-        <div class="picksum__row">
-          <span class="picksum__cell"><i>المقاس</i><b id="psSize">—</b></span>
-          <span class="picksum__cell"><i>الأكمام</i><b id="psSleeves">—</b></span>
-          <span class="picksum__cell"><i>النوع</i><b id="psType">—</b></span>
-          <span class="picksum__cell"><i>القطع</i><b id="psCount">1</b></span>
-        </div>
-        <div class="picksum__total"><span>إجمالي اختيارك</span><b id="psTotal">—</b></div>
-      </div>
     </section>
 
     <section class="card">
@@ -1086,7 +1066,7 @@ input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { text-dec
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/app.js?v=732e83" defer></script>
+<script src="assets/app.js?v=34f717" defer></script>
 <script src="assets/motion.js?v=2bb518" defer></script>
 <script src="assets/errors.js?v=9228ae" defer></script>
   <script src="assets/nocopy.js?v=41fbcf" defer></script>

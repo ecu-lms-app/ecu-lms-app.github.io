@@ -74,6 +74,13 @@ let filter = (() => {
   return 'pending';
 })();
 
+/* the header names the list you are actually in, not just "الطلبات" */
+const PAGE_TITLE = { pending: 'طلبات لم يتم تأكيدها', paid: 'طلبات تم تأكيدها' };
+function setPageTitle() {
+  const el = $('#pageTitle');
+  if (el) el.textContent = PAGE_TITLE[filter] || 'الطلبات';
+}
+
 /* keep the session on every panel link: some in-app browsers drop web storage between pages */
 function carryToken() {
   if (!token) return;
@@ -209,15 +216,39 @@ async function touchSession() {
 
 /* ---------- auth ---------- */
 function hideBoot() { const b = $('#bootSk'); if (b) b.remove(); }
+/* the panel is gated until the server answers: nothing protected is visible before that */
+function releaseGate() {
+  try { document.documentElement.classList.remove('auth-gate'); } catch {}
+  const o = $('#authGate'); if (o) o.remove();
+}
+function tokenExpired(t) {
+  const exp = Number(String(t || '').split('.')[0]) || 0;
+  return !exp || exp <= Date.now();
+}
+/* the server could not be asked: never show the panel, ask for a retry instead */
+function showCheckFailed() {
+  const a = $('#authView'); const d = $('#dashView');
+  if (!a && !d) { location.replace('/admin?retry=1'); return; }
+  hideBoot();
+  releaseGate();
+  if (d) d.hidden = true;
+  if (a) {
+    a.hidden = false;
+    const err = $('#loginErr');
+    if (err) err.textContent = 'تعذّر التحقق من الجلسة. اتأكد من الاتصال بالإنترنت وحدّث الصفحة.';
+  }
+}
 function showAuth() {
   const a = $('#authView'); const d = $('#dashView');
   hideBoot();
+  releaseGate();
   if (a) a.hidden = false;
   if (d) d.hidden = true;
 }
 function showDash() {
   const a = $('#authView'); const d = $('#dashView');
   hideBoot();
+  releaseGate();
   if (a) a.hidden = true;
   if (d) d.hidden = false;
 }
@@ -234,6 +265,13 @@ function logout(silent) {
 function showSessionEnded() {
   clearToken();
   token = '';
+  /* drop anything the panel had loaded so a back button or a refresh cannot show it */
+  try { orders = []; counters = {}; total = 0; offset = 0; } catch {}
+  try { const o = $('#orders'); if (o) o.innerHTML = ''; } catch {}
+  try { const d = $('#deliveredList'); if (d) d.innerHTML = ''; } catch {}
+  try { const e = $('#errorsList'); if (e) e.innerHTML = ''; } catch {}
+  try { const u = $('#auditList'); if (u) u.innerHTML = ''; } catch {}
+  releaseGate();
   if (location.pathname === '/admin' || location.pathname === '/admin.html') {
     showAuth();
   } else {
@@ -269,6 +307,7 @@ on('#loginForm', 'submit', async (e) => {
     const pwEl = $('#password'); if (pwEl) pwEl.value = '';
     showDash();
     carryToken();
+    setPageTitle();
     if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else if ($('#auditList')) loadAudit(); else loadCounters();
     try { refreshInboxCounts(); } catch {}
     try { loadFunnel(); } catch {}
@@ -294,10 +333,15 @@ let query = '';
 let selMode = false;
 const sel = new Set();
 function selCountText() { return sel.size ? sel.size + ' محدد' : 'اختر طلبات'; }
+/* every order on screen is already selected */
+function allSelected() { return orders.length > 0 && orders.every((o) => sel.has(o.no)); }
 function paintBulk() {
   const bar = $('#bulkBar');
   if (bar) bar.hidden = !(selMode && sel.size > 0);
-  setText('#bulkCount', selCountText());
+  const cnt = $('#bulkCount');
+  if (cnt) cnt.innerHTML = sel.size ? `<b>${sel.size}</b> محدد` : 'اختر طلبات';
+  const allBtn = $('#bulkAll');
+  if (allBtn) allBtn.textContent = allSelected() ? 'إلغاء التحديد' : 'تحديد الكل';
   const modeBtn = $('#selMode');
   if (modeBtn) { modeBtn.setAttribute('aria-pressed', selMode ? 'true' : 'false'); modeBtn.classList.toggle('is-on', selMode); }
 }
@@ -321,8 +365,9 @@ async function refreshToken(force) {
     const res = await fetch(`${API}/api/admin/refresh`, { method: 'POST', headers: { 'X-Device': DEVICE, Authorization: 'Bearer ' + token } });
     if (res.status === 401 || res.status === 403) return 'auth';
     if (!res.ok) return 'net';
-    const d = await res.json();
-    if (d && d.ok && d.token) { token = d.token; saveToken(token); }
+    const d = await res.json().catch(() => null);
+    if (!d || d.ok !== true) return 'auth';
+    if (d.token) { token = d.token; saveToken(token); }
     return 'ok';
   } catch { return 'net'; }
 }
@@ -343,6 +388,7 @@ function reportAuthFail() {
 /* keep the session alive while a page stays open */
 setInterval(() => { if (token && !document.hidden) refreshToken(true).then((st) => { if (st === 'auth') showSessionEnded(); }); }, 5 * 60 * 1000);
 async function load(reset = true) {
+  setPageTitle();
   refreshToken();
   const box = $('#orders');
   if (reset) {
@@ -495,42 +541,97 @@ async function bulkSetStatus(status, okMsg) {
   btns.forEach((b) => { b.disabled = true; });
   setText('#bulkCount', `جارٍ الحفظ… 0/${nos.length}`);
   let done = 0; const failed = [];
-  for (const no of nos) {
-    try {
-      const r = await api(`/api/admin/orders/${encodeURIComponent(no)}/status`, { method: 'POST', body: JSON.stringify({ status }) });
-      if (r && r.ok !== false) done += 1; else failed.push(no);
-    } catch { failed.push(no); }
-    setText('#bulkCount', `جارٍ الحفظ… ${done + failed.length}/${nos.length}`);
+  try {
+    for (const no of nos) {
+      try {
+        const r = await api(`/api/admin/orders/${encodeURIComponent(no)}/status`, { method: 'POST', body: JSON.stringify({ status }) });
+        if (r && r.ok !== false) done += 1; else failed.push(no);
+      } catch { failed.push(no); }
+      setText('#bulkCount', `جارٍ الحفظ… ${done + failed.length}/${nos.length}`);
+    }
+  } finally {
+    btns.forEach((b) => { b.disabled = false; });
   }
-  btns.forEach((b) => { b.disabled = false; });
   sel.clear();
   paintBulk();
   await load(true);
   toast(failed.length ? `${okMsg} · ${done} تم و${failed.length} فشل` : `${okMsg} · ${done} طلب`);
 }
+/* ---------- Excel export (real .xlsx, RTL, typed cells) ---------- */
+const STATUS_AR = { pending: 'جاري المراجعة', paid: 'تم التأكد من الدفع', unpaid: 'لم يتم استلام النقود' };
+const METHOD_AR = { cash: 'نقدي عند الاستلام', wallet: 'محفظة إلكترونية', instapay: 'إنستاباي', vodafone: 'فودافون كاش' };
+const PLAN_AR = { full: 'المبلغ كامل', half: 'ديبوزيت نصف المبلغ' };
+function sheetCols() {
+  return [
+    { header: 'رقم الطلب', min: 13, max: 16, type: 'text' },
+    { header: 'الرقم المرجعي', min: 11, max: 15, type: 'text' },
+    { header: 'الكود الجامعي', min: 12, max: 15, type: 'text' },
+    { header: 'اسم الطالب', min: 12, max: 26, type: 'text' },
+    { header: 'الهاتف', min: 12, max: 14, type: 'text' },
+    { header: 'الفرقة', min: 7, max: 9, type: 'num' },
+    { header: 'المقاس', min: 7, max: 9, type: 'text' },
+    { header: 'الأكمام', min: 9, max: 13, type: 'text' },
+    { header: 'الطلب', min: 11, max: 18, type: 'text' },
+    { header: 'عدد القطع', min: 8, max: 11, type: 'num' },
+    { header: 'تفاصيل القطع', min: 22, max: 34, type: 'text' },
+    { header: 'الإجمالي (ج.م)', min: 11, max: 15, type: 'num' },
+    { header: 'طريقة السداد', min: 12, max: 19, type: 'text' },
+    { header: 'المدفوع (ج.م)', min: 11, max: 14, type: 'num' },
+    { header: 'المتبقي (ج.م)', min: 11, max: 14, type: 'num' },
+    { header: 'طريقة الدفع', min: 12, max: 18, type: 'text' },
+    { header: 'رقم المحوّل منه', min: 12, max: 16, type: 'text' },
+    { header: 'حالة الدفع', min: 13, max: 18, type: 'text' },
+    { header: 'حالة التسليم', min: 11, max: 14, type: 'text' },
+    { header: 'تاريخ الطلب', min: 16, max: 18, type: 'datetime' },
+    { header: 'تأكيد الدفع', min: 16, max: 18, type: 'datetime' },
+    { header: 'التسليم', min: 16, max: 18, type: 'datetime' },
+  ];
+}
+function sheetItemsText(o) {
+  const list = Array.isArray(o.items) && o.items.length ? o.items : [{ size: o.size, sleeves: o.sleeves, labcoat: o.labcoat }];
+  /* one line per piece, Arabic first so the size sits at the end of the line in RTL */
+  return list.map((it) => `${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · مقاس ${it.size || ''}`).join('\n');
+}
+function sheetRow(o) {
+  const price = Number(o.price) || 0;
+  const plan = o.pay_plan === 'half' ? 'half' : 'full';
+  const paidNow = o.paid_now != null ? Number(o.paid_now) : (plan === 'half' ? Math.round(price / 2) : price);
+  const due = o.due_later != null ? Number(o.due_later) : (plan === 'half' ? price - paidNow : 0);
+  const pieces = Array.isArray(o.items) && o.items.length ? o.items.length : 1;
+  return [
+    o.no || '', o.ref || '', o.code || '', o.name || '', o.phone || '', Number(o.year) || '', o.size || '',
+    o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام',
+    o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط',
+    pieces, sheetItemsText(o),
+    price,
+    PLAN_AR[plan],
+    paidNow, due,
+    METHOD_AR[o.method] || '',
+    o.transfer || '',
+    STATUS_AR[o.status] || o.status || '',
+    o.delivered_at ? 'تم التسليم' : 'لم يُسلَّم',
+    o.created_at || '', o.paid_at || '', o.delivered_at || '',
+  ];
+}
+function saveSheet(filename, list, sheetName) {
+  if (!window.MGX) { toast('تعذّر تجهيز الملف'); return false; }
+  window.MGX.download(filename, { name: sheetName || 'الطلبات', cols: sheetCols(), rows: list.map(sheetRow) });
+  return true;
+}
+function todayStamp() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 function bulkCsv() {
   const rows = orders.filter((o) => sel.has(o.no));
   if (!rows.length) return;
-  const head = ['رقم الطلب', 'الاسم', 'الهاتف', 'الكود الجامعي', 'الفرقة', 'المقاس', 'الأكمام', 'الطلب', 'الإجمالي', 'الحالة', 'الدفع', 'تاريخ الإرسال', 'التسليم'];
-  const body = rows.map((o) => [
-    o.no, o.name, o.phone, o.code, o.year, o.size, o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام',
-    o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط', o.price, o.status, o.method,
-    o.created_at ? new Date(o.created_at).toISOString() : '', o.delivered_at ? new Date(o.delivered_at).toISOString() : '',
-  ].map(csvCell).join(','));
-  const csv = '\ufeff' + head.map(csvCell).join(',') + '\n' + body.join('\n') + '\n';
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const a = document.createElement('a');
-  a.href = url; a.download = `mg-scrub-selected-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-  toast(`تم تصدير ${rows.length} طلب`);
+  if (saveSheet(`mg-scrub-selected-${todayStamp()}.xlsx`, rows, 'الطلبات المحددة')) toast(`تم تصدير ${rows.length} طلب في ملف Excel`);
 }
 on('#selMode', 'click', () => setSelMode(!selMode));
 on('#bulkClose', 'click', () => setSelMode(false));
 on('#bulkAll', 'click', () => {
-  const all = orders.length && orders.every((o) => sel.has(o.no));
-  sel.clear();
-  if (!all) orders.forEach((o) => sel.add(o.no));
+  if (allSelected()) sel.clear(); else orders.forEach((o) => sel.add(o.no));
   paintBulk();
   render();
 });
@@ -544,6 +645,7 @@ $$('.tab[data-tab]').forEach((t) => {
     $$('.tab[data-tab]').forEach((x) => x.classList.toggle('is-on', x === t));
     $$('.filter[data-filter]').forEach((x) => x.classList.remove('is-on'));
     filter = t.dataset.tab;
+    setPageTitle();
     load(true);
   });
 });
@@ -782,6 +884,7 @@ on('#filterReset', 'click', () => {
   $$('.filter[data-filter]').forEach((x) => x.classList.remove('is-on'));
   filter = 'pending';
   $$('.tab[data-tab]').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === 'pending'));
+  setPageTitle();
   load(true);
   paintFilterDot();
 });
@@ -893,20 +996,27 @@ if (backupBtn) backupBtn.addEventListener('click', async () => {
   }
 });
 on('#exportCsv', 'click', async () => {
+  const btn = $('#exportCsv');
+  if (btn) btn.disabled = true;
   try {
-    const res = await fetch(API + '/api/admin/orders.csv', { headers: { Authorization: 'Bearer ' + token, 'X-Device': DEVICE } });
-    if (!res.ok) throw new Error('failed');
-    const blob = await res.blob();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'mg-scrub-orders.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    toast('تم تصدير الطلبات');
+    const all = [];
+    let offset = 0;
+    let total = Infinity;
+    while (offset < total && all.length < 20000) {
+      const d = await api(`/api/admin/orders?limit=100&offset=${offset}&status=all`);
+      const got = d.orders || [];
+      if (!got.length) break;
+      all.push(...got);
+      total = Number(d.total || 0);
+      offset += got.length;
+      if (!total) break;
+    }
+    if (!all.length) { toast('لا توجد طلبات للتصدير'); return; }
+    if (saveSheet(`mg-scrub-orders-${todayStamp()}.xlsx`, all, 'كل الطلبات')) toast(`تم تصدير ${all.length} طلب في ملف Excel`);
   } catch {
     toast('تعذّر تصدير الطلبات');
+  } finally {
+    if (btn) btn.disabled = false;
   }
 });
 on('#logoutAll', 'click', async () => {
@@ -1282,21 +1392,50 @@ async function loadCounters() {
   } catch {}
 }
 
-if (tokenFromHash()) { token = tokenFromHash(); saveToken(token); }
+if (tokenFromHash()) {
+  token = tokenFromHash();
+  saveToken(token);
+  /* the session token rides in the URL hash between panel pages for in-app browsers:
+     read it once, then take it out of the address bar so it is not left in history, a
+     screenshot or a copied link */
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+}
 carryToken();
 /* keep the splash up until the session is checked, so the panel never appears and then bounces to sign-in */
+function startSession(st) {
+  if (st === 'auth') { reportAuthFail(); showSessionEnded(); return; }
+  /* a network problem is not a session: never render the panel on a guess */
+  if (st !== 'ok') { showCheckFailed(); return; }
+  showDash();
+  setPageTitle();
+  if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else if ($('#auditList')) loadAudit(); else loadCounters();
+  refreshInboxCounts();
+}
+function checkSession() {
+  /* an already-expired token never gets a chance to draw anything */
+  if (!token || tokenExpired(token)) { showSessionEnded(); return Promise.resolve('auth'); }
+  let done = false;
+  const slow = setTimeout(() => { if (!done) showCheckFailed(); }, 9000);
+  return refreshToken(true).then((st) => {
+    done = true; clearTimeout(slow);
+    startSession(st);
+    return st;
+  }).catch(() => { done = true; clearTimeout(slow); showCheckFailed(); return 'net'; });
+}
 if (token) {
-  Promise.race([refreshToken(true), new Promise((r) => setTimeout(() => r('net'), 8000))]).then((st) => {
-    if (st === 'auth') { reportAuthFail(); showSessionEnded(); return; }
-    showDash();
-    if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else if ($('#auditList')) loadAudit(); else loadCounters();
-    refreshInboxCounts();
-  });
+  checkSession();
 } else if (PAGE_NAME !== 'home') {
   showSessionEnded();
 } else {
   showAuth();
 }
+/* coming back from the background (or from the browser's back-forward cache) re-checks
+   the session before anything protected is shown again */
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  try { document.documentElement.classList.add('auth-gate'); } catch {}
+  checkSession();
+});
 
 /* ---------- scan & find ---------- */
 const scanView = $('#scanView');
@@ -1448,6 +1587,33 @@ async function markDelivered(o, delivered, btn, code, host) {
   }
 }
 
+/* the fixed "scan another" action: it shows after every scan, correct code or not */
+function scanAgainBar() {
+  let bar = document.getElementById('scanAgainBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'scanagain';
+    bar.id = 'scanAgainBar';
+    bar.hidden = true;
+    bar.innerHTML = '<button class="btn scanagain__btn" type="button" id="scanAgain">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4H8.5"/><path d="M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3"/>'
+      + '<path d="M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3"/><path d="M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3"/>'
+      + '<path d="M4.5 12h15"/></svg><span>مسح طلب آخر</span></button>';
+    scanView.appendChild(bar);
+    bar.querySelector('button').addEventListener('click', () => {
+      scanResult.hidden = true;
+      scanResult.innerHTML = '';
+      bar.hidden = true;
+      scanView.classList.remove('has-again');
+      scanView.classList.remove('is-result');
+      startCamera();
+    });
+  }
+  scanView.classList.add('has-again');
+  return bar;
+}
+
 async function handleCode(text) {
   if (!text) return;
   stopCamera();
@@ -1459,21 +1625,20 @@ async function handleCode(text) {
         : data.error === 'bad_signature' ? 'الرمز غير صالح أو تم التلاعب به'
         : 'لا يوجد طلب مطابق لهذا الرمز';
       scanHint.textContent = msg;
-      scanResult.hidden = true;
+      /* a clean error screen: the camera stage steps aside, the message and the action stay */
+      scanResult.innerHTML = '<p class="scan__fail">' + msg + '</p>';
+      scanResult.hidden = false;
+      scanView.classList.add('is-result');
+      scanAgainBar().hidden = false;
       return;
     }
     scanHint.textContent = 'تم قراءة الرمز';
     scanView.classList.add('is-result');
     orderCard(data.order, scanResult);
-    const again = document.createElement('button');
-    again.type = 'button';
-    again.className = 'btn btn--ghost';
-    again.style.marginTop = '10px';
-    again.textContent = 'مسح طلب آخر';
-    again.addEventListener('click', () => { scanResult.hidden = true; scanView.classList.remove('is-result'); startCamera(); });
-    scanResult.appendChild(again);
+    scanAgainBar().hidden = false;
   } catch {
     scanHint.textContent = 'تعذّر التحقق، يُرجى المحاولة مرة أخرى';
+    scanAgainBar().hidden = false;
   }
 }
 
@@ -1542,6 +1707,9 @@ async function tuneCamera(s) {
 
 async function startCamera() {
   scanResult.hidden = true;
+  const bar = document.getElementById('scanAgainBar');
+  if (bar) bar.hidden = true;
+  scanView.classList.remove('has-again');
   scanView.classList.remove('is-result');
   scanHint.textContent = 'جارٍ تشغيل الكاميرا…';
   const env = { facingMode: { ideal: 'environment' } };
@@ -1590,6 +1758,9 @@ function closeScan() {
   stopCamera();
   scanView.hidden = true;
   scanResult.hidden = true;
+  const bar = document.getElementById('scanAgainBar');
+  if (bar) bar.hidden = true;
+  scanView.classList.remove('has-again');
   document.body.style.overflow = '';
 }
 

@@ -11,9 +11,9 @@
 <meta name="description" content="لوحة إدارة متجر MG SCRUB.">
 <meta name="referrer" content="no-referrer">
 <title>الطلبات — MG SCRUB</title>
-<link rel="stylesheet" href="/assets/base.css?v=09f7c5">
-<link rel="stylesheet" href="/assets/app.css?v=e9fed3">
-<link rel="stylesheet" href="/assets/admin.css?v=6a754f">
+<link rel="stylesheet" href="/assets/base.css?v=bd6e14">
+<link rel="stylesheet" href="/assets/app.css?v=17ed3a">
+<link rel="stylesheet" href="/assets/admin.css?v=9ad5fc">
 
 <link rel="prefetch" href="/admin">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -26,9 +26,9 @@
 
 <section class="wrap">
   <div class="dash">
-    <div class="phead phead--tight">
+    <div class="phead">
       <a class="phead__back phead__back--icon" href="/admin" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="17" height="17"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></a>
-      <h1>الطلبات</h1>
+      <h1 id="pageTitle">طلبات لم يتم تأكيدها</h1>
       <div class="phead__acts">
         <button class="iconbtn" id="selMode" type="button" aria-label="تحديد طلبات" title="تحديد طلبات" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10"/><path d="M9 12h10"/><path d="M9 19h10"/><path d="M4.5 5l1.4 1.4L8 4.4"/><path d="M4.5 12l1.4 1.4L8 11.4"/><path d="M4.5 19l1.4 1.4L8 18.4"/></svg></button>
         <button class="iconbtn" id="refresh" type="button" aria-label="تحديث" title="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg></button>
@@ -54,14 +54,15 @@
 </section>
 <div class="bulkbar" id="bulkBar" hidden>
   <div class="bulkbar__top">
-    <b id="bulkCount">0 محدد</b>
+    <span class="bulkbar__count" id="bulkCount">0 محدد</span>
     <button class="bulkbar__link" id="bulkAll" type="button">تحديد الكل</button>
-    <button class="bulkbar__link" id="bulkClose" type="button">إلغاء</button>
+    <span class="bulkbar__sep" aria-hidden="true"></span>
+    <button class="bulkbar__link bulkbar__link--muted" id="bulkClose" type="button">إلغاء</button>
   </div>
   <div class="bulkbar__acts">
-    <button class="bulkbar__btn bulkbar__btn--ok" id="bulkPaid" type="button">تم استلام الدفع</button>
-    <button class="bulkbar__btn" id="bulkUnpaid" type="button">لم يُستلم</button>
-    <button class="bulkbar__btn" id="bulkCsv" type="button">تصدير CSV</button>
+    <button class="bulkbar__btn bulkbar__btn--ok" id="bulkPaid" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.5L9.2 17.3 4 12.1"/></svg><span>تم استلام الدفع</span></button>
+    <button class="bulkbar__btn" id="bulkUnpaid" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M8.2 12h7.6"/></svg><span>لم يُستلم</span></button>
+    <button class="bulkbar__btn" id="bulkCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.6"/><path d="M7.6 10.8L12 15.2l4.4-4.4"/><path d="M5 19.5h14"/></svg><span>تصدير Excel</span></button>
   </div>
 </div>
 <div class="sheet-wrap" id="filterWrap" role="dialog" aria-modal="true" aria-label="الفلاتر">
@@ -109,7 +110,8 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=b1fa2c" defer></script>
+<script src="/assets/xlsx.js" defer></script>
+<script src="/assets/admin.js?v=f2d81a" defer></script>
 <script src="/assets/motion.js?v=2bb518" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>

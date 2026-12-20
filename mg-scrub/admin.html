@@ -13,7 +13,7 @@
 <title>لوحة الإدارة — MG SCRUB</title>
 <link rel="stylesheet" href="/assets/base.css?v=bd6e14">
 <link rel="stylesheet" href="/assets/app.css?v=17ed3a">
-<link rel="stylesheet" href="/assets/admin.css?v=eb327a">
+<link rel="stylesheet" href="/assets/admin.css?v=9ad5fc">
 
 <link rel="prefetch" href="/admin/orders">
 <link rel="prefetch" href="/admin/messages">
@@ -77,15 +77,15 @@
   </a>
   <a class="sect__row sect__row--hot sect__row--oneline" href="/admin/orders?tab=pending">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v15L12 17l-7.5 3V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M9 8h6"/></svg>
-    <span><b>طلبات لسه ما اتأكدتش</b><i>الطلبات ال محتاجة تأكيد الدفع</i></span>
+    <span><b>طلبات لم يتم تأكيدها</b><i>الطلبات ال محتاجة تأكيد الدفع</i></span>
     <span class="sect__n" id="sectPending"></span>
   </a>
-  <a class="sect__row" href="/admin/scanner">
+  <a class="sect__row sect__row--deliv" href="/admin/scanner">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 12) scale(1.12) translate(-12 -12)"><path d="M9.2 4.4L4.6 6.5l1.7 4 1.9-1v9.1h7.6V9.5l1.9 1 1.7-4-4.6-2.1"/><path d="M9.4 4.6c.6 1.5 1.5 2.3 2.6 2.3s2-.8 2.6-2.3"/><path d="M10.2 14.3l1.5 1.5 2.5-2.9"/></g></svg>
     <span><b>قسم التسليمات</b><i>تسليم الزي للطلاب بالمسح أو بالبحث السريع</i></span>
     
   </a>
-  <a class="sect__row" href="/admin/delivered">
+  <a class="sect__row sect__row--delivered" href="/admin/delivered">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 8.2h15.6v9.9a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6z"/><path d="M4.2 8.2L6.9 4.2h10.2l2.7 4"/><path d="M8.8 13.7l2.3 2.3 4.4-4.9"/></svg>
     <span><b>الطلبات التي تم تسليمها</b><i>كل الطلبات اللي اتسلّمت للطلاب</i></span>
     <span class="sect__n" id="sectDelivered"></span>
@@ -121,7 +121,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=d27184" defer></script>
+<script src="/assets/admin.js?v=f2d81a" defer></script>
 <script src="/assets/motion.js?v=2bb518" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>

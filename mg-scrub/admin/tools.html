@@ -11,9 +11,9 @@
 <meta name="description" content="لوحة إدارة متجر MG SCRUB.">
 <meta name="referrer" content="no-referrer">
 <title>النسخ الاحتياطي والأدوات — MG SCRUB</title>
-<link rel="stylesheet" href="/assets/base.css?v=09f7c5">
-<link rel="stylesheet" href="/assets/app.css?v=e9fed3">
-<link rel="stylesheet" href="/assets/admin.css?v=6a754f">
+<link rel="stylesheet" href="/assets/base.css?v=bd6e14">
+<link rel="stylesheet" href="/assets/app.css?v=17ed3a">
+<link rel="stylesheet" href="/assets/admin.css?v=9ad5fc">
 
 <link rel="prefetch" href="/admin">
 <link rel="prefetch" href="/admin/audit">
@@ -28,7 +28,7 @@
 <section class="wrap">
   <div class="dash">
     <div class="phead">
-  <a class="phead__back" href="/admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="15" height="15"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> رجوع</a>
+  <a class="phead__back phead__back--icon" href="/admin" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="17" height="17"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></a>
   <h1>النسخ الاحتياطي والأدوات</h1>
   <div class="phead__acts"></div>
 </div>
@@ -39,7 +39,7 @@
       </button>
       <button class="tool" type="button" id="exportCsv">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12.5V21"/><path d="M8 16.5l4-4 4 4"/><path d="M20.4 18.4A5 5 0 0 0 18 9h-1.3A8 8 0 1 0 3 16.3"/></svg>
-        <span><b>تصدير CSV</b><i>ملف بكل الطلبات يفتح في إكسل</i></span>
+        <span><b>تصدير Excel</b><i>ملف بكل الطلبات يفتح في إكسل</i></span>
       </button>
       <button class="tool" type="button" id="backupBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12.5V21"/><path d="M8 16.5l4-4 4 4"/><path d="M20.4 18.4A5 5 0 0 0 18 9h-1.3A8 8 0 1 0 3 16.3"/></svg>
@@ -70,7 +70,8 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/admin.js?v=b1fa2c" defer></script>
+<script src="/assets/xlsx.js" defer></script>
+<script src="/assets/admin.js?v=f2d81a" defer></script>
 <script src="/assets/motion.js?v=2bb518" defer></script>
 <script src="/assets/errors.js?v=9228ae" defer></script>
 </body>
