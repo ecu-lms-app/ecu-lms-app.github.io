@@ -488,3 +488,33 @@ body:has(#authView:not([hidden])) .auth__card .field { margin-top: 0; }
   #printArea .pr__foot { margin-top: 12px; font-size: 10px; color: #666; }
   @page { size: A4; margin: 12mm; }
 }
+
+/* ---------- delivery code field: label + inline error, and a toast that stays on top ---------- */
+.toast { z-index: 130; }           /* above the scanner (95) and the sheets (70/94) */
+.dcode { display: grid; gap: 3px; justify-items: center; }
+.dcode { grid-template-columns: 1fr; }
+.dcode .input { width: 100%; max-width: none; text-align: center; }
+.dcode__lbl { font-size: 10.5px; color: var(--muted); }
+/* one line, always: the message never wraps */
+.dcode__err { font-size: 11px; font-weight: 700; color: var(--danger); text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; min-height: 0; }
+.dcode__err:empty { display: none; }
+.input.is-bad { border-color: var(--danger) !important; background: #fff8f8; }
+
+/* ---------- the delivery card fits a phone screen without scrolling ---------- */
+.deliver-card { padding: 12px; gap: 9px; border-radius: 18px; }
+.deliver-card h3 { font-size: 14.5px; gap: 6px; }
+.deliver-card .rows { gap: 7px 10px; padding-top: 9px; }
+.deliver-card .rows dt { font-size: 10px; }
+.deliver-card .rows dd { font-size: 12.5px; }
+.deliver-card .warn, .deliver-card .ok { font-size: 11.5px; padding: 7px 10px; border-radius: 10px; }
+.deliver-card .actions { grid-template-columns: 92px 1fr; align-items: end; gap: 8px; }
+.deliver-card .actions .btn { min-height: 44px; border-radius: 12px; }
+.deliver-card .actions .dcode__err { grid-column: 1 / -1; }
+.deliver-card .actions [data-undo] { grid-column: 1 / -1; }
+/* short screens (360x640): the secondary fields step aside so nothing needs scrolling */
+@media (max-height: 700px) {
+  .deliver-card .rows div[data-opt] { display: none; }
+  .deliver-card { padding: 10px; gap: 7px; }
+  .deliver-card .rows { gap: 5px 10px; padding-top: 7px; }
+}

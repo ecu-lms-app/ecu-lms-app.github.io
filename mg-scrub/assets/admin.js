@@ -673,6 +673,18 @@ if (pushBtn) {
   });
 }
 
+/* the build line is the page's own last-modified date, so it never goes stale */
+(function () {
+  const el = document.getElementById('buildStamp');
+  if (!el) return;
+  const raw = document.lastModified;
+  let txt = '';
+  try {
+    txt = new Date(raw).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' });
+  } catch { txt = raw; }
+  el.textContent = txt && txt !== 'Invalid Date' ? 'آخر تحديث للوحة: ' + txt : 'آخر تحديث للوحة: —';
+})();
+
 const soundBtn = $('#soundBtn');
 if (soundBtn) {
   const on = () => localStorage.getItem('mg_sound') === '1';
@@ -1015,9 +1027,10 @@ async function openSheet(no) {
       <span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>
       ${o.delivered_at ? '<span class="badge badge--delivered">تم التسليم</span>' : ''}
       <div class="delivery" style="margin:12px 0 2px">
-        <div><b>تأكيد التسليم</b><small>اكتب رمز التأكيد اللي يقوله الطالب عند الاستلام</small></div>
-        ${o.delivered_at ? '' : '<input class="input mono" id="delivCode" dir="ltr" inputmode="numeric" maxlength="6" placeholder="------" aria-label="رمز التأكيد" style="max-width:120px;text-align:center">'}
+        <div><b>تأكيد التسليم</b><small>اكتب كود التسليم اللي يقوله الطالب عند الاستلام</small></div>
+        ${o.delivered_at ? '' : '<div class="dcode"><input class="input mono" id="delivCode" dir="ltr" inputmode="numeric" maxlength="6" placeholder="------" aria-label="كود التسليم" aria-describedby="delivCodeLbl" data-dcode><span class="dcode__lbl" id="delivCodeLbl">كود التسليم</span></div>'}
       </div>
+      <span class="dcode__err" data-dcode-err role="alert"></span>
       ${o.image ? `<img class="sheet__img" src="${o.image}" alt="إثبات التحويل">` : `<p class="sheet__noimg">${o.method === 'cash' ? 'لا توجد صورة تحويل — الدفع نقدًا عند الطلب' : 'لا توجد صورة تحويل'}</p>`}
       ${prev.length ? `<p class="sheet__time">صور سابقة (${prev.length}):</p><div class="sheet__prev">${prev.map((x) => `<img src="${x.image}" alt="صورة تحويل سابقة">`).join('')}</div>` : ''}
       <div class="kv">
@@ -1102,8 +1115,7 @@ async function openSheet(no) {
       const codeEl = $('#delivCode');
       const code = codeEl ? codeEl.value.replace(/\D/g, '') : '';
       if (wantDelivered && code.length < 3) {
-        toast('اكتب رمز التأكيد اللي قاله الطالب');
-        if (codeEl) codeEl.focus();
+        dcodeError(sheet, 'اكتب كود التسليم اللي قاله الطالب', codeEl);
         return;
       }
       if (wantDelivered && !confirm(`تسجيل تسليم الطلب ${o.no}؟ هيظهر في «الطلبات التي تم تسليمها».`)) return;
@@ -1116,31 +1128,34 @@ async function openSheet(no) {
         });
         if (!res.ok) {
           if (res.error === 'not_paid') {
-            toast('لا يمكن تسجيل التسليم قبل تأكيد استلام الدفع');
+            dcodeError(sheet, 'الطلب لسه مدفوعش — أكّد استلام الدفع الأول', codeEl);
             bDeliver.disabled = false;
             bDeliver.textContent = 'تم التسليم';
             return;
           }
           if (res.error === 'bad_code' || res.error === 'code_required') {
-            toast('رمز التأكيد غلط');
+            dcodeFails += 1;
+            dcodeError(sheet, dcodeFails >= 3
+              ? `كود التسليم غير صحيح — جرّبت ${dcodeFails} مرات، اتأكد من الكود مع الطالب`
+              : 'كود التسليم غير صحيح — اسأل الطالب تاني', codeEl);
             bDeliver.disabled = false;
             bDeliver.textContent = 'تم التسليم';
-            if (codeEl) { codeEl.value = ''; codeEl.focus(); }
             return;
           }
           if (res.error === 'no_code') {
-            toast('الطلب مالوش رمز تأكيد — تواصل مع الدعم');
+            dcodeError(sheet, 'الطلب مالوش كود تسليم — تواصل مع الدعم', codeEl);
             bDeliver.disabled = false;
             bDeliver.textContent = 'تم التسليم';
             return;
           }
           throw new Error('failed');
         }
+        dcodeFails = 0;
         toast(wantDelivered ? 'تم تسجيل تسليم الطلب' : 'أُلغي تسجيل التسليم');
         closeSheet();
         load(true);
       } catch (e) {
-        toast(e && e.message === 'rate_limited' ? 'محاولات كتير — استنى دقيقة وجرب تاني' : 'تعذّر حفظ التسليم');
+        toast(e && e.message === 'rate_limited' ? 'محاولات كتير على الطلب ده — استنى دقيقة وجرب تاني' : 'تعذّر حفظ التسليم');
         bDeliver.disabled = false;
         bDeliver.textContent = wantDelivered ? 'تم التسليم' : 'إلغاء تسجيل التسليم';
       }
@@ -1340,22 +1355,22 @@ function orderCard(o, host) {
       </h3>
       <dl class="rows">
         <div><dt>رقم الطلب</dt><dd class="mono">${esc(o.no)}</dd></div>
-        <div><dt>الرقم المرجعي</dt><dd class="mono">${esc(o.ref)}</dd></div>
         <div><dt>الكود الجامعي</dt><dd class="mono">${esc(o.code)}</dd></div>
         <div><dt>الهاتف</dt><dd class="mono"><a href="tel:${esc(o.phone)}" dir="ltr">${esc(o.phone)}</a></dd></div>
-        <div><dt>الفرقة</dt><dd>${esc(editVal('year', o.year))}</dd></div>
-        <div><dt>المقاس</dt><dd>${esc(o.size)}</dd></div>
-        <div><dt>الأكمام</dt><dd>${esc(editVal('sleeves', o.sleeves))}</dd></div>
+        <div><dt>المقاس</dt><dd>${esc(o.size)} · ${esc(editVal('sleeves', o.sleeves))}</dd></div>
         <div><dt>نوع الطلب</dt><dd>${esc(editVal('labcoat', o.labcoat))}</dd></div>
         <div><dt>الإجمالي</dt><dd>${Number(o.price).toLocaleString('en-US')} ج.م</dd></div>
-        <div><dt>طريقة الدفع</dt><dd>${esc(editVal('method', o.method))}</dd></div>
+        <div data-opt><dt>الرقم المرجعي</dt><dd class="mono">${esc(o.ref)}</dd></div>
+        <div data-opt><dt>الفرقة</dt><dd>${esc(editVal('year', o.year))}</dd></div>
+        <div data-opt><dt>طريقة الدفع</dt><dd>${esc(editVal('method', o.method))}</dd></div>
       </dl>
       ${!paid ? '<p class="warn">هذا الطلب لم يُؤكَّد استلام دفعه بعد. يُرجى التحقق قبل التسليم.</p>' : ''}
       ${delivered ? `<p class="ok">تم تسجيل التسليم في ${fmt(o.delivered_at)}</p>` : ''}
       <div class="actions">
         ${delivered
           ? '<button class="btn btn--ghost" type="button" data-undo>إلغاء تسجيل التسليم</button>'
-          : '<input class="input mono" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="رمز التأكيد" aria-label="رمز التأكيد" data-dcode style="max-width:130px;text-align:center"><button class="btn" type="button" data-deliver>تم التسليم</button>'}
+          : '<div class="dcode"><input class="input mono" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="------" aria-label="كود التسليم" aria-describedby="dcodeLbl" data-dcode><span class="dcode__lbl" id="dcodeLbl">كود التسليم</span></div><button class="btn" type="button" data-deliver>تم التسليم</button>'}
+        <span class="dcode__err" data-dcode-err role="alert"></span>
       </div>
     </div>
   `;
@@ -1364,15 +1379,32 @@ function orderCard(o, host) {
   if (deliver) deliver.addEventListener('click', () => {
     const inp = host.querySelector('[data-dcode]');
     const code = inp ? inp.value.replace(/\D/g, '') : '';
-    if (code.length < 3) { toast('اكتب رمز التأكيد اللي قاله الطالب'); if (inp) inp.focus(); return; }
-    markDelivered(o, true, deliver, code);
+    if (code.length < 3) { dcodeError(host, 'اكتب كود التسليم اللي قاله الطالب', inp); return; }
+    markDelivered(o, true, deliver, code, host);
   });
-  if (undo) undo.addEventListener('click', () => markDelivered(o, false, undo));
+  if (undo) undo.addEventListener('click', () => markDelivered(o, false, undo, host));
 }
 
-async function markDelivered(o, delivered, btn, code) {
+/* one clear message under the delivery-code field, kept in sync with the red toast */
+function dcodeError(host, msg, input) {
+  const box = host && host.querySelector ? host.querySelector('[data-dcode-err]') : null;
+  if (box) box.textContent = msg || '';
+  if (input) {
+    input.classList.toggle('is-bad', !!msg);
+    if (msg) {
+      try { input.focus(); input.select(); } catch {}
+    }
+  }
+  if (msg) toast(msg);
+}
+let dcodeFails = 0;
+
+async function markDelivered(o, delivered, btn, code, host) {
   btn.disabled = true;
   btn.textContent = 'جارٍ الحفظ…';
+  const scope = host || btn.closest('.deliver-card, .sheet, .actions') || document;
+  const inp = scope.querySelector ? scope.querySelector('[data-dcode]') : null;
+  if (delivered) dcodeError(scope, '', inp);
   try {
     const data = await api(`/api/admin/orders/${encodeURIComponent(o.no)}/deliver`, {
       method: 'POST',
@@ -1380,25 +1412,30 @@ async function markDelivered(o, delivered, btn, code) {
     });
     if (!data.ok) {
       if (data.error === 'not_paid') {
-        toast('لا يمكن تسجيل التسليم قبل تأكيد استلام الدفع');
+        dcodeError(scope, 'الطلب لسه مدفوعش — أكّد استلام الدفع الأول', inp);
         btn.disabled = false;
         btn.textContent = 'تم التسليم';
         return;
       }
       if (data.error === 'bad_code' || data.error === 'code_required') {
-        toast('رمز التأكيد غلط');
+        dcodeFails += 1;
+        dcodeError(scope, dcodeFails >= 3
+          ? `كود التسليم غير صحيح — جرّبت ${dcodeFails} مرات، اتأكد من الكود مع الطالب`
+          : 'كود التسليم غير صحيح — اسأل الطالب تاني', inp);
         btn.disabled = false;
         btn.textContent = 'تم التسليم';
         return;
       }
       if (data.error === 'no_code') {
-        toast('الطلب مالوش رمز تأكيد — تواصل مع الدعم');
+        dcodeError(scope, 'الطلب مالوش كود تسليم — تواصل مع الدعم', inp);
         btn.disabled = false;
         btn.textContent = 'تم التسليم';
         return;
       }
       throw new Error('failed');
     }
+    dcodeFails = 0;
+    dcodeFails = 0;
     toast(delivered ? 'تم تسجيل تسليم الطلب' : 'أُلغي تسجيل التسليم');
     o.delivered_at = data.order.delivered_at;
     const host = (scanResult.hidden ? findResult : scanResult);

@@ -1,3 +1,17 @@
+/* the QR helper is only needed when a code is shown or copied: load it on demand */
+let qrLibPromise = null;
+function loadQrLib() {
+  if (window.MGQr) return Promise.resolve(window.MGQr);
+  if (qrLibPromise) return qrLibPromise;
+  qrLibPromise = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'assets/qr.js';
+    s.onload = () => res(window.MGQr);
+    s.onerror = () => rej(new Error('qr'));
+    document.head.appendChild(s);
+  });
+  return qrLibPromise;
+}
 /* MG SCRUB — order tracking */
 const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
 const NO_RE = /^SC-\d{4}-\d{4,5}$/;
@@ -106,7 +120,7 @@ const showRetry = (msg) => {
   row.hidden = false;
 };
 
-function render(data) {
+async function render(data) {
   const o = data.order;
   $('#oNo').textContent = o.no;
   $('#oRef').textContent = o.ref;
@@ -165,7 +179,8 @@ function render(data) {
   lastOrder = data.order;
   startWatching(data.order, { no: o.no, ref: o.ref, code: o.code });
   const box = $('#qrBox');
-  const cv = MGQr.canvas(data.qr, 720);
+  try { await loadQrLib(); } catch {}
+  const cv = window.MGQr.canvas(data.qr, 720);
   cv.className = 'qr__canvas';
   cv.setAttribute('aria-label', 'رمز التحقق');
   box.innerHTML = '';
@@ -389,7 +404,8 @@ $$('[data-copy], [data-copy-text]').forEach((btn) => {
     if (!v || v === '—') return;
     const msg = btn.dataset.copyText != null ? 'تم نسخ الرقم'
       : btn.dataset.copy === 'oNo' ? 'تم نسخ رقم الطلب' : 'تم نسخ الرقم المرجعي';
-    toast(await MGQr.copyText(v, msg));
+    try { await loadQrLib(); } catch {}
+    toast(await window.MGQr.copyText(v, msg));
   });
 });
 
@@ -408,7 +424,8 @@ $('#saveReceipt').addEventListener('click', async () => {
   const codeEl = document.querySelector('#deliveryCode');
   const code = codeEl && codeEl.textContent && codeEl.textContent.trim() !== '—' ? codeEl.textContent.trim() : '';
   toast('جارٍ تجهيز الصور…');
-  await MGQr.save(lastQr, lastOrder, st.label, st.tone, toast, code);
+  try { await loadQrLib(); } catch {}
+  await window.MGQr.save(lastQr, lastOrder, st.label, st.tone, toast, code);
 });
 
 /* ---------- one-hour edit window ---------- */

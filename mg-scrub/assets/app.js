@@ -1,3 +1,17 @@
+/* the QR helper is only needed when a code is shown or copied: load it on demand */
+let qrLibPromise = null;
+function loadQrLib() {
+  if (window.MGQr) return Promise.resolve(window.MGQr);
+  if (qrLibPromise) return qrLibPromise;
+  qrLibPromise = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'assets/qr.js';
+    s.onload = () => res(window.MGQr);
+    s.onerror = () => rej(new Error('qr'));
+    document.head.appendChild(s);
+  });
+  return qrLibPromise;
+}
 /* MG SCRUB — student order page */
 const API = 'https://ecu-scrubs-api.ecu-lms.workers.dev';
 const STATUS = {
@@ -186,6 +200,7 @@ $$('[data-copy], [data-copy-text]').forEach((btn) => {
   btn.addEventListener('click', async () => {
     const v = copyValueOf(btn);
     if (!v || v === '—') return;
+    try { await loadQrLib(); } catch {}
     if (!window.MGQr || !window.MGQr.copyText) {
       const ok = await copyText(v);
       toast(ok ? 'تم نسخ الرقم' : 'يُرجى نسخ الرقم يدويًا: ' + v);
@@ -638,7 +653,8 @@ async function submitOrder() {
     lastQr = data.qr;
     lastOrder = data.order;
     const box = $('#qrBox');
-    const cv = MGQr.canvas(data.qr, 720);
+    try { await loadQrLib(); } catch {}
+    const cv = window.MGQr.canvas(data.qr, 720);
     cv.className = 'qr__canvas';
     cv.setAttribute('aria-label', 'رمز التحقق');
     box.innerHTML = '';
@@ -678,7 +694,8 @@ $('#saveQr').addEventListener('click', async () => {
   if (!lastQr || !lastOrder) return toast('يُرجى إرسال الطلب أولًا');
   const st = statusOf(lastOrder);
   toast('جارٍ تجهيز الصور…');
-  await MGQr.save(lastQr, lastOrder, st.label, st.tone, toast);
+  try { await loadQrLib(); } catch {}
+  await window.MGQr.save(lastQr, lastOrder, st.label, st.tone, toast);
 });
 
 /* ---------- share the store ---------- */
