@@ -348,7 +348,6 @@ on('#loginForm', 'submit', async (e) => {
     setPageTitle();
     if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else if ($('#auditList')) loadAudit(); else loadCounters();
     try { refreshInboxCounts(); } catch {}
-    try { loadFunnel(); } catch {}
   } catch {
     err.textContent = 'تعذّر الاتصال بالخادم.';
   } finally {
@@ -2061,24 +2060,6 @@ on('#findForm', 'submit', async (e) => {
 
 
 /* ---------- last seven days: views, lookups, orders ---------- */
-async function loadFunnel() {
-  const el = $('#stFunnel');
-  if (!el) return;
-  try {
-    const d = await api('/api/admin/metrics');
-    if (!d || !d.ok) return;
-    const t = d.total || { view: 0, lookup: 0, order: 0 };
-    /* the limit counter stays hidden while it is zero: it only shows when a limit really tripped */
-    el.textContent = `${t.view} زيارة · ${t.lookup} بحث · ${t.order} طلب`
-      + (Number(t.limit || 0) > 0 ? ` · حدود اتلمست: ${t.limit}` : '');
-  } catch {
-    el.textContent = '—';
-  }
-}
-if ($('#stFunnel')) {
-  loadFunnel();
-  setInterval(loadFunnel, 120000);
-}
 
 /* ---------- sign out after a period with no activity ---------- */
 (() => {
