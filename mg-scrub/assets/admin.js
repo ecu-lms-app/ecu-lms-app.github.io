@@ -763,6 +763,13 @@ const b64uToBytes = (s) => {
    under the installed app's name when the notification's scope sits inside the app's scope. */
 const adminPush = (() => {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
+  const device = (() => {
+    try {
+      let v = localStorage.getItem('mg_push_dev');
+      if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('mg_push_dev', v); }
+      return v;
+    } catch { return ''; }
+  })();
   const find = async () => {
     try {
       const list = await navigator.serviceWorker.getRegistrations();
@@ -794,7 +801,7 @@ const adminPush = (() => {
       const keyRes = await fetch(API + '/api/push/key').then((x) => x.json()).catch(() => null);
       if (!keyRes || !keyRes.key) return null;
       const made = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(keyRes.key) });
-      const out = await api('/api/admin/push/subscribe', { method: 'POST', body: JSON.stringify({ scope: '/admin', subscription: made.toJSON() }) });
+      const out = await api('/api/admin/push/subscribe', { method: 'POST', body: JSON.stringify({ scope: '/admin', device, subscription: made.toJSON() }) });
       return out && out.ok ? made : null;
     } catch { return null; }
   };
@@ -814,7 +821,13 @@ const adminPush = (() => {
   const migrate = async () => {
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
-      if (!(await sub()) && !(await subscribe())) return;
+      let mine = await sub();
+      if (!mine) mine = await subscribe();
+      if (!mine) return;
+      /* the old subscription is only dropped once the server has this exact endpoint: a local
+         subscription the API never stored would otherwise leave the device with nothing */
+      const known = await api('/api/admin/push/subscribe', { method: 'POST', body: JSON.stringify({ scope: '/admin', device, subscription: mine.toJSON() }) }).catch(() => null);
+      if (!known || !known.ok) return;
       await dropRoot();
     } catch {}
   };

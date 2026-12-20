@@ -2702,8 +2702,10 @@ var Store = class {
           const cur = (await s.get("meta:push")) || [];
           const sub = args.sub || {};
           if (!sub.endpoint || !sub.p256dh || !sub.auth) return Response.json({ ok: false, error: "bad_sub" });
-          const next = cur.filter((x) => x.endpoint !== sub.endpoint);
-          next.push({ endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth, scope: sub.scope === "/admin" ? "/admin" : "/", at: new Date().toISOString(), ua: S(sub.ua).slice(0, 120) });
+          const dev = S(sub.device).slice(0, 40);
+          /* one entry per browser: a device that re-subscribes from another worker replaces its old one */
+          const next = cur.filter((x) => x.endpoint !== sub.endpoint && !(dev && x.device === dev));
+          next.push({ endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth, scope: sub.scope === "/admin" ? "/admin" : "/", device: dev, at: new Date().toISOString(), ua: S(sub.ua).slice(0, 120) });
           await s.put("meta:push", next.slice(-20));
           return Response.json({ ok: true, count: Math.min(next.length, 20) });
         }
@@ -3941,7 +3943,7 @@ var src_default = {
           if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) {
             return json({ ok: false, error: "bad_sub" }, 422, origin);
           }
-          const out = await doCall(env, "pushAdd", { sub: { endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, scope: body && body.scope === "/admin" ? "/admin" : "/", ua: request.headers.get("User-Agent") || "" } });
+          const out = await doCall(env, "pushAdd", { sub: { endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, scope: body && body.scope === "/admin" ? "/admin" : "/", device: body && body.device, ua: request.headers.get("User-Agent") || "" } });
           await audit("push_on", { count: out.count || 0 });
           return json({ ok: true, count: out.count || 0 }, 200, origin);
         }
@@ -4399,12 +4401,8 @@ var PUSH_BADGE = SITE_URL + "/assets/badge-96.png?v=2";
 async function pushAll(env, ctx, payload) {
   try {
     const out = await doCall(env, "pushList", {});
-    const all = (out && out.subs) || [];
-    if (!all.length) return;
-    /* a device that subscribed from the panel's own worker (/admin scope) gets the notification
-       under the MG SCRUB ADMIN app identity; while none exists we keep using the site-wide ones */
-    const adminSubs = all.filter((x) => x.scope === "/admin");
-    const subs = adminSubs.length ? adminSubs : all;
+    const subs = (out && out.subs) || [];
+    if (!subs.length) return;
     const body = Object.assign({ icon: PUSH_ICON, badge: PUSH_BADGE }, payload);
     const results = await Promise.all(subs.map((sub) => pushSend(env, sub, body)));
     /* a push service that answers 404/410 means the device is gone: drop it */
