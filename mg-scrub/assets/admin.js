@@ -859,6 +859,17 @@ const adminPush = (() => {
   };
   return { ready, sub, subscribe, dropRoot, migrate };
 })();
+/* the back arrow on the list pages points at the dashboard, and Android's back gesture must land
+   there too instead of leaving the app when a notification opened the page directly */
+try {
+  const backLink = document.querySelector('a.phead__back');
+  const backHref = backLink ? (backLink.getAttribute('href') || '').split('#')[0] : '';
+  if (backHref === '/admin' && location.pathname !== '/admin/edit') {
+    history.pushState({ mgPanel: 1 }, '', location.href);
+    window.addEventListener('popstate', () => { location.replace('/admin'); });
+  }
+} catch {}
+
 if (adminPush) {
   adminPush.migrate();
   /* the token can arrive a moment after the script runs, and the app can be resumed later */
