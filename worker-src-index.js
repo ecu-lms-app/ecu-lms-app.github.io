@@ -3963,6 +3963,11 @@ var src_default = {
           await audit("push_clear", { count: out.removed || 0 });
           return json({ ok: true, removed: out.removed || 0 }, 200, origin);
         }
+        if (path === "/api/admin/push/list" && method === "GET") {
+          const out = await doCall(env, "pushList", {});
+          const subs = ((out && out.subs) || []).map((x) => ({ scope: x.scope || "/", device: x.device || "", at: x.at || "", ua: S(x.ua).slice(0, 40) }));
+          return json({ ok: true, count: subs.length, subs }, 200, origin);
+        }
         if (path === "/api/admin/push/test" && method === "POST") {
           const out = await doCall(env, "pushList", {});
           const subs = (out && out.subs) || [];

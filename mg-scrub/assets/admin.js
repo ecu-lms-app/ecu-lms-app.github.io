@@ -833,7 +833,12 @@ const adminPush = (() => {
   };
   return { ready, sub, subscribe, dropRoot, migrate };
 })();
-if (adminPush) adminPush.migrate();
+if (adminPush) {
+  adminPush.migrate();
+  /* the token can arrive a moment after the script runs, and the app can be resumed later */
+  setTimeout(() => adminPush.migrate(), 3000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') adminPush.migrate(); });
+}
 const pushBtn = $('#pushBtn');
 if (pushBtn) {
   const stateEl = $('#pushState');
