@@ -3025,6 +3025,21 @@ var publicOrder = /* @__PURE__ */ __name((o) => ({
   edit_until: editUntil(o),
   editable: editable(o)
 }), "publicOrder");
+/* every time a limit actually stops someone, count it for the day and leave one line in the
+   panel's error list (at most once every 6 hours per limit), so a trip is visible, not silent */
+var limitHit = async (env, name, detail) => {
+  try { await doCall(env, "metric", { day: new Date().toISOString().slice(0, 10), event: "limit_" + name }); } catch (e) {}
+  try {
+    const once = await doCall(env, "rate", { key: "limitalert:" + name, max: 1, windowMs: 6 * 36e5 });
+    if (once.allowed) {
+      await doCall(env, "addError", {
+        where: "server", path: "/limit/" + name, method: "POST",
+        message: "\u062d\u062f \u0627\u062a\u0644\u0645\u0633: " + name,
+        detail: String(detail || "").slice(0, 200)
+      });
+    }
+  } catch (e) {}
+};
 var notify = (env, ctx, text) => {
   const send = async () => {
     if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
@@ -3359,8 +3374,10 @@ var src_default = {
       if (path === "/api/orders" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
         const ip = clientIp(request);
-        const rlIp = await doCall(env, "rate", { key: "order:ip:" + ip, max: 600, windowMs: 36e5 });
-        if (!rlIp.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlIp.retryAfter }, 429, origin);
+        /* one college network shares a single public IP: 900 students ordering at once must
+           never hit this. The per-device daily cap and Turnstile are the real abuse guards */
+        const rlIp = await doCall(env, "rate", { key: "order:ip:" + ip, max: 4000, windowMs: 36e5 });
+        if (!rlIp.allowed) { await limitHit(env, "order_ip", "ip=" + ip); return json({ ok: false, error: "rate_limited", retry_after: rlIp.retryAfter }, 429, origin); }
         let body;
         try {
           body = await request.json();
@@ -3384,13 +3401,17 @@ var src_default = {
         if (!tsr) return json({ ok: false, error: "turnstile_failed" }, 403, origin);
         const dev = await deviceKey(request, env);
         const subs = [
-          { key: "order:ipok:" + ip, max: 600, windowMs: 36e5 },
+          { key: "order:ipok:" + ip, max: 4000, windowMs: 36e5 },
           { key: "order:devok:" + dev, max: 5, windowMs: 864e5 },
-          { key: "order:all", max: 1200, windowMs: 36e5 }
+          { key: "order:all", max: 6000, windowMs: 36e5 }
         ];
         for (const c of subs) {
           const r = await doCall(env, "rate", { key: c.key, max: c.max, windowMs: c.windowMs, peek: true });
-          if (!r.allowed) return json({ ok: false, error: "rate_limited", retry_after: r.retryAfter }, 429, origin);
+          if (!r.allowed) {
+            const which = c.key.indexOf("devok") >= 0 ? "order_device" : c.key.indexOf("ipok") >= 0 ? "order_ip_ok" : "order_all";
+            await limitHit(env, which, c.key.indexOf("devok") >= 0 ? "device=" + dev : "ip=" + ip);
+            return json({ ok: false, error: "rate_limited", retry_after: r.retryAfter }, 429, origin);
+          }
         }
         const rlCode = await doCall(env, "rate", { key: "order:code:" + clean.code, max: 3, windowMs: 36e5 });
         if (!rlCode.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlCode.retryAfter }, 429, origin);
@@ -3446,14 +3467,19 @@ var src_default = {
         }
         /* the page-open health check has its own bucket: it must never use up a student's searches */
         if (body && body.probe) {
-          const rlProbe = await doCall(env, "rate", { key: "probe:ip:" + ip, max: 240, windowMs: 36e5 });
-          if (!rlProbe.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlProbe.retryAfter }, 429, origin);
+          const rlProbe = await doCall(env, "rate", { key: "probe:ip:" + ip, max: 2000, windowMs: 36e5 });
+          if (!rlProbe.allowed) { await limitHit(env, "probe_ip", "ip=" + ip); return json({ ok: false, error: "rate_limited", retry_after: rlProbe.retryAfter }, 429, origin); }
           const v = await doCall(env, "version", {});
           if (!v || v.ver == null) return json({ ok: false, error: "service_busy" }, 503, origin);
           return json({ ok: true, svc: "up" }, 200, origin);
         }
-        const rl = await doCall(env, "rate", { key: "lookup:ip:" + ip, max: 400, windowMs: 36e5 });
-        if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
+        /* a status poll from an open tracking page is not a search: it has its own, much
+           larger bucket so 900 students on one college IP can keep their page open */
+        const isPoll = !!(body && body.w);
+        const rl = isPoll
+          ? await doCall(env, "rate", { key: "poll:ip:" + ip, max: 60000, windowMs: 36e5 })
+          : await doCall(env, "rate", { key: "lookup:ip:" + ip, max: 6000, windowMs: 36e5 });
+        if (!rl.allowed) { await limitHit(env, isPoll ? "poll_ip" : "lookup_ip", "ip=" + ip); return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin); }
         const no = S(body.no).toUpperCase();
         const ref = normRef(body.ref);
         const code = S(body.code).replace(/[\s-]/g, "");
@@ -3545,8 +3571,8 @@ var src_default = {
       if (path === "/api/orders/find" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
                 const ip = clientIp(request);
-        const rl = await doCall(env, "rate", { key: "find:ip:" + ip, max: 300, windowMs: 36e5 });
-        if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
+        const rl = await doCall(env, "rate", { key: "find:ip:" + ip, max: 3000, windowMs: 36e5 });
+        if (!rl.allowed) { await limitHit(env, "find_ip", "ip=" + ip); return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin); }
         let body;
         try {
           body = await request.json();
@@ -3561,7 +3587,7 @@ var src_default = {
         const wantName = normName(body.name);
         if (wantName.length < 2) return json({ ok: false, error: "name_required", message: "\u0627\u0643\u062a\u0628 \u0627\u0633\u0645\u0643 \u0643\u0645\u0627 \u0647\u0648 \u0641\u064a \u0627\u0644\u0643\u0644\u064a\u0629" }, 400, origin);
         const rlPhone = await doCall(env, "rate", { key: "find:phone:" + phone, max: 5, windowMs: 36e5 });
-        if (!rlPhone.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlPhone.retryAfter }, 429, origin);
+        if (!rlPhone.allowed) { await limitHit(env, "find_phone", "phone=" + phone.slice(0, 6) + "***"); return json({ ok: false, error: "rate_limited", retry_after: rlPhone.retryAfter }, 429, origin); }
         const list = await doCall(env, "list", { all: true });
         const hits = (list.orders || []).filter((o) => String(o.phone || "") === phone && String(o.code || "") === code && nameMatches(wantName, o.name));
         if (!hits.length) {
@@ -3583,7 +3609,7 @@ var src_default = {
       if (path === "/api/orders/receipt-token" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
         const ip = clientIp(request);
-        const rl = await doCall(env, "rate", { key: "rtok:ip:" + ip, max: 600, windowMs: 36e5 });
+        const rl = await doCall(env, "rate", { key: "rtok:ip:" + ip, max: 4000, windowMs: 36e5 });
         if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
         let body;
         try {
@@ -3688,7 +3714,7 @@ var src_default = {
       if (path === "/api/orders/edit" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
                 const ip = clientIp(request);
-        const rl = await doCall(env, "rate", { key: "edit:ip:" + ip, max: 40, windowMs: 36e5 });
+        const rl = await doCall(env, "rate", { key: "edit:ip:" + ip, max: 1500, windowMs: 36e5 });
         if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
         let body;
         try {
@@ -4039,8 +4065,9 @@ var src_default = {
             if (parts.length < 3) continue;
             const day = parts[1];
             const event = parts[2];
-            days[day] = days[day] || { view: 0, lookup: 0, order: 0 };
-            days[day][event] = Number(row.v) || 0;
+            days[day] = days[day] || { view: 0, lookup: 0, order: 0, limit: 0 };
+            if (String(event).indexOf("limit_") === 0) days[day].limit += Number(row.v) || 0;
+            else days[day][event] = Number(row.v) || 0;
           }
           const liveOrders = (await doCall(env, "list", { all: true })).orders || [];
           const createdByDay = {};
@@ -4054,7 +4081,7 @@ var src_default = {
           }
           for (const d of Object.keys(days)) days[d].order = createdByDay[d] || 0;
           const list = Object.keys(days).sort().slice(-7).map((d) => ({ day: d, ...days[d] }));
-          const total = list.reduce((a, d) => ({ view: a.view + d.view, lookup: a.lookup + d.lookup, order: a.order + d.order }), { view: 0, lookup: 0, order: 0 });
+          const total = list.reduce((a, d) => ({ view: a.view + d.view, lookup: a.lookup + d.lookup, order: a.order + d.order, limit: a.limit + (d.limit || 0) }), { view: 0, lookup: 0, order: 0, limit: 0 });
           return json({ ok: true, days: list, total }, 200, origin);
         }
         if (path === "/api/admin/stats" && method === "GET") {

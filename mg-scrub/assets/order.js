@@ -794,10 +794,13 @@ function readyBanner() {
 
 function checkStatus() {
   if (!watchCreds) return;
+  /* a page in the background does not need a live status, and on a shared college network
+     every poll costs the same IP: the flag lets the server put these in their own bucket */
+  if (document.hidden) return;
   fetch(API + '/api/orders/lookup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(watchCreds),
+    body: JSON.stringify(Object.assign({ w: 1 }, watchCreds)),
   }).then((r) => {
     if (r.status === 404) {
       clearSaved();
@@ -834,6 +837,12 @@ function startWatching(order, creds) {
   watchStatus = order.status;
   if (watchTimer) clearInterval(watchTimer);
   watchTimer = setInterval(checkStatus, 45000);
+  /* after ten minutes the order rarely changes: poll half as often */
+  setTimeout(() => {
+    if (!watchTimer) return;
+    clearInterval(watchTimer);
+    watchTimer = setInterval(checkStatus, 120000);
+  }, 10 * 60 * 1000);
   if (order.status === 'paid') paidBanner();
   if (order.status === 'ready') readyBanner();
 }
