@@ -1770,8 +1770,10 @@ function nameMatches(want, stored) {
   const have = normName(stored);
   if (!want || !have) return false;
   if (have === want) return true;
-  const tokens = have.split(" ");
-  return want.split(" ").every((t) => tokens.includes(t));
+  /* the whole name must match: every word of the stored name has to appear in what the
+     student typed (extra words are fine), so one shared first name is not enough */
+  const typed = want.split(" ");
+  return have.split(" ").every((t) => typed.includes(t));
 }
 var normRef = /* @__PURE__ */ __name((v) => S(v).toUpperCase().replace(/[\s-]/g, ""), "normRef");
 function sniffImage(dataUrl) {

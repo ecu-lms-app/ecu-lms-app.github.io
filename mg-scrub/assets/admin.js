@@ -614,7 +614,6 @@ const PLAN_AR = { full: 'المبلغ كامل', half: 'ديبوزيت نصف ا
 function sheetCols() {
   return [
     { header: 'رقم الطلب', min: 13, max: 16, type: 'text' },
-    { header: 'الرقم المرجعي', min: 11, max: 15, type: 'text' },
     { header: 'الكود الجامعي', min: 12, max: 15, type: 'text' },
     { header: 'اسم الطالب', min: 12, max: 26, type: 'text' },
     { header: 'الهاتف', min: 12, max: 14, type: 'text' },
@@ -649,7 +648,7 @@ function sheetRow(o) {
   const due = o.due_later != null ? Number(o.due_later) : (plan === 'half' ? price - paidNow : 0);
   const pieces = Array.isArray(o.items) && o.items.length ? o.items.length : 1;
   return [
-    o.no || '', o.ref || '', o.code || '', o.name || '', o.phone || '', Number(o.year) || '', o.size || '',
+    o.no || '', o.code || '', o.name || '', o.phone || '', Number(o.year) || '', o.size || '',
     o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام',
     o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط',
     pieces, sheetItemsText(o),
@@ -1793,11 +1792,15 @@ async function markDelivered(o, delivered, btn, code, host) {
       throw new Error('failed');
     }
     dcodeFails = 0;
-    dcodeFails = 0;
     toast(delivered ? 'تم تسجيل تسليم الطلب' : 'أُلغي تسجيل التسليم');
     o.delivered_at = data.order.delivered_at;
-    const host = (scanResult.hidden ? findResult : scanResult);
-    orderCard(o, host);
+    /* redraw the card the admin is actually looking at: the caller's host, never a guess */
+    const target = host || scope;
+    if (target && typeof target.innerHTML === 'string') orderCard(o, target);
+    if (btn && btn.isConnected) {
+      btn.disabled = false;
+      btn.textContent = delivered ? 'إلغاء تسجيل التسليم' : 'تم التسليم';
+    }
     load();
   } catch (e) {
     toast(e && e.message === 'rate_limited' ? 'محاولات كتير — استنى دقيقة وجرب تاني' : 'تعذّر حفظ التسليم');
