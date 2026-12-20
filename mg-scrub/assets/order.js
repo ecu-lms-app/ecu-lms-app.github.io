@@ -47,10 +47,21 @@ const fmt = (iso) => {
 };
 
 const SAVED_DAYS = 30;
+const SKEY = 'mgscrub_track_s';
+/* what stays on the device is the order number and the reference only. The university code
+   lives in sessionStorage, so it is gone when the browser closes: someone else holding the
+   phone cannot open a student's order, and the full order is never one tap away tomorrow. */
 const readSaved = () => {
   try {
+    const s = JSON.parse(sessionStorage.getItem(SKEY) || 'null');
+    if (s && s.no && s.ref && s.code) {
+      if (s.at && Date.now() - Number(s.at) > SAVED_DAYS * 864e5) { clearSaved(); return null; }
+      return s;
+    }
+  } catch {}
+  try {
     const v = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (v && v.code && v.no && v.ref) {
+    if (v && v.no && v.ref) {
       if (v.at && Date.now() - Number(v.at) > SAVED_DAYS * 864e5) { clearSaved(); return null; }
       return v;
     }
@@ -76,9 +87,16 @@ async function checkService() {
 }
 try { checkService(); } catch {}
 
-const saveSaved = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+const saveSaved = (v) => {
+  const at = v.at || Date.now();
+  try { sessionStorage.setItem(SKEY, JSON.stringify({ code: v.code, no: v.no, ref: v.ref, at })); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify({ no: v.no, ref: v.ref, at })); } catch {}
+};
 
-const clearSaved = () => { try { localStorage.removeItem(KEY); } catch {} };
+const clearSaved = () => {
+  try { localStorage.removeItem(KEY); } catch {}
+  try { sessionStorage.removeItem(SKEY); } catch {}
+};
 
 /* a real per-IP limiter always sends retry_after; a 429 without it means the store
    itself is unavailable (quota/maintenance), which is not the student's attempts */
@@ -214,25 +232,54 @@ function setTab(tab, animate) {
 /* the order saved on this device, offered as a card in the search view */
 function renderLastOrderCard() {
   const card = document.getElementById('lastOrderCard');
-  if (!card) return;
+  const wrap = document.getElementById('lastOrderWrap') || card;
+  if (!card || !wrap) return;
+  const clr0 = document.getElementById('lastOrderClear');
+  if (clr0 && !clr0.__wired) {
+    clr0.__wired = true;
+    clr0.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearSaved();
+      wrap.hidden = true;
+      toast('اتمسح من الجهاز');
+    });
+  }
   const s = readSaved();
-  if (!s || !s.no) { card.hidden = true; return; }
+  if (!s || !s.no) { wrap.hidden = true; return; }
   const noEl = document.getElementById('lastOrderNo');
   const stEl = document.getElementById('lastOrderStatus');
   if (noEl) noEl.textContent = s.no;
-  if (stEl) stEl.textContent = 'افتح';
-  card.hidden = false;
+  if (stEl) stEl.textContent = s.code ? 'افتح' : 'أكمل';
+  wrap.hidden = false;
   if (!card.__wired) {
     card.__wired = true;
     card.addEventListener('click', () => {
       const v = readSaved();
       if (!v) return;
       const c = document.getElementById('code'), n = document.getElementById('no'), r = document.getElementById('ref');
-      if (c) c.value = v.code || '';
       if (n) n.value = v.no || '';
       if (r) r.value = v.ref || '';
-      const f = document.getElementById('lookupForm');
-      if (f) f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      if (v.code) {
+        if (c) c.value = v.code;
+        const f = document.getElementById('lookupForm');
+        if (f) f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        return;
+      }
+      /* a new session (or a phone that changed hands): the number is filled in, the student
+         types their own university code before anything opens */
+      openSearch('lookup');
+      if (c) { c.value = ''; c.focus(); }
+      toast('اكتب الكود الجامعي عشان نفتح طلبك');
+    });
+  }
+  const clr = document.getElementById('lastOrderClear');
+  if (clr && !clr.__wired) {
+    clr.__wired = true;
+    clr.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearSaved();
+      wrap.hidden = true;
+      toast('اتمسح من الجهاز');
     });
   }
 }
@@ -382,7 +429,7 @@ const boot = async () => {
     showForm();
     return;
   }
-  if (saved) {
+  if (saved && saved.code) {
     $('#code').value = saved.code;
     $('#no').value = saved.no;
     $('#ref').value = saved.ref;
@@ -390,6 +437,16 @@ const boot = async () => {
     if (r === 'ok') return;
     if (r === 'offline') showRetry();
     showForm();
+    return;
+  }
+  if (saved) {
+    /* only the number and the reference are on the device now: never ask the server with a
+       missing code, just fill what we know and wait for the student to type it */
+    $('#no').value = saved.no || '';
+    $('#ref').value = saved.ref || '';
+    openSearch('lookup');
+    const c = $('#code');
+    if (c) { c.value = ''; c.focus(); }
     return;
   }
   openSearch('lookup');
@@ -688,6 +745,20 @@ if (findBtn) {
 const itemsText = (o) => (o && o.items && o.items.length ? o.items : [{ size: o && o.size, sleeves: o && o.sleeves, labcoat: o && o.labcoat }])
   .map((it) => `${it.size} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`).join('  +  ');
 
+/* a page restored from the back-forward cache after the browser was closed must not keep
+   showing the last student's order: with no session copy of the code there is nothing that
+   proves this person is the one who opened it */
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  const res = document.getElementById('result');
+  if (!res || res.hidden) return;
+  const v = readSaved();
+  if (v && v.code) return;
+  res.hidden = true;
+  openSearch('lookup');
+  toast('اكتب الكود الجامعي عشان تفتح طلبك تاني');
+});
+
 /* ---------- tell the student when the payment is confirmed ---------- */
 let watchStatus = null;
 let watchTimer = null;
@@ -790,10 +861,13 @@ if ('serviceWorker' in navigator) {
 (function initSearch() {
   const q = new URLSearchParams(location.search);
   if (q.get('find') === '1') {
+    const phone = q.get('phone') || '', code = q.get('code') || '';
     openSearch('find');
-    if (q.get('phone')) document.getElementById('findPhone').value = q.get('phone');
-    if (q.get('code')) document.getElementById('findCode').value = q.get('code');
-    if (q.get('phone') && q.get('code')) document.getElementById('findBtn').click();
+    if (phone) document.getElementById('findPhone').value = phone;
+    if (code) document.getElementById('findCode').value = code;
+    /* the phone and the university code must not stay in the address bar or in history */
+    try { history.replaceState(null, '', location.pathname); } catch {}
+    if (phone && code) document.getElementById('findBtn').click();
   }
 })();
 

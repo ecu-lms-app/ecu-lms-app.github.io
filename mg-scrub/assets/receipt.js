@@ -14,7 +14,12 @@ const fmt = (iso) => {
 };
 const normRef = (v) => String(v || '').trim().toUpperCase().replace(/[\s-]/g, '');
 const params = new URLSearchParams(location.search);
+/* the university code only ever sits in this browsing session, never in the long-lived copy */
 const saved = (() => {
+  try {
+    const s = JSON.parse(sessionStorage.getItem('mgscrub_track_s') || 'null');
+    if (s && s.no && s.ref && s.code) return s;
+  } catch {}
   try {
     const v = JSON.parse(localStorage.getItem('mgscrub_track') || 'null');
     if (!v) return null;
@@ -27,6 +32,9 @@ const cred = {
   ref: normRef(params.get('ref') || (saved && saved.ref) || ''),
   code: (params.get('code') || (saved && saved.code) || '').trim().replace(/[\s-]/g, ''),
 };
+/* the receipt link carries the order number, reference and code: read them once, then take
+   them out of the address bar so they are not left in history or a screenshot */
+try { if (location.search) history.replaceState(null, '', location.pathname); } catch {}
 
 function fail(msg) {
   $('#msg').textContent = msg;
