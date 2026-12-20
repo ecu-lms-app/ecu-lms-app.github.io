@@ -2709,6 +2709,14 @@ var Store = class {
           await s.put("meta:push", next.slice(-20));
           return Response.json({ ok: true, count: Math.min(next.length, 20) });
         }
+        case "metaGet": {
+          const v = await s.get(S(args.key));
+          return Response.json({ ok: true, value: v || null });
+        }
+        case "pushLog": {
+          await s.put("meta:push:last", args.log || null);
+          return Response.json({ ok: true });
+        }
         case "pushList": {
           const cur = (await s.get("meta:push")) || [];
           return Response.json({ ok: true, subs: cur });
@@ -3966,7 +3974,29 @@ var src_default = {
         if (path === "/api/admin/push/list" && method === "GET") {
           const out = await doCall(env, "pushList", {});
           const subs = ((out && out.subs) || []).map((x) => ({ scope: x.scope || "/", device: x.device || "", at: x.at || "", ua: S(x.ua).slice(0, 40) }));
-          return json({ ok: true, count: subs.length, subs }, 200, origin);
+          const last = await doCall(env, "metaGet", { key: "meta:push:last" }).catch(() => null);
+          return json({ ok: true, count: subs.length, subs, last: (last && last.value) || null }, 200, origin);
+        }
+        if (path === "/api/admin/push/send" && method === "POST") {
+          let body = {};
+          try { body = await request.json(); } catch {}
+          const payload = {
+            title: S(body.title).slice(0, 80) || "MG SCRUB",
+            body: S(body.body).slice(0, 200),
+            tag: S(body.tag).slice(0, 60) || "mg-manual",
+            url: S(body.url).slice(0, 120) || "/admin/orders"
+          };
+          const out = await doCall(env, "pushList", {});
+          const subs = (out && out.subs) || [];
+          if (!subs.length) return json({ ok: false, error: "no_devices" }, 409, origin);
+          const results = await Promise.all(subs.map((sub) => pushSend(env, sub, Object.assign({ icon: PUSH_ICON, badge: PUSH_BADGE }, payload))));
+          const rows = subs.map((sub, i) => ({ scope: sub.scope || "/", ua: S(sub.ua).slice(0, 30), ok: !!(results[i] && results[i].ok), status: (results[i] && results[i].status) || 0 }));
+          for (let i = 0; i < subs.length; i++) {
+            if (rows[i].status === 404 || rows[i].status === 410) { try { await doCall(env, "pushDel", { endpoint: subs[i].endpoint }); } catch {} }
+          }
+          try { await doCall(env, "pushLog", { log: { at: new Date().toISOString(), title: payload.title, tag: payload.tag, results: rows } }); } catch {}
+          await audit("push_send", { sent: rows.filter((r) => r.ok).length, devices: rows.length });
+          return json({ ok: rows.some((r) => r.ok), devices: rows.length, sent: rows.filter((r) => r.ok).length, results: rows }, 200, origin);
         }
         if (path === "/api/admin/push/test" && method === "POST") {
           const out = await doCall(env, "pushList", {});
@@ -4410,6 +4440,16 @@ async function pushAll(env, ctx, payload) {
     if (!subs.length) return;
     const body = Object.assign({ icon: PUSH_ICON, badge: PUSH_BADGE }, payload);
     const results = await Promise.all(subs.map((sub) => pushSend(env, sub, body)));
+    try {
+      await doCall(env, "pushLog", {
+        log: {
+          at: new Date().toISOString(),
+          title: S(payload && payload.title).slice(0, 60),
+          tag: S(payload && payload.tag).slice(0, 60),
+          results: subs.map((sub, i) => ({ scope: sub.scope || "/", ua: S(sub.ua).slice(0, 30), ok: !!(results[i] && results[i].ok), status: (results[i] && results[i].status) || 0 }))
+        }
+      });
+    } catch {}
     /* a push service that answers 404/410 means the device is gone: drop it */
     for (let i = 0; i < subs.length; i++) {
       if (results[i] && (results[i].status === 404 || results[i].status === 410)) {
