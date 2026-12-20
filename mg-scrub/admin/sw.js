@@ -28,7 +28,13 @@ self.addEventListener('notificationclick', (e) => {
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) {
-      try { if (new URL(c.url).pathname.startsWith('/admin')) { await c.focus(); return; } } catch {}
+      try {
+        if (!new URL(c.url).pathname.startsWith('/admin')) continue;
+        /* an open panel may be signed out or on another screen: send it to the order page */
+        try { await c.navigate(target); } catch {}
+        await c.focus();
+        return;
+      } catch {}
     }
     await self.clients.openWindow(target);
   })());

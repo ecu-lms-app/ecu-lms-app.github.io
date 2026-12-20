@@ -1,6 +1,6 @@
 /* MG SCRUB service worker — keeps the app shell so the site opens from the home screen,
    always tries the network first so a deploy is never masked by a stale cache. */
-const CACHE = 'mg-scrub-v12-2026-12-21';
+const CACHE = 'mg-scrub-v13-2026-12-21';
 const CACHE_MAX = 40;
 const CACHEABLE = /\.(css|js|svg|png|jpg|jpeg|webp|woff2|webmanifest)$/;
 const SHELL = [
@@ -91,7 +91,11 @@ self.addEventListener('notificationclick', (e) => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) {
       try {
-        if (new URL(c.url).pathname.startsWith('/admin')) { await c.focus(); return; }
+        if (!new URL(c.url).pathname.startsWith('/admin')) continue;
+        /* an open panel may be signed out or on another screen: send it to the order page */
+        try { await c.navigate(target); } catch {}
+        await c.focus();
+        return;
       } catch {}
     }
     await self.clients.openWindow(target);

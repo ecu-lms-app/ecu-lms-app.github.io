@@ -253,6 +253,28 @@ function showCheckFailed() {
     if (err) err.textContent = 'تعذّر التحقق من الجلسة. اتأكد من الاتصال بالإنترنت وحدّث الصفحة.';
   }
 }
+/* a notification opens /admin/orders while signed out: the sign-in form must hand the page
+   back after the password, not drop him on the dashboard */
+const NEXT_KEY = 'mg_admin_next';
+function safeNext(v) {
+  const s = String(v || '');
+  if (!s.startsWith('/admin/')) return '';
+  if (s.includes('//') || s.includes('\\') || s.includes(':') || s.includes('..')) return '';
+  return s;
+}
+function saveNext(v) {
+  const n = safeNext(v);
+  if (!n) return;
+  try { sessionStorage.setItem(NEXT_KEY, n); } catch {}
+}
+function takeNext() {
+  try {
+    const n = sessionStorage.getItem(NEXT_KEY) || '';
+    sessionStorage.removeItem(NEXT_KEY);
+    return safeNext(n);
+  } catch { return ''; }
+}
+try { const qn = new URLSearchParams(location.search).get('next'); if (qn) saveNext(qn); } catch {}
 function showAuth() {
   const a = $('#authView'); const d = $('#dashView');
   hideBoot();
@@ -315,7 +337,9 @@ function showSessionEnded() {
   if (location.pathname === '/admin' || location.pathname === '/admin.html') {
     showAuth();
   } else {
-    location.replace('/admin');
+    const here = location.pathname + location.search;
+    saveNext(here);
+    location.replace('/admin?next=' + encodeURIComponent(here));
   }
 }
 
@@ -343,6 +367,8 @@ on('#loginForm', 'submit', async (e) => {
     }
     token = data.token;
     saveToken(token);
+    const goNext = takeNext();
+    if (goNext) { location.replace(goNext); return; }
     /* a password just accepted by the server counts as a verified session: the first list the
        admin opens must not show the check splash again */
     try { sessionStorage.setItem('mg_verified_at', String(Date.now())); } catch {}
