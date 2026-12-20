@@ -1,6 +1,6 @@
 /* MG SCRUB service worker — keeps the app shell so the site opens from the home screen,
    always tries the network first so a deploy is never masked by a stale cache. */
-const CACHE = 'mg-scrub-v7-2026-12-19';
+const CACHE = 'mg-scrub-v8-2026-12-20';
 const CACHE_MAX = 40;
 const CACHEABLE = /\.(css|js|svg|png|jpg|jpeg|webp|woff2|webmanifest)$/;
 const SHELL = [

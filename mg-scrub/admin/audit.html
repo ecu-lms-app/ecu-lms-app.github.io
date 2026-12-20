@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="/assets/guard.js"></script>
+
+<script src="/assets/admin-boot.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ec">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="سجل إجراءات لوحة إدارة متجر MG SCRUB.">
+<meta name="referrer" content="no-referrer">
+<title>سجل الإجراءات — MG SCRUB</title>
+<link rel="stylesheet" href="/assets/base.css?v=09f7c5">
+<link rel="stylesheet" href="/assets/app.css?v=e9fed3">
+<link rel="stylesheet" href="/assets/admin.css?v=6a754f">
+
+<link rel="prefetch" href="/admin">
+<link rel="prefetch" href="/admin/tools">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/favicon-16x16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/assets/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+</head>
+<body data-page="audit">
+
+<section class="wrap">
+  <div class="dash">
+    <div class="phead">
+  <a class="phead__back" href="/admin/tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="15" height="15"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg> رجوع</a>
+  <h1>سجل الإجراءات</h1>
+  <div class="phead__acts"><button class="iconbtn" id="refresh" type="button" aria-label="تحديث" title="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg></button></div>
+</div>
+    <div class="searchrow">
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+        <input id="auditSearch" type="search" placeholder="ابحث برقم الطلب أو الجهاز" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off">
+      </div>
+    </div>
+    <div class="filters filters--scroll" id="auditFilters" role="tablist" aria-label="نوع الإجراء">
+      <button class="filter is-on" type="button" data-f="all" role="tab" aria-selected="true">الكل</button>
+      <button class="filter" type="button" data-f="pay" role="tab" aria-selected="false">الدفع والحالة</button>
+      <button class="filter" type="button" data-f="deliver" role="tab" aria-selected="false">التسليم</button>
+      <button class="filter" type="button" data-f="edit" role="tab" aria-selected="false">تعديلات</button>
+      <button class="filter" type="button" data-f="delete" role="tab" aria-selected="false">حذف</button>
+      <button class="filter" type="button" data-f="backup" role="tab" aria-selected="false">نسخ واستعادة</button>
+    </div>
+    <p class="listnote" id="auditCount">…</p>
+    <div id="auditList"></div>
+  </div>
+</section>
+
+<footer class="foot">
+  <b>MG SCRUB</b><br>
+  خدمة طلابية مستقلة لكلية التمريض · الجامعة المصرية الصينية
+  <div class="foot__links">
+    <a class="foot__link" href="/terms">سياسة الاسترجاع</a>
+    <a class="foot__link" href="/feedback">شكوى أو استفسار</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/admin.js?v=b1fa2c" defer></script>
+<script src="/assets/motion.js?v=2bb518" defer></script>
+<script src="/assets/errors.js?v=9228ae" defer></script>
+</body>
+</html>

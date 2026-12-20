@@ -156,6 +156,7 @@ function render(data) {
       body: JSON.stringify({ no: o.no, ref: o.ref, code: o.code }),
     }).then((r) => r.json()).then((j) => {
       if (j && j.ok && j.delivery_code) { dc.textContent = j.delivery_code; $('#deliveryBox').hidden = false; }
+      else if (j && j.error === 'not_paid') { dc.textContent = 'يظهر بعد تأكيد الدفع'; $('#deliveryBox').hidden = false; }
     }).catch(() => {});
   }
   const wa = $('#waSupport');
@@ -195,7 +196,34 @@ function setTab(tab, animate) {
     }
   });
 }
+/* the order saved on this device, offered as a card in the search view */
+function renderLastOrderCard() {
+  const card = document.getElementById('lastOrderCard');
+  if (!card) return;
+  const s = readSaved();
+  if (!s || !s.no) { card.hidden = true; return; }
+  const noEl = document.getElementById('lastOrderNo');
+  const stEl = document.getElementById('lastOrderStatus');
+  if (noEl) noEl.textContent = s.no;
+  if (stEl) stEl.textContent = 'افتح';
+  card.hidden = false;
+  if (!card.__wired) {
+    card.__wired = true;
+    card.addEventListener('click', () => {
+      const v = readSaved();
+      if (!v) return;
+      const c = document.getElementById('code'), n = document.getElementById('no'), r = document.getElementById('ref');
+      if (c) c.value = v.code || '';
+      if (n) n.value = v.no || '';
+      if (r) r.value = v.ref || '';
+      const f = document.getElementById('lookupForm');
+      if (f) f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+  }
+}
+
 function openSearch(tab) {
+  try { renderLastOrderCard(); } catch {}
   const v = $('#searchView');
   if (!v) return;
   clearTimeout(svCloseTimer);

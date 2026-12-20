@@ -1947,6 +1947,9 @@ function validateEdit(b) {
   const phone = S(b.phone).replace(/[\s-]/g, "");
   if (!/^01\d{9}$/.test(phone))
     e.phone = "رقم الهاتف يجب أن يكون 11 رقمًا ويبدأ بـ 01";
+  const pay_plan = S(b.pay_plan);
+  if (!["full", "half"].includes(pay_plan))
+    e.pay_plan = "اختر طريقة السداد";
   const image = typeof b.image === "string" ? b.image : "";
   if (image) {
     if (!/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image))
@@ -1956,7 +1959,7 @@ function validateEdit(b) {
     else if (!sniffImage(image))
       e.image = "الملف المرفق ليس صورة صحيحة، يُرجى إرفاق صورة التحويل";
   }
-  return { errors: e, clean: { year, size, sleeves, labcoat, method, transfer, phone }, image };
+  return { errors: e, clean: { year, size, sleeves, labcoat, method, transfer, phone, pay_plan }, image };
 }
 __name(validateEdit, "validateEdit");
 
@@ -2115,6 +2118,30 @@ var decImg = async (env, stored) => {
   }
 };
 /* counters + version: the panel polls these two keys instead of re-reading every order */
+var idxGet = async (s) => {
+  try { const raw = await s.get("idx:orders"); return Array.isArray(raw) ? raw : null; } catch (e) { return null; }
+};
+var idxAdd = async (s, no, seq) => {
+  const idx = await idxGet(s) || [];
+  idx.push({ no, seq: Number(seq) || 0 });
+  await s.put("idx:orders", idx);
+};
+var idxDel = async (s, no) => {
+  const idx = await idxGet(s);
+  if (!idx) return;
+  await s.put("idx:orders", idx.filter((x) => x.no !== no));
+};
+var statsBump = async (s, order, dir) => {
+  let st = null;
+  try { st = await s.get("meta:stats"); } catch (e) {}
+  if (!st) return;
+  const add = (k, d) => { st[k] = (st[k] || 0) + d; };
+  add("size:" + String(order.size || "?"), dir);
+  add("sleeves:" + String(order.sleeves || "?"), dir);
+  add("year:" + String(order.year || "?"), dir);
+  add("item:" + (order.labcoat ? "coat" : "scrub"), dir);
+  await s.put("meta:stats", st);
+};
 var bumpMeta = async (s, delta) => {
   const c = (await s.get("meta:counters")) || { all: 0, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
   for (const k of Object.keys(delta || {})) c[k] = Math.max(0, Number(c[k] || 0) + Number(delta[k]));
@@ -2200,6 +2227,8 @@ var Store = class {
           await s.put("dcode:" + deliveryCode, no);
           await s.put("daycode:" + code + ":" + String(at).slice(0, 10), { no, created_at: at });
           await bumpMeta(s, { all: 1, pending: 1, undelivered: 1 });
+          await idxAdd(s, no, order.seq);
+          await statsBump(s, order, 1);
           return Response.json({ ok: true, order });
         }
         case "version": {
@@ -2222,7 +2251,66 @@ var Store = class {
               if (!(await s.get(k))) { await s.put(k, { no: o.no, created_at: o.created_at }); days += 1; }
             }
           }
-          return Response.json({ ok: true, orders: all.length, codes, dcodes, days });
+          const idx = all.map(([, o]) => ({ no: o.no, seq: Number(o.seq) || 0 }));
+          await s.put("idx:orders", idx);
+          const acc = {};
+          const add = (k) => { acc[k] = (acc[k] || 0) + 1; };
+          let revenue = 0;
+          for (const [, o] of all) {
+            add("size:" + String(o.size || "?")); add("sleeves:" + String(o.sleeves || "?")); add("year:" + String(o.year || "?")); add("item:" + (o.labcoat ? "coat" : "scrub"));
+            if (o.status === "paid") revenue += Number(o.price) || 0;
+          }
+          await s.put("meta:stats", acc);
+          await s.put("meta:revenue", revenue);
+          const counters = { all: all.length, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
+          for (const [, o] of all) {
+            const stt = o.status || "pending";
+            counters[stt] = (counters[stt] || 0) + 1;
+            if (o.delivered_at) counters.delivered += 1; else counters.undelivered += 1;
+          }
+          await s.put("meta:counters", counters);
+          return Response.json({ ok: true, orders: all.length, codes, dcodes, days, indexed: idx.length, counters });
+        }
+        case "loginFail": {
+          const key = "lf:" + String(args.ip || "0");
+          const now = Date.now();
+          const cur = (await s.get(key)) || { count: 0, level: 0, until: 0 };
+          if (args.mode === "check") {
+            return Response.json({ ok: true, locked: Number(cur.until || 0) > now, retryAfter: Math.max(0, Math.ceil((Number(cur.until || 0) - now) / 1000)), level: Number(cur.level || 0) });
+          }
+          if (args.mode === "fail") {
+            cur.count = Number(cur.count || 0) + 1;
+            let locked = false, retryAfter = 0;
+            if (cur.count >= 3) {
+              const DUR = [60, 300, 900];
+              const d = DUR[Math.min(Number(cur.level || 0), 2)];
+              cur.until = now + d * 1000;
+              cur.count = 0;
+              cur.level = Math.min(Number(cur.level || 0) + 1, 2);
+              locked = true; retryAfter = d;
+            }
+            await s.put(key, cur);
+            return Response.json({ ok: true, locked, retryAfter, level: Number(cur.level || 0) });
+          }
+          await s.delete(key);
+          return Response.json({ ok: true });
+        }
+        case "statsCache": {
+          let st = null;
+          try { st = await s.get("meta:stats"); } catch (e) {}
+          const counters = (await s.get("meta:counters")) || null;
+          if (!st || !counters) return Response.json({ ok: false });
+          const bySize = {}, bySleeves = { with: 0, without: 0 }, byItem = { coat: 0, scrub: 0 };
+          for (const [k, v] of Object.entries(st)) {
+            const [kind, val] = k.split(":");
+            if (kind === "size") bySize[val] = v;
+            else if (kind === "sleeves") bySleeves[val === "with" ? "with" : "without"] += v;
+            else if (kind === "item") byItem[val === "coat" ? "coat" : "scrub"] += v;
+          }
+          return Response.json({ ok: true, stats: {
+            total: counters.all || 0, bySize, bySleeves, byItem,
+            revenue: Number((await s.get("meta:revenue")) || 0), counters
+          } });
         }
         case "snapshot": {
           const all = await listAll(s, "order:");
@@ -2248,10 +2336,29 @@ var Store = class {
           return Response.json({ ok: true, order });
         }
         case "list": {
+          const hasFilter = !!(S(args.q) || S(args.size) || S(args.year) || S(args.from) || S(args.to) || args.overdue ||
+            (S(args.status) && S(args.status) !== "all"));
+          if (!hasFilter && !args.all) {
+            const idx = await idxGet(s);
+            if (idx) {
+              const sorted = idx.slice().sort((a, b) => (b.seq || 0) - (a.seq || 0));
+              const offset0 = Math.max(0, Number(args.offset) || 0);
+              const limit0 = Math.min(200, Math.max(1, Number(args.limit) || 60));
+              const orders0 = [];
+              for (const it of sorted.slice(offset0, offset0 + limit0)) {
+                const o = await s.get("order:" + it.no);
+                if (o) orders0.push(o);
+              }
+              const counters0 = (await s.get("meta:counters")) || {};
+              const ver0 = (await s.get("meta:ver")) || 0;
+              return Response.json({ ok: true, orders: orders0, total: sorted.length, counters: counters0, ver: ver0 });
+            }
+          }
           const all = await listAll(s, "order:");
-          let orders = all.map(([, o]) => o).sort((a, b) => b.seq - a.seq);
-          const counters = { all: orders.length, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
-          for (const o of orders) {
+          const full = all.map(([, o]) => o).sort((a, b) => b.seq - a.seq);
+          let orders = full;
+          const counters = { all: full.length, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
+          for (const o of full) {
             const st = o.status || "pending";
             counters[st] = (counters[st] || 0) + 1;
             if (o.delivered_at) counters.delivered += 1;
@@ -2276,7 +2383,16 @@ var Store = class {
             orders = orders.filter((o) => [o.name, o.phone, o.code, o.no, o.ref].some((v) => String(v || "").toLowerCase().includes(q)));
           }
           const total = orders.length;
+          /* the index, the counters and the stats always describe the WHOLE store:
+             a filtered view must never shrink them, or the panel loses the orders it filtered out */
           try { await s.put("meta:counters", counters); } catch {}
+          try { await s.put("idx:orders", full.map((o) => ({ no: o.no, seq: Number(o.seq) || 0 }))); } catch {}
+          try {
+            const acc = {};
+            const add = (k) => { acc[k] = (acc[k] || 0) + 1; };
+            for (const o of full) { add("size:" + String(o.size || "?")); add("sleeves:" + String(o.sleeves || "?")); add("year:" + String(o.year || "?")); add("item:" + (o.labcoat ? "coat" : "scrub")); }
+            await s.put("meta:stats", acc);
+          } catch {}
           const ver = (await s.get("meta:ver")) || 0;
           if (args.all) return Response.json({ ok: true, orders, total, counters, ver });
           const offset = Math.max(0, Number(args.offset) || 0);
@@ -2432,6 +2548,8 @@ var Store = class {
           if (order.delivery_code) await s.delete("dcode:" + order.delivery_code);
           await s.put("del:" + args.no, { no: args.no, code: order.code || null, at: nowIso(), by: args.by || "admin" });
           await bumpMeta(s, { all: -1, [String(order.status || "pending")]: -1, [order.delivered_at ? "delivered" : "undelivered"]: -1 });
+          await idxDel(s, args.no);
+          await statsBump(s, order, -1);
           return Response.json({ ok: true, code: order.code || null });
         }
         case "purgeImage": {
@@ -2532,6 +2650,7 @@ var Store = class {
           }
           {
             const all = await listAll(s, "order:");
+            try { await s.put("idx:orders", all.map(([, o]) => ({ no: o.no, seq: Number(o.seq) || 0 }))); } catch (e) {}
             const c = { all: 0, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
             for (const [, o] of all) {
               const st = String(o.status || "pending");
@@ -2735,7 +2854,7 @@ var Store = class {
           cur.count += 1;
           await s.put(key, cur);
           const lastPrune = await s.get("meta:ratePrune") || 0;
-          if (now - lastPrune > 36e5) {
+          if (now - lastPrune > 6 * 36e5) {
             const keys = await listAll(s, "rate:");
             for (const [k, v] of keys) {
               if (!v || now > v.reset) await s.delete(k);
@@ -2758,7 +2877,7 @@ __name(Store, "Store");
 
 // src/index.js
 var EDIT_WINDOW_MS = 60 * 60 * 1e3;
-var SESSION_MS = 12 * 3600 * 1e3;
+var SESSION_MS = 1 * 3600 * 1e3;
 var NO_RE = /^SC-\d{4}-\d{4,5}$/;
 var doCall = /* @__PURE__ */ __name(async (env, op, args) => {
   const res = await env.STORE.get(env.STORE.idFromName("main")).fetch("https://do.internal/op", {
@@ -2768,27 +2887,22 @@ var doCall = /* @__PURE__ */ __name(async (env, op, args) => {
   });
   return res.json();
 }, "doCall");
-var makeToken = /* @__PURE__ */ __name(async (env, device) => {
-  const exp = Date.now() + SESSION_MS;
+var makeToken = /* @__PURE__ */ __name(async (env, device, keepExp) => {
+  const keep = Number(keepExp) || 0;
+  const exp = keep > Date.now() ? keep : Date.now() + SESSION_MS;
   const epoch = (await doCall(env, "epoch", {})).epoch || 0;
-  // the device is recorded in the audit trail only: binding the token to it logged
-  // people out whenever their browser regenerated the device string
-  return `${exp}.${await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + epoch)}.${epoch}`;
+  // every token is bound to the device string it was issued for
+  const dev = S(device).slice(0, 40) || "admin";
+  return `${exp}.${await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + epoch + "|" + dev)}.${epoch}`;
 }, "makeToken");
 var checkToken = /* @__PURE__ */ __name(async (env, header, device) => {
   const t = S(header).replace(/^Bearer\s+/i, "");
   const [exp, sig, ep] = t.split(".");
   if (!exp || !sig || !/^\d{10,16}$/.test(exp)) return false;
   if (Number(exp) < Date.now()) return false;
-  let want = await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + (ep || 0));
-  let ok = safeEqual(sig, want);
-  if (!ok) {
-    // tokens issued before the device binding was dropped still verify with it
-    const dev = S(device).slice(0, 40) || "admin";
-    want = await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + (ep || 0) + "|" + dev);
-    ok = safeEqual(sig, want);
-  }
-  if (!ok) return false;
+  const dev = S(device).slice(0, 40) || "admin";
+  const want = await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + (ep || 0) + "|" + dev);
+  if (!safeEqual(sig, want)) return false;
   const epoch = (await doCall(env, "epoch", {})).epoch || 0;
   return Number(ep || 0) === Number(epoch);
 }, "checkToken");
@@ -2855,16 +2969,27 @@ var notify = (env, ctx, text) => {
   else send();
 };
 var verifyTurnstile = async (env, token, ip) => {
-  if (!env.TURNSTILE_SECRET) return true;
-  try {
-    const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: S(token), remoteip: ip });
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
-    const data = await res.json();
-    return !!data.success;
-  } catch (e) {
-    console.error("turnstile unreachable", String(e && e.message ? e.message : e));
-    return true;
+  // fail closed: no secret or no token means no entry
+  if (!env.TURNSTILE_SECRET) return false;
+  const t = S(token);
+  if (!t) return false;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: t, remoteip: ip });
+      const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+      const data = await res.json();
+      return !!data.success;
+    } catch (e) {
+      if (attempt === 0) { await new Promise((r) => setTimeout(r, 300)); continue; }
+      const msg = String(e && e.message ? e.message : e);
+      console.error("turnstile unreachable", msg);
+      try {
+        await doCall(env, "addError", { where: "server", path: "/turnstile", method: "POST", message: "turnstile unreachable", detail: msg.slice(0, 400) });
+      } catch (e2) {}
+      return "unavailable";
+    }
   }
+  return false;
 };
 var FORM_TOKEN_MS = 30 * 60 * 1e3;
 var FORM_MIN_MS = 4e3;
@@ -3180,7 +3305,9 @@ var src_default = {
         }
         const { errors, clean } = validateOrder(body || {});
         if (Object.keys(errors).length) return json({ ok: false, errors }, 422, origin);
-        if (!await verifyTurnstile(env, body.turnstile, ip)) return json({ ok: false, error: "turnstile_failed" }, 403, origin);
+        const tsr = await verifyTurnstile(env, body.turnstile, ip);
+        if (tsr === "unavailable") return json({ ok: false, error: "service_busy", message: "\u0627\u0644\u062e\u062f\u0645\u0629 \u0645\u0634\u063a\u0648\u0644\u0629\u060c \u062c\u0631\u0651\u0628 \u0628\u0639\u062f \u0642\u0644\u064a\u0644" }, 503, origin);
+        if (!tsr) return json({ ok: false, error: "turnstile_failed" }, 403, origin);
         const dev = await deviceKey(request, env);
         const subs = [
           { key: "order:ipok:" + ip, max: 600, windowMs: 36e5 },
@@ -3264,7 +3391,9 @@ var src_default = {
         } catch {
           return json({ ok: false, error: "bad_json" }, 400, origin);
         }
-        if (!await verifyTurnstile(env, body && body.turnstile, ip)) return json({ ok: false, error: "turnstile_failed" }, 403, origin);
+        const tsr2 = await verifyTurnstile(env, body && body.turnstile, ip);
+        if (tsr2 === "unavailable") return json({ ok: false, error: "service_busy", message: "\u0627\u0644\u062e\u062f\u0645\u0629 \u0645\u0634\u063a\u0648\u0644\u0629\u060c \u062c\u0631\u0651\u0628 \u0628\u0639\u062f \u0642\u0644\u064a\u0644" }, 503, origin);
+        if (!tsr2) return json({ ok: false, error: "turnstile_failed" }, 403, origin);
         const message = S(body.message).slice(0, 1000);
         if (message.length < 5) return json({ ok: false, error: "too_short" }, 422, origin);
         const name = S(body.name).slice(0, 70);
@@ -3416,6 +3545,9 @@ var src_default = {
         if (!NO_RE.test(no) || ref.length < 6 || !CODE_RE.test(code)) return json({ ok: false, error: "not_found" }, 404, origin);
         const got = await doCall(env, "get", { no, ref });
         if (!got.ok || String(got.order.code || "") !== code) return json({ ok: false, error: "not_found" }, 404, origin);
+        if (!["paid", "ready", "delivered"].includes(got.order.status)) {
+          return json({ ok: false, error: "not_paid", message: "\u0643\u0648\u062f \u0627\u0644\u062a\u0633\u0644\u064a\u0645 \u064a\u0638\u0647\u0631 \u0628\u0639\u062f \u062a\u0623\u0643\u064a\u062f \u0627\u0644\u062f\u0641\u0639" }, 409, origin);
+        }
         return json({ ok: true, delivery_code: got.order.delivery_code || null }, 200, origin);
       }
       if (path.startsWith("/v/")) {
@@ -3521,6 +3653,9 @@ var src_default = {
         if (!rl.allowed) return json({ ok: false, error: "locked", retry_after: rl.retryAfter }, 429, origin);
         const rlAll = await doCall(env, "rate", { key: "login:all", max: 300, windowMs: 9e5, peek: true });
         if (!rlAll.allowed) return json({ ok: false, error: "locked", retry_after: rlAll.retryAfter }, 429, origin);
+        // three wrong passwords lock this IP, with a longer lock each time
+        const gate = await doCall(env, "loginFail", { ip, mode: "check" });
+        if (gate && gate.locked) return json({ ok: false, error: "locked", retry_after: gate.retryAfter }, 429, origin);
         let body;
         try {
           body = await request.json();
@@ -3538,10 +3673,17 @@ var src_default = {
           } catch {}
         }
         if (!safeEqual(hash, cred.credential.hash)) {
+          let lock = null;
+          try { lock = await doCall(env, "loginFail", { ip, mode: "fail" }); } catch {}
+          if (lock && lock.locked) {
+            try { await doCall(env, "addError", { where: "server", path: "/api/admin/login", method: "POST", message: "admin login locked", detail: "ip=" + ip + " for " + lock.retryAfter + "s (level " + lock.level + ")" }); } catch {}
+            return json({ ok: false, error: "locked", retry_after: lock.retryAfter }, 429, origin);
+          }
           try { await doCall(env, "rate", { key: "login:all", max: 300, windowMs: 9e5 }); } catch {}
           try { await doCall(env, "auditAdd", { entry: { at: new Date().toISOString(), by: S(request.headers.get("X-Device")).slice(0, 40) || "admin", action: "login_failed" } }); } catch {}
           return json({ ok: false, error: "bad_password" }, 401, origin);
         }
+        try { await doCall(env, "loginFail", { ip, mode: "clear" }); } catch {}
         try { await doCall(env, "auditAdd", { entry: { at: new Date().toISOString(), by: S(request.headers.get("X-Device")).slice(0, 40) || "admin", action: "login" } }); } catch {}
         return json({ ok: true, token: await makeToken(env, request.headers.get("X-Device") || "") }, 200, origin);
       }
@@ -3555,8 +3697,19 @@ var src_default = {
             await doCall(env, "auditAdd", { entry: { at: new Date().toISOString(), by: device, action, ...(extra || {}) } });
           } catch {}
         };
-        if (path === "/api/admin/refresh" && method === "POST") {
+        if (path === "/api/admin/touch" && method === "POST") {
+          // real user activity extends the session: a fresh hour from now
           return json({ ok: true, token: await makeToken(env, request.headers.get("X-Device") || "") }, 200, origin);
+        }
+        if (path === "/api/admin/refresh" && method === "POST") {
+          // a refresh never extends the session: the token keeps its original expiry,
+          // and inside the last 5 minutes it is refused so the panel asks for the password
+          const cur = S(request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+          const curExp = Number(String(cur).split(".")[0] || 0);
+          if (!curExp || curExp - Date.now() < 5 * 60 * 1e3) {
+            return json({ ok: false, error: "session_expired" }, 401, origin);
+          }
+          return json({ ok: true, token: await makeToken(env, request.headers.get("X-Device") || "", curExp) }, 200, origin);
         }
         if (path === "/api/admin/backup" && method === "GET") {
           const list = await doCall(env, "list", { all: true });
@@ -3717,6 +3870,10 @@ var src_default = {
           return json({ ok: true, days: list, total }, 200, origin);
         }
         if (path === "/api/admin/stats" && method === "GET") {
+          const cached = await doCall(env, "statsCache", {});
+          if (cached && cached.ok && cached.stats) {
+            return json({ ok: true, ...cached.stats }, 200, origin);
+          }
           const list = await doCall(env, "list", { all: true });
           const orders = list.orders || [];
           const bySize = {};

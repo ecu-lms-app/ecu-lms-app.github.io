@@ -119,6 +119,14 @@ img { pointer-events: none; }
 /* ---------- tap targets: nothing below 44px ---------- */
 .topbar a, .topbar button, .brand, .searchtab, .foot a, .jump a, .btn--sm { min-height: 44px; }
 .topbar a, .topbar button, .brand { display: inline-flex; align-items: center; }
+
+/* ---------- no underline inside any field (spellcheck / autocorrect underline) ---------- */
+input, textarea, select, input:hover, textarea:hover, select:hover,
+input:focus, textarea:focus, select:focus, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  text-decoration: none !important;
+  -webkit-text-decoration: none !important;
+}
+input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { text-decoration: none !important; }
 </style></style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-16x16.png" sizes="16x16" type="image/png">

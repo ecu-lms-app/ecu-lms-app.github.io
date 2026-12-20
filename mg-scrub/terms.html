@@ -10,8 +10,8 @@
 <meta name="referrer" content="no-referrer">
 <title>الشروط والاسترجاع — MG SCRUB</title>
 <meta name="description" content="شروط الطلب والدفع والاستلام والاستبدال والاسترجاع في متجر MG SCRUB للزي التمريضي.">
-<link rel="stylesheet" href="assets/base.css?v=579430">
-<link rel="stylesheet" href="assets/app.css?v=0258a2">
+<link rel="stylesheet" href="assets/base.css?v=bd6e14">
+<link rel="stylesheet" href="assets/app.css?v=17ed3a">
 <style>
   :root { --ink:#141414; --muted:#6b6b6b; --line:#ececec; --red:#cc0000; --red-soft:#fdecec; }
   body { background:#fafafa; color:var(--ink); }
@@ -77,6 +77,14 @@ input, textarea, select, [contenteditable="true"], .copyable, #transferNum, .cop
 img, svg.logo { -webkit-user-drag: none; user-drag: none; }
 img { pointer-events: none; }
 @media print { html, body { -webkit-user-select: text; user-select: text; } }
+
+/* ---------- no underline inside any field (spellcheck / autocorrect underline) ---------- */
+input, textarea, select, input:hover, textarea:hover, select:hover,
+input:focus, textarea:focus, select:focus, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  text-decoration: none !important;
+  -webkit-text-decoration: none !important;
+}
+input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { text-decoration: none !important; }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-16x16.png" sizes="16x16" type="image/png">

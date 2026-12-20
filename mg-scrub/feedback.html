@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f4ec">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' https://challenges.cloudflare.com; connect-src https://ecu-scrubs-api.ecu-lms.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' https://challenges.cloudflare.com; connect-src https://ecu-scrubs-api.ecu-lms.workers.dev https://mgscrub-perf.ecu-lms.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="شكوى أو استفسار لمتجر MG SCRUB للزي التمريضي: اكتب رسالتك وأرفق صور توضيحية، وتوصل للإدارة مباشرة.">
 <meta property="og:title" content="شكوى أو استفسار — MG SCRUB">
@@ -23,8 +23,8 @@
 <meta property="og:locale" content="ar_EG">
 <title>شكوى أو استفسار — MG SCRUB</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/base.css?v=579430">
-<link rel="stylesheet" href="assets/app.css?v=0258a2">
+<link rel="stylesheet" href="assets/base.css?v=bd6e14">
+<link rel="stylesheet" href="assets/app.css?v=17ed3a">
 <style>
   .doc { max-width: 640px; margin: 0 auto; padding: 26px 18px 0; }
   .doc__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -99,6 +99,14 @@ input, textarea, select, [contenteditable="true"], .copyable, #transferNum, .cop
 img, svg.logo { -webkit-user-drag: none; user-drag: none; }
 img { pointer-events: none; }
 @media print { html, body { -webkit-user-select: text; user-select: text; } }
+
+/* ---------- no underline inside any field (spellcheck / autocorrect underline) ---------- */
+input, textarea, select, input:hover, textarea:hover, select:hover,
+input:focus, textarea:focus, select:focus, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  text-decoration: none !important;
+  -webkit-text-decoration: none !important;
+}
+input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { text-decoration: none !important; }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-16x16.png" sizes="16x16" type="image/png">
@@ -129,22 +137,22 @@ img { pointer-events: none; }
     <div class="fbstep"><span>02</span></div>
     <div class="field" data-field="fbName">
       <label for="fbName">الاسم <span class="req">*</span></label>
-      <input class="input" id="fbName" maxlength="70" placeholder="اكتب اسمك بالكامل" autocomplete="name" required>
+      <input class="input" id="fbName" maxlength="70" placeholder="اكتب اسمك بالكامل" autocomplete="name" required spellcheck="false" autocorrect="off" autocapitalize="off">
       <span class="err" data-err role="alert"></span>
     </div>
     <div class="field" data-field="fbPhone">
       <label for="fbPhone">رقم الموبايل <span class="req">*</span></label>
-      <input class="input mono" id="fbPhone" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel" required>
+      <input class="input mono" id="fbPhone" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel" required spellcheck="false" autocorrect="off" autocapitalize="off">
       <span class="err" data-err role="alert"></span>
     </div>
     <div class="field" data-field="fbOrder">
       <label for="fbOrder">رقم الطلب <span class="hint">(اختياري)</span></label>
-      <input class="input mono" id="fbOrder" maxlength="20" placeholder="SC-2026-0001" autocomplete="off" spellcheck="false">
+      <input class="input mono" id="fbOrder" maxlength="20" placeholder="SC-2026-0001" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off">
       <span class="err" data-err role="alert"></span>
     </div>
     <div class="field" data-field="fbMsg">
       <label for="fbMsg">الرسالة <span class="req">*</span></label>
-      <textarea class="input" id="fbMsg" maxlength="1000" placeholder="اكتب تفاصيل المشكلة أو السؤال" required></textarea>
+      <textarea class="input" id="fbMsg" maxlength="1000" placeholder="اكتب تفاصيل المشكلة أو السؤال" required spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
       <span class="err" data-err role="alert"></span>
     </div>
     <div class="field" data-field="fbImages">
@@ -156,7 +164,7 @@ img { pointer-events: none; }
           <small>حتى 5 صور</small>
         </button>
       </div>
-      <input type="file" id="fbFiles" accept="image/*" multiple hidden>
+      <input type="file" id="fbFiles" accept="image/*" multiple hidden spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
       <span class="err" data-err role="alert"></span>
     </div>
     <div id="fbTurnstile" hidden style="margin:0 0 12px"></div>

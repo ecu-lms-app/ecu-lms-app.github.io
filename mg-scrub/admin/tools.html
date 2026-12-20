@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/assets/admin.css?v=6a754f">
 
 <link rel="prefetch" href="/admin">
+<link rel="prefetch" href="/admin/audit">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-16x16.png" sizes="16x16" type="image/png">
 <link rel="icon" href="/assets/favicon-32x32.png" sizes="32x32" type="image/png">
@@ -44,15 +45,15 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12.5V21"/><path d="M8 16.5l4-4 4 4"/><path d="M20.4 18.4A5 5 0 0 0 18 9h-1.3A8 8 0 1 0 3 16.3"/></svg>
         <span><b>نسخة احتياطية</b><i>تنزيل كل بيانات المتجر كملف</i></span>
       </button>
-      <button class="tool" type="button" id="auditBtn">
+      <a class="tool" href="/admin/audit" id="auditBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 3h-.4a1.8 1.8 0 0 0-1.8 1.8v.2a1.8 1.8 0 0 1-.9 1.6l-.4.2a1.8 1.8 0 0 1-1.8 0l-.2-.1a1.8 1.8 0 0 0-2.4.6l-.2.4a1.8 1.8 0 0 0 .6 2.4l.2.1a1.8 1.8 0 0 1 .9 1.6v.4a1.8 1.8 0 0 1-.9 1.6l-.2.1a1.8 1.8 0 0 0-.6 2.4l.2.4a1.8 1.8 0 0 0 2.4.6l.2-.1a1.8 1.8 0 0 1 1.8 0l.4.2a1.8 1.8 0 0 1 .9 1.6v.2a1.8 1.8 0 0 0 1.8 1.8h.4a1.8 1.8 0 0 0 1.8-1.8v-.2a1.8 1.8 0 0 1 .9-1.6l.4-.2a1.8 1.8 0 0 1 1.8 0l.2.1a1.8 1.8 0 0 0 2.4-.6l.2-.4a1.8 1.8 0 0 0-.6-2.4l-.2-.1a1.8 1.8 0 0 1-.9-1.6v-.4a1.8 1.8 0 0 1 .9-1.6l.2-.1a1.8 1.8 0 0 0 .6-2.4l-.2-.4a1.8 1.8 0 0 0-2.4-.6l-.2.1a1.8 1.8 0 0 1-1.8 0l-.4-.2a1.8 1.8 0 0 1-.9-1.6v-.2A1.8 1.8 0 0 0 12.2 3z"/><circle cx="12" cy="12" r="2.7"/></svg>
         <span><b>سجل الإجراءات</b><i>كل تغيير حصل في اللوحة ومين عمله</i></span>
-      </button>
+      </a>
       <button class="tool" type="button" id="restoreBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v5h5"/><path d="M12 8v4l3 2"/></svg>
         <span><b>استعادة من ملف</b><i>ترجيع الطلبات من نسخة احتياطية بعد مراجعة الملخص</i></span>
       </button>
-      <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+      <input type="file" id="restoreFile" accept="application/json,.json" hidden spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
     </div>
   </div>
 </section>

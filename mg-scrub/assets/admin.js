@@ -185,7 +185,26 @@ async function api(path, opts = {}) {
     throw new Error('unauthorized');
   }
   if (res.status === 429) throw new Error('rate_limited');
+  // any real request from the panel keeps the session alive for another hour;
+  // the background version poll and the automatic refresh do not count
+  if (!opts.__noTouch && path !== '/api/admin/orders/version' && path !== '/api/admin/refresh' && path !== '/api/admin/touch') {
+    touchSession();
+  }
   return res.json();
+}
+
+let lastTouch = 0;
+async function touchSession() {
+  if (Date.now() - lastTouch < 60000) return;   // at most once a minute
+  lastTouch = Date.now();
+  try {
+    const r = await fetch(API + '/api/admin/touch', {
+      method: 'POST',
+      headers: { 'X-Device': DEVICE, Authorization: 'Bearer ' + token },
+    });
+    const d = await r.json().catch(() => ({}));
+    if (d && d.ok && d.token) { token = d.token; saveToken(token); }
+  } catch {}
 }
 
 /* ---------- auth ---------- */
@@ -250,7 +269,7 @@ on('#loginForm', 'submit', async (e) => {
     const pwEl = $('#password'); if (pwEl) pwEl.value = '';
     showDash();
     carryToken();
-    if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else loadCounters();
+    if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else if ($('#auditList')) loadAudit(); else loadCounters();
     try { refreshInboxCounts(); } catch {}
     try { loadFunnel(); } catch {}
   } catch {
@@ -271,6 +290,23 @@ let total = 0;
 let counters = {};
 let lastVer = -1;
 let query = '';
+/* ---------- bulk selection on the orders list ---------- */
+let selMode = false;
+const sel = new Set();
+function selCountText() { return sel.size ? sel.size + ' محدد' : 'اختر طلبات'; }
+function paintBulk() {
+  const bar = $('#bulkBar');
+  if (bar) bar.hidden = !(selMode && sel.size > 0);
+  setText('#bulkCount', selCountText());
+  const modeBtn = $('#selMode');
+  if (modeBtn) { modeBtn.setAttribute('aria-pressed', selMode ? 'true' : 'false'); modeBtn.classList.toggle('is-on', selMode); }
+}
+function setSelMode(v) {
+  selMode = !!v;
+  if (!selMode) sel.clear();
+  paintBulk();
+  try { render(); } catch {}
+}
 let lastPending = null;
 let searchTimer = null;
 let badgeAt = 0;
@@ -312,6 +348,7 @@ async function load(reset = true) {
   if (reset) {
     offset = 0;
     orders = [];
+    if (selMode) { sel.clear(); paintBulk(); }
     box.innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
   }
   try {
@@ -407,7 +444,25 @@ function render() {
       </span>
       <span class="order__badges"><span class="badge ${badgeOf(o).cls}">${badgeOf(o).label}</span>${o.delivered_at ? '<span class="badge badge--delivered">تم التسليم</span>' : ''}</span>
     `;
-    el.addEventListener('click', () => openSheet(o.no));
+    if (selMode) {
+      el.classList.add('order--sel');
+      el.classList.toggle('is-sel', sel.has(o.no));
+      el.setAttribute('aria-pressed', sel.has(o.no) ? 'true' : 'false');
+      const mark = document.createElement('span');
+      mark.className = 'order__check';
+      mark.setAttribute('aria-hidden', 'true');
+      el.insertBefore(mark, el.firstChild);
+    }
+    el.addEventListener('click', () => {
+      if (selMode) {
+        if (sel.has(o.no)) sel.delete(o.no); else sel.add(o.no);
+        el.classList.toggle('is-sel', sel.has(o.no));
+        el.setAttribute('aria-pressed', sel.has(o.no) ? 'true' : 'false');
+        paintBulk();
+        return;
+      }
+      openSheet(o.no);
+    });
     box.appendChild(el);
   });
 }
@@ -423,6 +478,65 @@ $$('.filter[data-filter]').forEach((b) => {
     try { paintFilterDot(); } catch {}
   });
 });
+
+
+/* ---------- bulk actions ---------- */
+const csvCell = (v) => {
+  let s = String(v == null ? '' : v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;   // keep spreadsheets from running a cell as a formula
+  return '"' + s.replace(/"/g, '""') + '"';
+};
+async function bulkSetStatus(status, okMsg) {
+  const nos = [...sel];
+  if (!nos.length) return;
+  const label = status === 'paid' ? 'تأكيد استلام الدفع' : 'لم يتم استلام النقود';
+  if (!confirm(`${label} لـ ${nos.length} طلب؟`)) return;
+  const btns = ['#bulkPaid', '#bulkUnpaid', '#bulkCsv', '#bulkAll', '#bulkClose'].map((s) => $(s)).filter(Boolean);
+  btns.forEach((b) => { b.disabled = true; });
+  setText('#bulkCount', `جارٍ الحفظ… 0/${nos.length}`);
+  let done = 0; const failed = [];
+  for (const no of nos) {
+    try {
+      const r = await api(`/api/admin/orders/${encodeURIComponent(no)}/status`, { method: 'POST', body: JSON.stringify({ status }) });
+      if (r && r.ok !== false) done += 1; else failed.push(no);
+    } catch { failed.push(no); }
+    setText('#bulkCount', `جارٍ الحفظ… ${done + failed.length}/${nos.length}`);
+  }
+  btns.forEach((b) => { b.disabled = false; });
+  sel.clear();
+  paintBulk();
+  await load(true);
+  toast(failed.length ? `${okMsg} · ${done} تم و${failed.length} فشل` : `${okMsg} · ${done} طلب`);
+}
+function bulkCsv() {
+  const rows = orders.filter((o) => sel.has(o.no));
+  if (!rows.length) return;
+  const head = ['رقم الطلب', 'الاسم', 'الهاتف', 'الكود الجامعي', 'الفرقة', 'المقاس', 'الأكمام', 'الطلب', 'الإجمالي', 'الحالة', 'الدفع', 'تاريخ الإرسال', 'التسليم'];
+  const body = rows.map((o) => [
+    o.no, o.name, o.phone, o.code, o.year, o.size, o.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام',
+    o.labcoat ? 'سكرب + بالطو' : 'سكرب فقط', o.price, o.status, o.method,
+    o.created_at ? new Date(o.created_at).toISOString() : '', o.delivered_at ? new Date(o.delivered_at).toISOString() : '',
+  ].map(csvCell).join(','));
+  const csv = '\ufeff' + head.map(csvCell).join(',') + '\n' + body.join('\n') + '\n';
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = `mg-scrub-selected-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast(`تم تصدير ${rows.length} طلب`);
+}
+on('#selMode', 'click', () => setSelMode(!selMode));
+on('#bulkClose', 'click', () => setSelMode(false));
+on('#bulkAll', 'click', () => {
+  const all = orders.length && orders.every((o) => sel.has(o.no));
+  sel.clear();
+  if (!all) orders.forEach((o) => sel.add(o.no));
+  paintBulk();
+  render();
+});
+on('#bulkPaid', 'click', () => bulkSetStatus('paid', 'تم التأكد من استلام الدفع'));
+on('#bulkUnpaid', 'click', () => bulkSetStatus('unpaid', 'سُجّل أن النقود لم تُستلم'));
+on('#bulkCsv', 'click', bulkCsv);
 
 /* two tabs on the orders page: not confirmed yet / confirmed */
 $$('.tab[data-tab]').forEach((t) => {
@@ -722,6 +836,8 @@ setInterval(async () => {
   if (document.hidden || !token || (dash && dash.hidden)) return;
   if (document.activeElement && document.activeElement.id === 'search') return;
   if (!$('#orders')) return;
+  // idle panel: keep the tiny version poll running, but do not reload the list
+  if (Date.now() - lastActivity > 5 * 60 * 1000) return;
   try {
     // two tiny keys instead of re-reading every order on every tick
     const v = await api('/api/admin/orders/version');
@@ -737,6 +853,11 @@ setInterval(async () => {
   load(true);
 }, 45000);
 
+let lastActivity = Date.now();
+['click', 'keydown', 'input', 'touchstart', 'scroll'].forEach((ev) => {
+  document.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true });
+});
+
 /* ---------- detail sheet ---------- */
 const sheetWrap = $('#sheetWrap');
 const sheet = $('#sheet');
@@ -749,6 +870,53 @@ if (sheetWrap) sheetWrap.addEventListener('click', (e) => { if (e.target === she
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 
 let sheetSeq = 0;
+/* ---------- printable receipt straight from the panel ---------- */
+const PRINT_STATUS = { pending: 'جاري المراجعة', paid: 'تم التأكد من الدفع', unpaid: 'لم يتم استلام النقود', ready: 'جاهز للاستلام' };
+function printReceipt(o) {
+  let area = document.getElementById('printArea');
+  if (!area) {
+    area = document.createElement('div');
+    area.id = 'printArea';
+    document.body.appendChild(area);
+  }
+  const row = (k, v) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`;
+  const pieces = (o.items && o.items.length) ? o.items : [{ size: o.size, sleeves: o.sleeves, labcoat: o.labcoat }];
+  const piecesTxt = pieces.map((it) => `${esc(it.size)} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`).join('<br>');
+  const paidNow = o.pay_plan === 'half' ? Number(o.paid_now || 0) : Number(o.price || 0);
+  const later = o.pay_plan === 'half' ? Number(o.due_later || 0) : 0;
+  area.innerHTML = `
+    <div class="pr">
+      <div class="pr__head">
+        <img src="/assets/logo.svg" alt="">
+        <div class="pr__brand"><b>MG SCRUB</b><span>خدمة طلابية مستقلة · كلية التمريض · الجامعة المصرية الصينية</span></div>
+      </div>
+      <h1>إيصال طلب</h1>
+      <p class="pr__no mono" dir="ltr">${esc(o.no)}</p>
+      <table>
+        ${row('الطالب', esc(o.name))}
+        ${row('الكود الجامعي', `<span class="mono" dir="ltr">${esc(o.code)}</span>`)}
+        ${row('الهاتف', `<span class="mono" dir="ltr">${esc(o.phone)}</span>`)}
+        ${row('الفرقة', esc({ 1: 'الأولى', 2: 'الثانية' }[o.year] || o.year))}
+        ${row('القطع', piecesTxt)}
+        ${row('الإجمالي', Number(o.price || 0).toLocaleString('en-US') + ' ج.م')}
+        ${row('السداد', o.pay_plan === 'half' ? `ديبوزيت · دُفع ${paidNow.toLocaleString('en-US')} ج.م · الباقي ${later.toLocaleString('en-US')} ج.م عند الاستلام` : 'المبلغ كامل')}
+        ${row('طريقة الدفع', o.method === 'cash' ? 'نقدي عند الاستلام' : (o.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي'))}
+        ${row('حالة الطلب', esc(PRINT_STATUS[o.status] || o.status))}
+        ${row('تاريخ الإرسال', esc(fmt(o.created_at)))}
+        ${o.delivered_at ? row('تاريخ التسليم', esc(fmt(o.delivered_at))) : ''}
+      </table>
+      <p class="pr__foot">هذا الإيصال صادر من لوحة إدارة المتجر. سياسة الاسترجاع متاحة على mgscrub-ecu.pages.dev/terms</p>
+    </div>`;
+  const done = () => {
+    document.body.classList.remove('is-printing-receipt');
+    try { window.removeEventListener('afterprint', done); } catch {}
+  };
+  document.body.classList.add('is-printing-receipt');
+  window.addEventListener('afterprint', done);
+  setTimeout(done, 60000);
+  try { window.print(); } catch { done(); toast('تعذّرت الطباعة على هذا الجهاز'); }
+}
+
 async function openSheet(no) {
   if (!sheet || !sheetWrap) return;
   const seq = ++sheetSeq;
@@ -815,12 +983,15 @@ async function openSheet(no) {
         ${o.delivered_at
           ? '<button class="btn btn--ghost" id="toggleDeliver">إلغاء تسجيل التسليم</button>'
           : '<button class="btn btn--ghost" id="toggleDeliver">تم التسليم</button>'}
+        <button class="btn btn--ghost" id="printReceipt">طباعة الإيصال</button>
         <button class="btn btn--ghost" id="purgeImg"${o.image ? '' : ' disabled'}>حذف صورة التحويل</button>
         <button class="btn btn--danger" id="deleteOrder">حذف الطلب</button>
       </div>
       <p class="sheet__time">${paid ? 'تم التأكيد · ' + fmt(o.paid_at) : 'أُرسل · ' + fmt(o.created_at)}</p>
     `;
     $('#closeSheet').addEventListener('click', closeSheet);
+    const bPrint = $('#printReceipt');
+    if (bPrint) bPrint.addEventListener('click', () => printReceipt(o));
     let statusBusy = false;
     const setStatus = async (status, okMsg) => {
       if (statusBusy) return;
@@ -1026,7 +1197,7 @@ if (token) {
   Promise.race([refreshToken(true), new Promise((r) => setTimeout(() => r('net'), 8000))]).then((st) => {
     if (st === 'auth') { reportAuthFail(); showSessionEnded(); return; }
     showDash();
-    if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else loadCounters();
+    if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else if ($('#auditList')) loadAudit(); else loadCounters();
     refreshInboxCounts();
   });
 } else if (PAGE_NAME !== 'home') {
@@ -1472,8 +1643,83 @@ async function openAudit() {
     closeSheet();
   }
 }
+/* ---------- the audit screen (/admin/audit) ---------- */
+const AUDIT_GROUP = {
+  status: 'pay', deliver: 'deliver', undeliver: 'deliver',
+  edit_order: 'edit', delete_order: 'delete', purge_image: 'delete',
+  backup: 'backup', restore: 'backup', wipe: 'backup', export_csv: 'backup', logout_all: 'backup',
+  login: 'login', login_failed: 'login', logout_all: 'login',
+};
+const AUDIT_ICON = {
+  pay: '<path d="M4 7h16v10H4z"/><path d="M8 12h8"/>',
+  deliver: '<path d="M4.5 12.5l4.5 4.5L19.5 6.5"/>',
+  edit: '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  delete: '<path d="M5 7h14"/><path d="M9 7V5h6v2"/><path d="M7 7l1 13h8l1-13"/>',
+  backup: '<path d="M12 4v10"/><path d="M8 10l4 4 4-4"/><path d="M5 19h14"/>',
+  login: '<path d="M14 4h4v16h-4"/><path d="M10 8l4 4-4 4"/><path d="M14 12H4"/>',
+  all: '<circle cx="12" cy="12" r="8"/>',
+};
+const AUDIT_STATUS_AR = { pending: 'جاري المراجعة', paid: 'تم التأكد من الدفع', unpaid: 'لم يتم استلام النقود', ready: 'جاهز للاستلام', delivered: 'تم التسليم' };
+const auditState = { f: 'all', q: '', rows: [], total: 0 };
+async function loadAudit() {
+  const box = $('#auditList');
+  if (!box) return;
+  box.innerHTML = '<div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div>';
+  try {
+    const d = await api('/api/admin/audit?limit=300');
+    auditState.rows = d.entries || [];
+    auditState.total = Number(d.total || 0);
+    paintAudit();
+  } catch {
+    box.innerHTML = '<div class="empty">تعذّر تحميل السجل</div>';
+  }
+}
+function paintAudit() {
+  const box = $('#auditList');
+  if (!box) return;
+  const q = auditState.q.trim().toLowerCase();
+  const rows = auditState.rows.filter((it) => {
+    if (auditState.f !== 'all' && (AUDIT_GROUP[it.action] || 'all') !== auditState.f) return false;
+    if (!q) return true;
+    return [it.no, it.by, it.action, it.status].filter(Boolean).join(' ').toLowerCase().includes(q);
+  });
+  const shown = auditState.rows.length;
+  setText('#auditCount', !rows.length ? 'مفيش إجراءات مطابقة'
+    : (rows.length === shown ? `${shown} إجراء محفوظ · الأحدث الأول` : `${rows.length} من ${shown} إجراء`));
+  if (!rows.length) { box.innerHTML = '<div class="empty">لا يوجد سجل مطابق</div>'; return; }
+  box.innerHTML = rows.map((it) => {
+    const grp = AUDIT_GROUP[it.action] || 'all';
+    const extra = [
+      it.status ? `الحالة: ${esc(AUDIT_STATUS_AR[it.status] || it.status)}` : '',
+      it.count != null ? `${it.count} عنصر` : '',
+      it.deleted != null ? `${it.deleted} محذوف` : '',
+      it.changed != null ? `${it.changed} تغيير` : '',
+    ].filter(Boolean).join(' · ');
+    const diff = Array.isArray(it.diff) && it.diff.length
+      ? `<ul class="audit__diff">${it.diff.slice(0, 6).map((d) => `<li><i>${esc(EDIT_LABEL[d.field] || d.field)}</i> ${esc(editVal(d.field, d.from))} ← ${esc(editVal(d.field, d.to))}</li>`).join('')}</ul>`
+      : '';
+    return `<div class="audit__row">
+      <span class="audit__ico audit__ico--${grp}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AUDIT_ICON[grp] || AUDIT_ICON.all}</svg></span>
+      <span class="audit__body">
+        <b>${esc(AUDIT_LABEL[it.action] || it.action)}${it.no ? ' · <span class="mono" dir="ltr">' + esc(it.no) + '</span>' : ''}</b>
+        <i>${esc(fmt(it.at))} · <span class="mono" dir="ltr">${esc(actorLabel(it.by))}</span></i>
+        ${extra ? `<span class="audit__extra">${extra}</span>` : ''}
+        ${diff}
+      </span>
+    </div>`;
+  }).join('');
+}
+$$('#auditFilters [data-f]').forEach((b) => {
+  b.addEventListener('click', () => {
+    $$('#auditFilters [data-f]').forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    auditState.f = b.dataset.f;
+    paintAudit();
+  });
+});
+on('#auditSearch', 'input', (e) => { auditState.q = e.target.value || ''; paintAudit(); });
+
 const auditBtn = $('#auditBtn');
-if (auditBtn) auditBtn.addEventListener('click', openAudit);
+if (auditBtn && auditBtn.tagName === 'BUTTON') auditBtn.addEventListener('click', openAudit);
 
 const fbBtn = $('#feedbackBtn');
 if (fbBtn) fbBtn.addEventListener('click', () => openInbox('feedback'));

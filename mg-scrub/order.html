@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f4ec">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' https://challenges.cloudflare.com; connect-src https://ecu-scrubs-api.ecu-lms.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' https://challenges.cloudflare.com; connect-src https://ecu-scrubs-api.ecu-lms.workers.dev https://mgscrub-perf.ecu-lms.workers.dev https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="تتبّع طلب الزي التمريضي من MG SCRUB: رقم الطلب والرقم المرجعي والكود الجامعي، وتشوف حالة الطلب وكود التسليم.">
 <meta property="og:title" content="تتبّع الطلب — MG SCRUB">
@@ -177,7 +177,7 @@ h1, h2 { color: var(--red); }
   appearance: none;
 }
 .input::placeholder { color: #9b9b9b; }
-.input:focus, .select:focus { outline: 0; border-color: var(--red); }
+.input:focus, .select:focus { outline: 0; border-color: #cc0000; box-shadow: none; }
 .select {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='2.4' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");
   background-repeat: no-repeat;
@@ -215,9 +215,6 @@ h1, h2 { color: var(--red); }
   cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .chip input:checked + span { background: var(--red); color: #fff; border-color: var(--red); }
-.chip input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
-.seg input:focus-visible + label { outline: 2px solid var(--red); outline-offset: 2px; }
-
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
@@ -431,6 +428,10 @@ body > main > footer.foot, body > .wrap > footer.foot { margin-top: auto; }
   opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 90;
 }
 .toast.is-on { opacity: 1; }
+/* never let a toast sit on top of the sticky checkout bar */
+@supports selector(:has(*)) {
+  body:has(.checkout) .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
 
 @media (min-width: 900px) {
   .wrap { max-width: 720px; }
@@ -609,10 +610,7 @@ body.is-searching { overflow: hidden; }
 }
 
 /* ---------- focus ring + quiet error nudge ---------- */
-.input:focus, .input:focus-visible {
-  border-color: #cc0000; background: #fff;
-  box-shadow: 0 0 0 3px rgba(204, 0, 0, .10);
-}
+.input:focus, .input:focus-visible { border-color: #cc0000; background: #fff; box-shadow: none; }
 @keyframes errnudge { 0%, 100% { transform: none; } 30% { transform: translateX(2px); } 70% { transform: translateX(-2px); } }
 .field.is-error .err { animation: errnudge .12s ease-in-out 1; }
 @media (prefers-reduced-motion: reduce) { .field.is-error .err { animation: none; } }
@@ -624,10 +622,48 @@ body.is-searching { overflow: hidden; }
 .svc[hidden] { display: none; }
 
 /* ---------- keyboard focus ring ---------- */
-:where(a,button,input,select,textarea,[tabindex]):focus-visible { outline: 2px solid #cc0000 !important; outline-offset: 2px; }
+/* keyboard focus: links and buttons get one ring; text fields get one red border plus a soft halo */
+:where(a, button, [tabindex]):focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+input[type="text"]:focus-visible, input[type="tel"]:focus-visible, input[type="email"]:focus-visible,
+input[type="number"]:focus-visible, input[type="search"]:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 0 !important;
+  border-color: #cc0000 !important;
+  box-shadow: none !important;
+}
 /* ---------- tap targets: nothing below 44px ---------- */
 .topbar a, .topbar button, .brand, .searchtab, .foot a, .jump a, .btn--sm { min-height: 44px; }
 .topbar a, .topbar button, .brand { display: inline-flex; align-items: center; }
+/* focus on a choice shows inside the button itself: no outer ring */
+.chip input:focus-visible + span,
+.seg input:focus-visible + label,
+.plan input:focus-visible + .plan__box {
+  outline: 0 !important;
+  box-shadow: none; border-color: #cc0000;
+}
+.chip input:focus-visible:not(:checked) + span,
+.seg input:focus-visible:not(:checked) + label {
+  box-shadow: none; border-color: #cc0000;
+}
+
+/* ---------- no underline inside any field (spellcheck / autocorrect underline) ---------- */
+input, textarea, select, input:hover, textarea:hover, select:hover,
+input:focus, textarea:focus, select:focus, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  text-decoration: none !important;
+  -webkit-text-decoration: none !important;
+}
+input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { text-decoration: none !important; }
+
+/* ---------- last order saved on this device ---------- */
+.lastorder { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 12px; padding: 12px; text-align: start;
+  border: 1px solid var(--line-2); border-radius: 14px; background: #fff; font-family: inherit; cursor: pointer; }
+.lastorder[hidden] { display: none; }
+.lastorder:active { background: #fdf6f6; }
+.lastorder__ico { display: inline-flex; width: 34px; height: 34px; border-radius: 10px; align-items: center; justify-content: center; background: var(--red-tint); color: var(--red); flex: 0 0 auto; }
+.lastorder__txt { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.lastorder__txt i { font-style: normal; font-size: 11px; color: var(--muted); }
+.lastorder__txt b { font-size: 14px; font-weight: 800; color: var(--ink); direction: ltr; text-align: start; }
+.lastorder__go { font-size: 12px; font-weight: 800; color: var(--red); flex: 0 0 auto; }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon-16x16.png" sizes="16x16" type="image/png">
@@ -664,6 +700,17 @@ body.is-searching { overflow: hidden; }
       </button>
       <b>البحث عن طلب</b>
     </div>
+    <button class="lastorder" type="button" id="lastOrderCard" hidden>
+      <span class="lastorder__ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+      </span>
+      <span class="lastorder__txt">
+        <i>آخر طلب على هذا الجهاز</i>
+        <b id="lastOrderNo">—</b>
+      </span>
+      <span class="lastorder__go" id="lastOrderStatus">افتح</span>
+    </button>
+
     <div class="searchtabs" role="tablist">
       <button class="searchtab is-on" type="button" data-tab="lookup" role="tab" aria-selected="true">بيانات الطلب</button>
       <button class="searchtab" type="button" data-tab="find" role="tab" aria-selected="false">نسيت الرقم المرجعي</button>
@@ -674,17 +721,17 @@ body.is-searching { overflow: hidden; }
         <div class="grid">
         <div class="field" data-field="code">
           <label for="code">الكود الجامعي</label>
-          <input class="input mono" id="code" placeholder="أدخل الكود" autocomplete="off" inputmode="numeric" required>
+          <input class="input mono" id="code" placeholder="أدخل الكود" autocomplete="off" inputmode="numeric" required spellcheck="false" autocorrect="off" autocapitalize="off">
           <span class="err" data-err role="alert"></span>
         </div>
         <div class="field" data-field="no">
           <label for="no">رقم الطلب</label>
-          <input class="input mono" id="no" placeholder="SC-2026-0001" autocomplete="off" inputmode="text" required>
+          <input class="input mono" id="no" placeholder="SC-2026-0001" autocomplete="off" inputmode="text" required spellcheck="false" autocorrect="off" autocapitalize="off">
           <span class="err" data-err role="alert"></span>
         </div>
         <div class="field" data-field="ref">
           <label for="ref">الرقم المرجعي</label>
-          <input class="input mono" id="ref" placeholder="10 أحرف" autocomplete="off" required>
+          <input class="input mono" id="ref" placeholder="10 أحرف" autocomplete="off" required spellcheck="false" autocorrect="off" autocapitalize="off">
           <span class="err" data-err role="alert"></span>
         </div>
         </div>
@@ -706,9 +753,9 @@ body.is-searching { overflow: hidden; }
         <p class="hint" style="margin:0 2px 12px">اكتب رقم الموبايل الذي طلبت به والكود الجامعي، وسنعيد لك رقم الطلب والرقم المرجعي.</p>
         <div class="grid">
           <div class="field"><label for="findPhone">رقم الموبايل</label>
-            <input class="input mono" id="findPhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel"></div>
+            <input class="input mono" id="findPhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel" spellcheck="false" autocorrect="off" autocapitalize="off"></div>
           <div class="field"><label for="findCode">الكود الجامعي</label>
-            <input class="input mono" id="findCode" inputmode="numeric" placeholder="أدخل الكود" autocomplete="off"></div>
+            <input class="input mono" id="findCode" inputmode="numeric" placeholder="أدخل الكود" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off"></div>
         </div>
         <button class="btn" type="button" id="findBtn" style="margin-top:16px">ابحث عن طلبي</button>
       </section>
@@ -789,9 +836,9 @@ body.is-searching { overflow: hidden; }
           <label>الفرقة الدراسية <span class="req">*</span></label>
           <div class="seg" data-seg="e-year">
             <span class="seg__thumb" aria-hidden="true"></span>
-            <input type="radio" id="e-year-1" name="e-year" value="1">
+            <input type="radio" id="e-year-1" name="e-year" value="1" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
             <label for="e-year-1">الفرقة الأولى</label>
-            <input type="radio" id="e-year-2" name="e-year" value="2">
+            <input type="radio" id="e-year-2" name="e-year" value="2" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
             <label for="e-year-2">الفرقة الثانية</label>
           </div>
         </div>
@@ -799,12 +846,12 @@ body.is-searching { overflow: hidden; }
         <div class="field">
           <label>المقاس <span class="req">*</span></label>
           <div class="chips" id="eSizes">
-            <label class="chip"><input type="radio" name="e-size" value="S"><span>S</span></label>
-            <label class="chip"><input type="radio" name="e-size" value="M"><span>M</span></label>
-            <label class="chip"><input type="radio" name="e-size" value="L"><span>L</span></label>
-            <label class="chip"><input type="radio" name="e-size" value="XL"><span>XL</span></label>
-            <label class="chip"><input type="radio" name="e-size" value="2XL"><span>2XL</span></label>
-            <label class="chip"><input type="radio" name="e-size" value="3XL"><span>3XL</span></label>
+            <label class="chip"><input type="radio" name="e-size" value="S" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"><span>S</span></label>
+            <label class="chip"><input type="radio" name="e-size" value="M" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"><span>M</span></label>
+            <label class="chip"><input type="radio" name="e-size" value="L" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"><span>L</span></label>
+            <label class="chip"><input type="radio" name="e-size" value="XL" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"><span>XL</span></label>
+            <label class="chip"><input type="radio" name="e-size" value="2XL" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"><span>2XL</span></label>
+            <label class="chip"><input type="radio" name="e-size" value="3XL" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"><span>3XL</span></label>
           </div>
         </div>
 
@@ -812,9 +859,9 @@ body.is-searching { overflow: hidden; }
           <label>الأكمام <span class="req">*</span></label>
           <div class="seg" data-seg="e-sleeves">
             <span class="seg__thumb" aria-hidden="true"></span>
-            <input type="radio" id="e-sleeves-with" name="e-sleeves" value="with">
+            <input type="radio" id="e-sleeves-with" name="e-sleeves" value="with" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
             <label for="e-sleeves-with">بأكمام</label>
-            <input type="radio" id="e-sleeves-without" name="e-sleeves" value="without">
+            <input type="radio" id="e-sleeves-without" name="e-sleeves" value="without" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
             <label for="e-sleeves-without">بدون أكمام</label>
           </div>
         </div>
@@ -823,9 +870,9 @@ body.is-searching { overflow: hidden; }
           <label>الطلب <span class="req">*</span></label>
           <div class="seg" data-seg="e-labcoat">
             <span class="seg__thumb" aria-hidden="true"></span>
-            <input type="radio" id="e-coat-yes" name="e-labcoat" value="true">
+            <input type="radio" id="e-coat-yes" name="e-labcoat" value="true" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
             <label for="e-coat-yes">سكرب + بالطو · 1,300</label>
-            <input type="radio" id="e-coat-no" name="e-labcoat" value="false">
+            <input type="radio" id="e-coat-no" name="e-labcoat" value="false" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
             <label for="e-coat-no">سكرب فقط · 1,000</label>
           </div>
         </div>
@@ -834,11 +881,11 @@ body.is-searching { overflow: hidden; }
           <label>وسيلة الدفع <span class="req">*</span></label>
           <div class="seg" data-seg="e-method">
             <span class="seg__thumb" aria-hidden="true"></span>
-            <input type="radio" id="e-m-instapay" name="e-method" value="instapay">
+            <input type="radio" id="e-m-instapay" name="e-method" value="instapay" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
             <label for="e-m-instapay">إنستاباي</label>
-            <input type="radio" id="e-m-wallet" name="e-method" value="wallet">
+            <input type="radio" id="e-m-wallet" name="e-method" value="wallet" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
             <label for="e-m-wallet">محفظة إلكترونية</label>
-            <input type="radio" id="e-m-cash" name="e-method" value="cash">
+            <input type="radio" id="e-m-cash" name="e-method" value="cash" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
             <label for="e-m-cash">نقدي</label>
           </div>
         </div>
@@ -846,18 +893,18 @@ body.is-searching { overflow: hidden; }
         <div class="grid grid--2">
           <div class="field">
             <label for="ePhone">رقم الهاتف <span class="req">*</span></label>
-            <input class="input" id="ePhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel">
+            <input class="input" id="ePhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel" spellcheck="false" autocorrect="off" autocapitalize="off">
           </div>
           <div class="field" id="eTransferField">
             <label for="eTransfer"><span id="eTransferLabel">رقم المحفظة المحوّل منه</span> <span class="req">*</span></label>
-            <input class="input" id="eTransfer" inputmode="numeric" maxlength="45" autocomplete="off">
+            <input class="input" id="eTransfer" inputmode="numeric" maxlength="45" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off">
           </div>
         </div>
 
         <div class="field">
           <label>تغيير صورة التحويل <span class="hint">(اختياري)</span></label>
           <div class="upload" id="eUpload">
-            <input type="file" accept="image/*" id="eImage" aria-label="صورة التحويل الجديدة">
+            <input type="file" accept="image/*" id="eImage" aria-label="صورة التحويل الجديدة" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
             <div class="upload__box">
               <b>اختيار صورة جديدة</b>
               <small>تُترك الصورة الحالية كما هي إذا لم تختر غيرها</small>
@@ -929,7 +976,7 @@ body.is-searching { overflow: hidden; }
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/qr.js?v=aaa3cd" defer></script>
-<script src="assets/order.js?v=2598a9" defer></script>
+<script src="assets/order.js?v=f78f68" defer></script>
 <script src="assets/motion.js?v=2bb518" defer></script>
 <script src="assets/errors.js?v=9228ae" defer></script>
   <script src="assets/nocopy.js?v=41fbcf" defer></script>

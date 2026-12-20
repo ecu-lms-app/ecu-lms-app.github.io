@@ -47,7 +47,7 @@
         <button class="tab" type="button" role="tab" data-s="ref">الرقم المرجعي</button>
       </div>
       <div class="search">
-        <input class="input" id="sInput" type="search" placeholder="اكتب رقم الهاتف" autocomplete="off" inputmode="numeric">
+        <input class="input" id="sInput" type="search" placeholder="اكتب رقم الهاتف" autocomplete="off" inputmode="numeric" spellcheck="false" autocorrect="off" autocapitalize="off">
         <button class="btn btn--sm" id="sGo" type="button">بحث</button>
       </div>
       <div class="sbox__res" id="sResult" hidden></div>
@@ -66,7 +66,7 @@
   </div>
   <div class="scan__fallback">
     <label class="btn btn--ghost btn--sm" for="scanPhoto">التقاط صورة للرمز</label>
-    <input type="file" id="scanPhoto" accept="image/*" capture="environment" hidden>
+    <input type="file" id="scanPhoto" accept="image/*" capture="environment" hidden spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">
   </div>
   <div class="scan__result" id="scanResult" hidden></div>
 </div>
@@ -83,11 +83,11 @@
     <form class="find__card" id="findForm">
       <div class="field">
         <label for="fCode">الكود الجامعي</label>
-        <input class="input mono" id="fCode" inputmode="numeric" autocomplete="off" required>
+        <input class="input mono" id="fCode" inputmode="numeric" autocomplete="off" required spellcheck="false" autocorrect="off" autocapitalize="off">
       </div>
       <div class="field">
         <label for="fRef">الرقم المرجعي</label>
-        <input class="input mono" id="fRef" autocomplete="off" autocapitalize="characters" required>
+        <input class="input mono" id="fRef" autocomplete="off" autocapitalize="characters" required spellcheck="false" autocorrect="off">
       </div>
       <button class="btn" type="submit" id="findBtn">بحث</button>
     </form>

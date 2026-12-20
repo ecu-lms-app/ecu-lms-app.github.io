@@ -428,3 +428,63 @@ body:has(#authView:not([hidden])) .auth__card .field { margin-top: 0; }
 .itemrow__del{flex:1 1 22%;min-height:42px;padding:0 10px;font-size:13px}
 .itemrow__del[disabled]{opacity:.4}
 .itemrow__sum{margin-top:10px;font-weight:700;font-size:13px;color:#111}
+
+/* ---------- bulk selection on the orders list ---------- */
+.order--sel { grid-template-columns: auto 1fr auto; }
+.order__check { width: 20px; height: 20px; border-radius: 6px; border: 1.6px solid var(--line-2); background: #fff; grid-row: 1; align-self: center; position: relative; }
+.order.is-sel { border-color: var(--red); background: #fffafa; }
+.order.is-sel .order__check { background: var(--red); border-color: var(--red); }
+.order.is-sel .order__check::after { content: ''; position: absolute; inset: 0; margin: auto; width: 10px; height: 6px;
+  border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+.bulkbar { position: fixed; inset-inline: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
+  background: #1b1b1b; color: #fff; border-radius: 16px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+.bulkbar[hidden] { display: none; }
+.bulkbar__top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.bulkbar__top b { font-size: 13px; font-weight: 800; }
+.bulkbar__link { background: none; border: 0; color: #ffb3b3; font: inherit; font-size: 12px; font-weight: 700; padding: 4px 2px; cursor: pointer; margin-inline-start: auto; }
+.bulkbar__link + .bulkbar__link { margin-inline-start: 0; }
+.bulkbar__acts { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; }
+.bulkbar__btn { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font: inherit;
+  font-size: 12.5px; font-weight: 700; padding: 10px 6px; border-radius: 10px; cursor: pointer; }
+.bulkbar__btn--ok { background: var(--red); border-color: var(--red); }
+.bulkbar__btn:disabled { opacity: .55; }
+
+/* ---------- audit screen ---------- */
+.audit__row { display: flex; gap: 10px; padding: 12px 13px; background: #fff; border: 1px solid var(--line-2); border-radius: 14px; margin-bottom: 9px; }
+.audit__ico { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: #f3f1ec; color: #6b6b6b; }
+.audit__ico svg { width: 16px; height: 16px; }
+.audit__ico--pay { background: #eaf5ee; color: #1c6b4a; }
+.audit__ico--deliver { background: #eef3ff; color: #2b4fa2; }
+.audit__ico--edit { background: #fff4e6; color: #a9762a; }
+.audit__ico--delete { background: #fdecec; color: #b3261e; }
+.audit__ico--login { background: #f0f0f5; color: #4a4a63; }
+.audit__body { display: grid; gap: 3px; min-width: 0; }
+.audit__body b { font-size: 13.5px; font-weight: 800; }
+.audit__body i { font-style: normal; font-size: 11.5px; color: var(--muted); }
+.audit__extra { font-size: 11.5px; color: #444; }
+.audit__diff { margin: 4px 0 0; padding-inline-start: 16px; font-size: 11.5px; color: #444; }
+.audit__diff li { margin-bottom: 2px; }
+.audit__diff i { font-style: normal; color: var(--muted); }
+.filters--scroll { flex-wrap: wrap; }
+.filters--scroll .filter { white-space: nowrap; font-size: 12.5px; padding: 8px 13px; }
+
+/* ---------- printable receipt ---------- */
+#printArea { display: none; }
+@media print {
+  body.is-printing-receipt > *:not(#printArea) { display: none !important; }
+  body.is-printing-receipt #printArea { display: block !important; }
+  body.is-printing-receipt #printArea, body.is-printing-receipt #printArea * { visibility: visible !important; }
+  #printArea .pr { color: #111; font-family: inherit; padding: 6mm 2mm; }
+  #printArea .pr__head { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #cc0000; padding-bottom: 8px; }
+  #printArea .pr__head img { width: 42px; height: 42px; }
+  #printArea .pr__brand { display: grid; gap: 2px; }
+  #printArea .pr__brand b { font-size: 17px; letter-spacing: .12em; color: #cc0000; }
+  #printArea .pr__brand span { font-size: 10.5px; color: #555; }
+  #printArea h1 { font-size: 16px; margin: 12px 0 2px; }
+  #printArea .pr__no { font-size: 14px; font-weight: 800; letter-spacing: .06em; margin: 0 0 10px; }
+  #printArea table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  #printArea th, #printArea td { border: 1px solid #d8d8d8; padding: 6px 8px; text-align: start; vertical-align: top; }
+  #printArea th { width: 32%; background: #faf7f4; font-weight: 700; }
+  #printArea .pr__foot { margin-top: 12px; font-size: 10px; color: #666; }
+  @page { size: A4; margin: 12mm; }
+}

@@ -119,12 +119,34 @@ function applyPlan() {
   }
 }
 $$('input[name="pay_plan"]').forEach((i) => i.addEventListener('change', () => renderPrice()));
+function renderSummary() {
+  const box = $('#picksum');
+  if (!box) return;
+  const size = (document.querySelector('input[name="size"]:checked') || {}).value || '';
+  const sleeves = (document.querySelector('input[name="sleeves"]:checked') || {}).value || '';
+  const coat = (document.querySelector('input[name="labcoat"]:checked') || {}).value === 'true';
+  const rows = document.querySelectorAll('.itemcard').length;
+  const count = rows + 1;
+  const p = currentPrice();
+  if (!size) { box.hidden = true; return; }
+  box.hidden = false;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('psSize', count > 1 ? 'متعددة' : size);
+  set('psSleeves', sleeves === 'with' ? 'بأكمام' : 'بدون أكمام');
+  set('psType', count > 1 ? 'مختلفة' : (coat ? 'سكرب + بالطو' : 'سكرب فقط'));
+  set('psCount', String(count));
+  set('psTotal', p === null ? '—' : `${p.toLocaleString('en-US')} ج.م`);
+}
+
 function renderPrice() {
   const p = currentPrice();
   $('#total').innerHTML = p === null ? '— <small>ج.م</small>' : `${p.toLocaleString('en-US')} <small>ج.م</small>`;
   applyPlan();
+  renderSummary();
 }
 $$('input[name="labcoat"]').forEach((i) => i.addEventListener('change', renderPrice));
+$$('input[name="size"]').forEach((i) => i.addEventListener('change', renderSummary));
+$$('input[name="sleeves"]').forEach((i) => i.addEventListener('change', renderSummary));
 renderPrice();
 
 /* ---------- copy pay number ---------- */
@@ -326,21 +348,28 @@ const loadScript = (src) => new Promise((res, rej) => {
   document.head.appendChild(el);
 });
 let tsSiteKey = null;
-const tsReady = (async () => {
-  try {
-    const cfg = await (await fetch(API + '/')).json();
-    if (!cfg || !cfg.turnstile_site_key) return;
-    tsSiteKey = cfg.turnstile_site_key;
-    await loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
-  } catch {}
-})();
+let tsPromise = null;
+/* nothing loads until the student opens the review sheet: keeps the first second clean */
+function tsReady() {
+  if (!tsPromise) {
+    tsPromise = (async () => {
+      try {
+        const cfg = await (await fetch(API + '/')).json();
+        if (!cfg || !cfg.turnstile_site_key) return;
+        tsSiteKey = cfg.turnstile_site_key;
+        await loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+      } catch {}
+    })();
+  }
+  return tsPromise;
+}
 
 /* the widget lives inside the review sheet, so it is rendered when that sheet opens:
    a widget rendered into a hidden container never issues a token. It stays invisible
    unless a challenge really needs the student; the server verifies the token. */
 async function ensureTurnstile() {
   if (tsWidget !== null) return;
-  try { await tsReady; } catch {}
+  try { await tsReady(); } catch {}
   if (!tsSiteKey || !window.turnstile) return;
   const box = $('#turnstile');
   if (!box || tsWidget !== null) return;
@@ -385,7 +414,7 @@ const ensureFormToken = async () => {
   if (age < 4300) await new Promise((r) => setTimeout(r, 4300 - age));
   return formToken;
 };
-fetchFormToken().catch(() => {});
+/* the form token is requested on demand (review sheet / submit), not on page load */
 setInterval(() => {
   if (formToken && Date.now() - formTokenTs > 10 * 60 * 1000) fetchFormToken().catch(() => {});
 }, 5 * 60 * 1000);
@@ -518,16 +547,25 @@ async function submitOrder() {
   const btn = $('#rvSend');
   btn.disabled = true;
   btn.setAttribute('aria-busy', 'true');
+  btn.classList.add('is-loading');
   btn.textContent = 'جارٍ الإرسال…';
   const payload = buildPayload();
   const hpEl = $('#hp');
   payload.website = hpEl ? hpEl.value : '';
+  // the widget is loaded lazily, so make sure it is ready (and has a token) before sending
+  try {
+    await ensureTurnstile();
+    for (let i = 0; i < 20 && tsWidget !== null && window.turnstile && !window.turnstile.getResponse(tsWidget); i++) {
+      await new Promise((r) => setTimeout(r, 150));
+    }
+  } catch {}
   if (tsWidget !== null && window.turnstile) payload.turnstile = window.turnstile.getResponse(tsWidget);
   try {
     payload.form_token = await ensureFormToken();
   } catch {
     btn.disabled = false;
     btn.removeAttribute('aria-busy');
+    btn.classList.remove('is-loading');
     btn.textContent = 'تأكيد وإرسال';
     toast('تعذّر الاتصال، يُرجى المحاولة مرة أخرى');
     return;
@@ -579,6 +617,8 @@ async function submitOrder() {
       } else if (data.error === 'turnstile_failed') {
         toast('تعذّر التحقق من المتصفح، يُرجى إعادة المحاولة');
         if (window.turnstile && tsWidget !== null) window.turnstile.reset(tsWidget);
+      } else if (data.error === 'service_busy') {
+        toast(data.message || 'الخدمة مشغولة، جرّب بعد قليل');
       } else if (data.error === 'rate_limited') {
         const retry = data.retry_after || data.retryAfter;
         toast(res.status === 429 && !retry
@@ -617,6 +657,7 @@ async function submitOrder() {
     toast('تعذّر الاتصال بالشبكة، يُرجى التحقق من الاتصال');
     btn.disabled = false;
     btn.removeAttribute('aria-busy');
+    btn.classList.remove('is-loading');
     btn.textContent = 'تأكيد وإرسال';
   }
 }

@@ -154,6 +154,10 @@ body > main > footer.foot, body > .wrap > footer.foot { margin-top: auto; }
   opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 90;
 }
 .toast.is-on { opacity: 1; }
+/* never let a toast sit on top of the sticky checkout bar */
+@supports selector(:has(*)) {
+  body:has(.checkout) .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
 
 @media (min-width: 900px) {
   .wrap { max-width: 720px; }
@@ -393,7 +397,7 @@ body > main > footer.foot, body > .wrap > footer.foot { margin-top: auto; }
 .fbstep::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line-2); }
 
 /* ---------- 6) focus ring + quiet error nudge (shared) ---------- */
-.input:focus, .input:focus-visible { border-color: #cc0000; background: #fff; box-shadow: 0 0 0 3px rgba(204, 0, 0, .10); }
+.input:focus, .input:focus-visible { border-color: #cc0000; background: #fff; box-shadow: none; }
 @keyframes errnudge { 0%, 100% { transform: none; } 30% { transform: translateX(2px); } 70% { transform: translateX(-2px); } }
 .field.is-error .err { animation: errnudge .12s ease-in-out 1; }
 @media (prefers-reduced-motion: reduce) { .field.is-error .err { animation: none; } }
@@ -407,3 +411,11 @@ body > main > footer.foot, body > .wrap > footer.foot { margin-top: auto; }
               color .18s var(--ease), box-shadow .18s var(--ease), transform .16s var(--ease-out);
 }
 .chip:active span, .opt:active { transform: scale(.97); }
+
+/* ---------- no underline inside any field (spellcheck / autocorrect underline) ---------- */
+input, textarea, select, input:hover, textarea:hover, select:hover,
+input:focus, textarea:focus, select:focus, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  text-decoration: none !important;
+  -webkit-text-decoration: none !important;
+}
+input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { text-decoration: none !important; }

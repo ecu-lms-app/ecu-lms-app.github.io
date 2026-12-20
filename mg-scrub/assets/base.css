@@ -161,7 +161,7 @@ h1, h2 { color: var(--red); }
   appearance: none;
 }
 .input::placeholder { color: #9b9b9b; }
-.input:focus, .select:focus { outline: 0; border-color: var(--red); }
+.input:focus, .select:focus { outline: 0; border-color: #cc0000; box-shadow: none; }
 .select {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='2.4' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");
   background-repeat: no-repeat;
@@ -199,9 +199,6 @@ h1, h2 { color: var(--red); }
   cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .chip input:checked + span { background: var(--red); color: #fff; border-color: var(--red); }
-.chip input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
-.seg input:focus-visible + label { outline: 2px solid var(--red); outline-offset: 2px; }
-
 /* reduced motion: drop movement, keep gentle fades and colour feedback.
    (a blanket "no animation at all" made the page feel dead on phones that disable motion) */
 @media (prefers-reduced-motion: reduce) {
@@ -266,10 +263,35 @@ img { pointer-events: none; }
 .foot b { letter-spacing: 0.18em; color: var(--red); font-size: 13px; }
 
 /* ---------- focus-visible ring (keyboard users see where they are) ---------- */
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--red) !important;
-  outline-offset: 2px;
+/* keyboard focus: links and buttons get one ring; text fields get one red border plus a soft halo */
+:where(a, button, [tabindex]):focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+input[type="text"]:focus-visible, input[type="tel"]:focus-visible, input[type="email"]:focus-visible,
+input[type="number"]:focus-visible, input[type="search"]:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 0 !important;
+  border-color: #cc0000 !important;
+  box-shadow: none !important;
 }
 /* ---------- every tap target at least 44px tall ---------- */
 .top a, .top button, .brand, .searchtab, .foot a, .jump a { min-height: 44px; }
 .top a, .top button, .brand { display: inline-flex; align-items: center; }
+
+/* focus on a choice shows inside the button itself: no outer ring */
+.chip input:focus-visible + span,
+.seg input:focus-visible + label,
+.plan input:focus-visible + .plan__box {
+  outline: 0 !important;
+  box-shadow: none; border-color: #cc0000;
+}
+.chip input:focus-visible:not(:checked) + span,
+.seg input:focus-visible:not(:checked) + label {
+  box-shadow: none; border-color: #cc0000;
+}
+
+/* ---------- no underline inside any field (spellcheck / autocorrect underline) ---------- */
+input, textarea, select, input:hover, textarea:hover, select:hover,
+input:focus, textarea:focus, select:focus, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  text-decoration: none !important;
+  -webkit-text-decoration: none !important;
+}
+input::-webkit-input-placeholder, textarea::-webkit-input-placeholder { text-decoration: none !important; }
