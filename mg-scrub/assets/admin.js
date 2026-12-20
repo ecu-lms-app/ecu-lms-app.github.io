@@ -1637,7 +1637,6 @@ if (token) {
    the session before anything protected is shown again */
 window.addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
-  raiseGate();
   checkSession();
 });
 
@@ -1649,7 +1648,6 @@ document.addEventListener('visibilitychange', () => {
   const away = hiddenSince ? Date.now() - hiddenSince : 0;
   hiddenSince = 0;
   if (away < 60000) return;
-  raiseGate();
   checkSession();
 });
 
