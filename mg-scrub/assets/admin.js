@@ -1132,52 +1132,74 @@ async function printReceipt(o, mode) {
     area.id = 'printArea';
     document.body.appendChild(area);
   }
-  const row = (k, v, cls) => `<tr${cls ? ' class="' + cls + '"' : ''}><th>${esc(k)}</th><td>${v}</td></tr>`;
   const pieces = (o.items && o.items.length) ? o.items : [{ size: o.size, sleeves: o.sleeves, labcoat: o.labcoat }];
-  const piecesTxt = pieces.map((it) => `${esc(it.size)} · ${it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام'} · ${it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط'}`).join('<br>');
-  /* money is only "paid" once the admin confirmed it: a pending order prints 0 */
   const settled = o.status === 'paid' || o.status === 'ready';
   const paidNow = settled ? (o.pay_plan === 'half' ? Number(o.paid_now || 0) : Number(o.price || 0)) : 0;
-  const later = settled && o.pay_plan === 'half' ? Number(o.due_later || 0) : (o.pay_plan === 'half' ? Number(o.due_later || 0) : 0);
-  const money = (n) => Number(n || 0).toLocaleString('en-US') + ' ج.م';
+  const later = o.pay_plan === 'half' ? Number(o.due_later || 0) : 0;
+  const money = (n) => Number(n || 0).toLocaleString('en-US');
   const st = PRINT_STATUS[o.status] || o.status;
   const paid = o.status === 'paid' || o.status === 'ready';
+  const kind = (it) => it.labcoat ? 'سكرب + بالطو' : 'سكرب فقط';
+  const sleeves = (it) => it.sleeves === 'with' ? 'بأكمام' : 'بدون أكمام';
+  const field = (k, v, cls) => `<div${cls ? ' class="' + cls + '"' : ''}><span>${esc(k)}</span><b>${v}</b></div>`;
   area.innerHTML = `
     <div class="pr${thermal ? ' pr--thermal' : ''}">
-      <div class="pr__head">
+      <div class="pr__band">
         <span class="pr__logo">${PRINT_LOGO}</span>
         <span class="pr__brand"><b>MG SCRUB</b><i>الزي التمريضي · كلية التمريض · الجامعة المصرية الصينية</i></span>
-        <span class="pr__kind">إيصال طلب</span>
+        <span class="pr__kind"><b>إيصال طلب</b><i>ORDER RECEIPT</i></span>
       </div>
-      <div class="pr__id">
-        <div><small>رقم الطلب</small><b class="mono" dir="ltr">${esc(o.no)}</b></div>
-        <span class="pr__pill ${paid ? 'is-paid' : o.status === 'unpaid' ? 'is-unpaid' : 'is-pending'}">${esc(st)}</span>
+
+      <div class="pr__top">
+        <div class="pr__no"><small>رقم الطلب</small><b class="mono" dir="ltr">${esc(o.no)}</b></div>
+        <span class="pr__chip ${paid ? 'is-paid' : o.status === 'unpaid' ? 'is-unpaid' : 'is-pending'}">${esc(st)}</span>
       </div>
-      <div class="pr__body">
-        <div class="pr__qrbox"><div class="pr__qrimg"></div><small>رمز التحقق من الطلب</small></div>
-        <table>
-          ${row('الطالب', esc(o.name))}
-          ${row('الكود الجامعي', `<span class="mono" dir="ltr">${esc(o.code)}</span>`)}
-          ${row('الهاتف', `<span class="mono" dir="ltr">${esc(o.phone)}</span>`)}
-          ${row('الفرقة', esc({ 1: 'الأولى', 2: 'الثانية' }[o.year] || o.year))}
-          ${row('القطع', piecesTxt)}
+
+      <div class="pr__cols">
+        <section class="pr__card">
+          <h3>بيانات الطالب</h3>
+          <dl>
+            ${field('الاسم', esc(o.name))}
+            ${field('الكود الجامعي', `<span class="mono" dir="ltr">${esc(o.code)}</span>`)}
+            ${field('الهاتف', `<span class="mono" dir="ltr">${esc(o.phone)}</span>`)}
+            ${field('الفرقة', esc({ 1: 'الأولى', 2: 'الثانية' }[o.year] || o.year))}
+          </dl>
+        </section>
+        <div class="pr__qrbox">
+          <div class="pr__qrimg"></div>
+          <small>امسح الرمز للتحقق من الطلب</small>
+        </div>
+      </div>
+
+      <section class="pr__block">
+        <h3>تفاصيل الطلب</h3>
+        <table class="pr__items">
+          <thead><tr><th>القطعة</th><th>المقاس</th><th>الأكمام</th><th class="num">الكمية</th></tr></thead>
+          <tbody>
+            ${pieces.map((it) => `<tr><td>${esc(kind(it))}</td><td>${esc(it.size)}</td><td>${esc(sleeves(it))}</td><td class="num">1</td></tr>`).join('')}
+          </tbody>
         </table>
+      </section>
+
+      <div class="pr__sum">
+        ${o.pay_plan === 'half' ? `<div class="pr__sum-row"><span>المدفوع (ديبوزيت)</span><b>${money(paidNow)} ج.م</b></div>` : ''}
+        ${o.pay_plan === 'half' ? `<div class="pr__sum-row is-muted"><span>الباقي عند الاستلام</span><b>${money(later)} ج.م</b></div>` : ''}
+        <div class="pr__sum-row pr__sum-row--big"><span>${settled ? 'الإجمالي المدفوع' : 'الإجمالي المطلوب'}</span><b>${money(o.price)} ج.م</b></div>
       </div>
-      <table class="pr__money">
-        ${row('الإجمالي', money(o.price))}
-        ${row('السداد', o.pay_plan === 'half' ? 'ديبوزيت نصف المبلغ' : 'المبلغ كامل')}
-        ${row('المدفوع', money(paidNow))}
-        ${o.pay_plan === 'half' ? row('الباقي عند الاستلام', money(later)) : ''}
-        ${row('طريقة الدفع', o.method === 'cash' ? 'نقدي عند الاستلام' : (o.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي') + (o.transfer ? ' · من ' + esc(o.transfer) : ''))}
-        ${row('الرقم المرجعي', `<span class="mono" dir="ltr">${esc(o.ref || '—')}</span>`)}
-      </table>
-      <table class="pr__dates">
-        ${row('تاريخ الإرسال', esc(fmt(o.created_at)))}
-        ${o.paid_at ? row('تاريخ تأكيد الدفع', esc(fmt(o.paid_at))) : ''}
-        ${o.delivered_at ? row('تاريخ التسليم', esc(fmt(o.delivered_at))) : ''}
-      </table>
-      <p class="pr__verify">للتحقق من صحة الإيصال: <span class="mono" dir="ltr">${esc(o.verify_url || '')}</span></p>
-      <p class="pr__foot">هذا الإيصال صادر من إدارة متجر MG SCRUB · سياسة الاسترجاع على mgscrub-ecu.pages.dev/terms · طُبع ${esc(fmt(new Date().toISOString()))}</p>
+
+      <div class="pr__meta">
+        ${field('طريقة الدفع', o.method === 'cash' ? 'نقدي عند الاستلام' : (o.method === 'wallet' ? 'محفظة إلكترونية' : 'إنستاباي') + (o.transfer ? ` · من <span class="mono" dir="ltr">${esc(o.transfer)}</span>` : ''))}
+        ${field('الرقم المرجعي', `<span class="mono" dir="ltr">${esc(o.ref || '—')}</span>`)}
+        ${field('تاريخ الإرسال', esc(fmt(o.created_at)))}
+        ${o.paid_at ? field('تأكيد الدفع', esc(fmt(o.paid_at))) : ''}
+        ${o.delivered_at ? field('التسليم', esc(fmt(o.delivered_at))) : ''}
+      </div>
+
+      <div class="pr__foot">
+        <div class="pr__verify"><span>للتحقق من الإيصال امسح الرمز أو افتح</span><b class="mono" dir="ltr">${esc(o.verify_url || '')}</b></div>
+        <div class="pr__thanks">شكرًا لطلبك · الاستلام من الكلية بعد تأكيد الدفع · mgscrub-ecu.pages.dev</div>
+        <div class="pr__stamp">طُبع ${esc(fmt(new Date().toISOString()))}</div>
+      </div>
     </div>`;
   /* the QR is drawn locally: the print job must not wait on the network */
   if (o.qr) {

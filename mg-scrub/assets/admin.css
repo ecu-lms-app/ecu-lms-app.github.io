@@ -494,54 +494,109 @@ body:has(#authView:not([hidden])) .auth__card .field { margin-top: 0; }
   #printArea, #printArea * { visibility: visible !important;
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-  #printArea .pr { color: #111; font-size: 12px; line-height: 1.5; break-inside: avoid; }
-  #printArea .pr__head { display: flex; align-items: center; gap: 10px;
-    border-bottom: 3px solid #cc0000; padding-bottom: 9px; }
+  #printArea .pr {
+    color: #14110f; font-size: 11.5px; line-height: 1.55; background: #fff;
+    border: 1px solid #ece5e0; border-radius: 3mm; padding: 0 0 6mm; overflow: hidden;
+    break-inside: avoid;
+  }
+
+  #printArea .pr__band { display: flex; align-items: center; gap: 3.5mm;
+    padding: 6mm 7mm; background: #cc0000; color: #fff; }
   #printArea .pr__logo { display: inline-flex; flex: 0 0 auto; }
   #printArea .pr__brand { display: grid; gap: 1px; }
-  #printArea .pr__brand b { font-size: 16px; letter-spacing: .1em; color: #cc0000; }
-  #printArea .pr__brand i { font-style: normal; font-size: 9.5px; color: #666; }
-  #printArea .pr__kind { margin-inline-start: auto; font-size: 12px; font-weight: 800; color: #111; }
+  #printArea .pr__brand b { font-size: 19px; letter-spacing: .14em; color: #fff; line-height: 1.1; }
+  #printArea .pr__brand i { font-style: normal; font-size: 9.5px; color: rgba(255,255,255,.82); }
+  #printArea .pr__kind { margin-inline-start: auto; text-align: end; display: grid; gap: 1px; }
+  #printArea .pr__kind b { font-size: 13px; font-weight: 800; color: #fff; }
+  #printArea .pr__kind i { font-style: normal; font-size: 8px; letter-spacing: .18em; color: rgba(255,255,255,.7); }
 
-  #printArea .pr__id { display: flex; align-items: center; gap: 10px; padding: 12px 0 6px; }
-  #printArea .pr__id small { display: block; font-size: 9.5px; color: #777; }
-  #printArea .pr__id b { display: block; font-size: 20px; font-weight: 800; letter-spacing: .02em; }
-  #printArea .pr__pill { margin-inline-start: auto; font-size: 10.5px; font-weight: 800;
-    padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
-  #printArea .pr__pill.is-paid { color: #1c6b4a; background: #eaf6ef; }
-  #printArea .pr__pill.is-pending { color: #b4560b; background: #fff4e6; }
-  #printArea .pr__pill.is-unpaid { color: #b3261e; background: #fdecec; }
+  #printArea .pr__top { display: flex; align-items: center; gap: 10px; padding: 6mm 7mm 0; }
+  #printArea .pr__no small { display: block; font-size: 8.5px; letter-spacing: .06em; color: #a89f99; }
+  #printArea .pr__no b { display: block; font-size: 24px; font-weight: 800; letter-spacing: .02em; line-height: 1.15; }
+  #printArea .pr__chip { margin-inline-start: auto; font-size: 10px; font-weight: 800; padding: 5px 12px;
+    border-radius: 999px; white-space: nowrap; }
+  #printArea .pr__chip.is-paid { color: #15603f; background: #e7f5ec; }
+  #printArea .pr__chip.is-pending { color: #9a4c07; background: #fdf1e3; }
+  #printArea .pr__chip.is-unpaid { color: #a01a1a; background: #fdeaea; }
 
-  #printArea .pr__body { display: grid; grid-template-columns: 34mm minmax(0, 1fr); gap: 10px; align-items: start; }
-  #printArea .pr__qrbox { text-align: center; width: 34mm; }
-  #printArea .pr__qrbox .pr__qr { width: 34mm !important; height: auto !important; display: block; }
-  #printArea .pr__body table { min-width: 0; }
-  #printArea .pr__qrbox small { display: block; margin-top: 4px; font-size: 8.5px; color: #777; }
+  #printArea .pr__cols { display: grid; grid-template-columns: minmax(0, 1fr) 40mm; gap: 6mm;
+    padding: 5mm 7mm 0; align-items: start; }
+  #printArea .pr__card { border: 1px solid #efe9e4; border-radius: 2.5mm; padding: 4mm 4.5mm; background: #fcfaf9; }
+  #printArea h3 { margin: 0 0 2.5mm; font-size: 9px; font-weight: 800; letter-spacing: .04em; color: #cc0000; }
+  #printArea h3::before { content: ''; display: inline-block; width: 2.6mm; height: 2.6mm; border-radius: .7mm;
+    background: #cc0000; margin-inline-end: 2mm; vertical-align: -0.2mm; }
+  #printArea dl { margin: 0; display: grid; gap: 1.8mm; }
+  #printArea dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm;
+    padding-bottom: 1.6mm; border-bottom: 1px dotted #e8e0da; min-width: 0; }
+  #printArea dl > div:last-child { border-bottom: 0; padding-bottom: 0; }
+  #printArea dl span { font-size: 9px; color: #8a827c; flex: 0 0 auto; }
+  #printArea dl b { font-size: 11.5px; font-weight: 700; text-align: end; }
+  #printArea .pr__qrbox { text-align: center; }
+  #printArea .pr__qrbox .pr__qr { width: 40mm !important; height: auto !important; display: block; margin: 0 auto; }
+  #printArea .pr__qrbox small { display: block; margin-top: 1.5mm; font-size: 8px; color: #a89f99; line-height: 1.4; }
 
-  #printArea table { width: 100%; border-collapse: collapse; font-size: 11px; }
-  #printArea th, #printArea td { border: 1px solid #dcdcdc; padding: 5px 7px; text-align: start; vertical-align: top; }
-  #printArea th { width: 34%; background: #faf7f4; font-weight: 700; color: #333; }
-  #printArea .pr__money, #printArea .pr__dates { margin-top: 8px; }
-  #printArea .pr__verify { margin: 8px 0 0; font-size: 8.5px; color: #666; word-break: break-all; }
-  #printArea .pr__verify .mono { direction: ltr; unicode-bidi: embed; }
-  #printArea .pr__foot { margin: 6px 0 0; font-size: 8.5px; color: #777;
-    border-top: 1px solid #eee; padding-top: 6px; }
+  #printArea .pr__block { padding: 6mm 7mm 0; }
+  #printArea .pr__items { width: 100%; border-collapse: collapse; }
+  #printArea .pr__items thead th { font-size: 8.5px; font-weight: 700; color: #7a736e; text-align: start;
+    padding: 0 0 1.6mm; border-bottom: 1px solid #ece5e0; }
+  #printArea .pr__items tbody td { font-size: 11px; padding: 2.2mm 0; border-bottom: 1px solid #f3eeea; }
+  #printArea .pr__items .num { text-align: center; }
 
-  /* 80mm roll: one column, nothing wider than the paper */
-  #printArea .pr--thermal { font-size: 10.5px; }
-  #printArea .pr--thermal .pr__head { gap: 7px; padding-bottom: 6px; }
-  #printArea .pr--thermal .pr__brand b { font-size: 13px; }
-  #printArea .pr--thermal .pr__brand i { font-size: 8px; }
-  #printArea .pr--thermal .pr__kind { font-size: 9px; white-space: nowrap; }
-  #printArea .pr--thermal .pr__id { padding: 8px 0 4px; }
-  #printArea .pr--thermal .pr__id b { font-size: 16px; }
-  #printArea .pr--thermal .pr__body { grid-template-columns: 1fr; gap: 6px; }
-  #printArea .pr--thermal .pr__qrbox { margin: 0 auto 4px; width: 40mm; }
-  #printArea .pr--thermal .pr__qrbox .pr__qr { width: 40mm !important; }
-  #printArea .pr--thermal th, #printArea .pr--thermal td { padding: 3px 5px; font-size: 9.5px; }
-  #printArea .pr--thermal th { width: 40%; }
-  #printArea .pr--thermal .pr__money, #printArea .pr--thermal .pr__dates { margin-top: 5px; }
-  #printArea .pr--thermal .pr__verify, #printArea .pr--thermal .pr__foot { font-size: 8px; }
+  #printArea .pr__sum { margin: 4mm 7mm 0; padding: 4mm 4.5mm; border-radius: 2.5mm; background: #fcfaf9;
+    border: 1px solid #efe9e4; display: grid; gap: 1.8mm; }
+  #printArea .pr__sum-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; }
+  #printArea .pr__sum-row span { color: #7a736e; }
+  #printArea .pr__sum-row b { font-weight: 700; }
+  #printArea .pr__sum-row.is-muted span, #printArea .pr__sum-row.is-muted b { color: #9a928c; font-weight: 600; }
+  #printArea .pr__sum-row--big { margin-top: 1.5mm; padding-top: 2.5mm; border-top: 1.5pt solid #cc0000; }
+  #printArea .pr__sum-row--big:only-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  #printArea .pr__sum-row--big span { color: #14110f; font-weight: 800; font-size: 11px; }
+  #printArea .pr__sum-row--big b { color: #cc0000; font-size: 16px; font-weight: 800; }
+
+  #printArea .pr__meta { padding: 5mm 7mm 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.2mm 6mm; }
+  #printArea .pr__meta > div { display: flex; justify-content: space-between; gap: 3mm; font-size: 10px;
+    padding-bottom: 1.8mm; border-bottom: 1px dotted #e6dfda; }
+  #printArea .pr__meta span { color: #7a736e; }
+  #printArea .pr__meta b { font-weight: 700; text-align: end; }
+
+  #printArea .pr__foot { margin: 6mm 7mm 0; padding-top: 3.5mm; border-top: 1px solid #ece5e0;
+    display: grid; gap: 1.6mm; }
+  #printArea .pr__verify { font-size: 8px; color: #a89f99; word-break: break-all; display: grid; gap: .8mm; }
+  #printArea .pr__verify b { color: #7a736e; font-weight: 600; font-size: 7.5px; }
+  #printArea .pr__thanks { font-size: 8.5px; color: #9a928c; }
+  #printArea .pr__stamp { font-size: 8px; color: #b3aaa4; }
+
+  /* ---- 80mm roll ---- */
+  #printArea .pr--thermal { border: 0; border-radius: 0; padding: 0; font-size: 10px; }
+  #printArea .pr--thermal .pr__band { padding: 2.5mm 3mm; gap: 2mm; border-radius: 1.5mm; }
+  #printArea .pr--thermal .pr__brand b { font-size: 14px; letter-spacing: .1em; }
+  #printArea .pr--thermal .pr__brand i { font-size: 7px; line-height: 1.3; }
+  #printArea .pr--thermal .pr__kind b { font-size: 9px; }
+  #printArea .pr--thermal .pr__kind i { display: none; }
+  #printArea .pr--thermal .pr__top { padding: 2.5mm 0 0; }
+  #printArea .pr--thermal .pr__no b { font-size: 16px; }
+  #printArea .pr--thermal .pr__chip { font-size: 8.5px; padding: 3px 8px; }
+  #printArea .pr--thermal .pr__cols { grid-template-columns: 1fr; gap: 2.5mm; padding: 2.5mm 0 0; }
+  #printArea .pr--thermal .pr__qrbox { order: -1; }
+  #printArea .pr--thermal .pr__qrbox .pr__qr { width: 34mm !important; }
+  #printArea .pr--thermal .pr__qrbox small { font-size: 7px; }
+  #printArea .pr--thermal .pr__card { border: 0; background: none; padding: 0; border-radius: 0; }
+  #printArea .pr--thermal h3 { font-size: 8px; margin-bottom: 1.5mm; }
+  #printArea .pr--thermal dl { grid-template-columns: 1fr; gap: 1.3mm; }
+  #printArea .pr--thermal dl > div { display: flex; justify-content: space-between; gap: 3mm; align-items: baseline; }
+  #printArea .pr--thermal dl span { flex: 0 0 20mm; font-size: 8px; }
+  #printArea .pr--thermal dl b { font-size: 9.5px; text-align: end; }
+  #printArea .pr--thermal .pr__block { padding: 3mm 0 0; }
+  #printArea .pr--thermal .pr__items thead th { font-size: 7.5px; padding-bottom: 1mm; }
+  #printArea .pr--thermal .pr__items tbody td { font-size: 9px; padding: 1.4mm 0; }
+  #printArea .pr--thermal .pr__sum { margin: 2.5mm 0 0; padding: 2.5mm; border-radius: 2mm; gap: 1.2mm; }
+  #printArea .pr--thermal .pr__sum-row { font-size: 9px; }
+  #printArea .pr--thermal .pr__sum-row--big b { font-size: 13px; }
+  #printArea .pr--thermal .pr__meta { padding: 2.5mm 0 0; grid-template-columns: 1fr; gap: 1.4mm; }
+  #printArea .pr--thermal .pr__meta > div { font-size: 8.5px; padding-bottom: 1.2mm; }
+  #printArea .pr--thermal .pr__foot { margin: 3mm 0 0; padding-top: 2mm; }
+  #printArea .pr--thermal .pr__verify, #printArea .pr--thermal .pr__thanks { font-size: 7px; }
+  #printArea .pr--thermal .pr__stamp { font-size: 6.5px; }
 }
 
 /* ---------- delivery code field: label + inline error, and a toast that stays on top ---------- */
