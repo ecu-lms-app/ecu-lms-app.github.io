@@ -39,3 +39,7 @@
   Permissions-Policy: geolocation=(), microphone=(), camera=(self), payment=()
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
+
+/admin/sw.js
+  Service-Worker-Allowed: /admin
+  Cache-Control: no-store

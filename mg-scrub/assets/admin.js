@@ -759,6 +759,68 @@ const b64uToBytes = (s) => {
   for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
   return out;
 };
+/* Notifications must come from the /admin service worker: Chrome only shows a web notification
+   under the installed app's name when the notification's scope sits inside the app's scope. */
+const adminPush = (() => {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
+  const find = async () => {
+    try {
+      const list = await navigator.serviceWorker.getRegistrations();
+      return list.find((r) => (r.scope || '').replace(/\/$/, '').endsWith('/admin')) || null;
+    } catch { return null; }
+  };
+  /* a fresh registration is still installing; pushManager.subscribe() needs it active */
+  const active = (r) => new Promise((res) => {
+    if (!r || r.active) return res(r);
+    const w = r.installing || r.waiting;
+    if (!w) return res(r);
+    const done = () => res(r);
+    w.addEventListener('statechange', () => { if (w.state === 'activated') done(); });
+    setTimeout(done, 8000);
+  });
+  const ready = async () => {
+    const got = await find();
+    if (got) return await active(got);
+    try { return await active(await navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin' })); } catch {}
+    try { return await active(await navigator.serviceWorker.register('/admin/sw.js')); } catch { return null; }
+  };
+  const sub = async () => {
+    try { const r = await ready(); return r ? await r.pushManager.getSubscription() : null; } catch { return null; }
+  };
+  const subscribe = async () => {
+    try {
+      const r = await ready();
+      if (!r || !r.active) return null;
+      const keyRes = await fetch(API + '/api/push/key').then((x) => x.json()).catch(() => null);
+      if (!keyRes || !keyRes.key) return null;
+      const made = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(keyRes.key) });
+      const out = await api('/api/admin/push/subscribe', { method: 'POST', body: JSON.stringify({ scope: '/admin', subscription: made.toJSON() }) });
+      return out && out.ok ? made : null;
+    } catch { return null; }
+  };
+  /* the old subscription sits on the site-wide worker, whose notifications Chrome labels itself */
+  const dropRoot = async () => {
+    try {
+      const list = await navigator.serviceWorker.getRegistrations();
+      const root = list.find((r) => (r.scope || '').replace(/\/$/, '') === location.origin);
+      if (!root) return;
+      const old = await root.pushManager.getSubscription();
+      if (!old) return;
+      const endpoint = old.endpoint;
+      await old.unsubscribe().catch(() => {});
+      try { await api('/api/admin/push/off', { method: 'POST', body: JSON.stringify({ endpoint }) }); } catch {}
+    } catch {}
+  };
+  const migrate = async () => {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (!(await sub()) && !(await subscribe())) return;
+      await dropRoot();
+    } catch {}
+  };
+  return { ready, sub, subscribe, dropRoot, migrate };
+})();
+if (adminPush) adminPush.migrate();
 const pushBtn = $('#pushBtn');
 if (pushBtn) {
   const stateEl = $('#pushState');
@@ -768,17 +830,8 @@ if (pushBtn) {
     pushBtn.classList.toggle('is-on', !!on);
     if (testBtn) testBtn.hidden = !on;
   };
-  const reg = async () => {
-    if (!('serviceWorker' in navigator)) return null;
-    try { return await navigator.serviceWorker.register('/sw.js', { scope: '/' }); } catch { return null; }
-  };
-  const current = async () => {
-    try {
-      const r = await navigator.serviceWorker.getRegistration('/');
-      if (!r) return null;
-      return await r.pushManager.getSubscription();
-    } catch { return null; }
-  };
+  const reg = async () => (adminPush ? adminPush.ready() : null);
+  const current = async () => (adminPush ? adminPush.sub() : null);
   (async () => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return setState('غير مدعوم', false);
     const sub = await current();
@@ -801,14 +854,9 @@ if (pushBtn) {
       if (!('Notification' in window)) { toast('المتصفح ده مش بيدعم الإشعارات'); return; }
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') { setState(perm === 'denied' ? 'مرفوض' : 'مقفول', false); toast('لازم تسمح بالإشعارات من إعدادات المتصفح'); return; }
-      const r = await reg();
-      if (!r) { toast('تعذّر تجهيز الإشعارات على الجهاز ده'); return; }
-      await navigator.serviceWorker.ready;
-      const keyRes = await fetch(API + '/api/push/key').then((x) => x.json()).catch(() => null);
-      if (!keyRes || !keyRes.key) { toast('خدمة الإشعارات مش متاحة دلوقتي'); return; }
-      const subNew = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(keyRes.key) });
-      const out = await api('/api/admin/push/subscribe', { method: 'POST', body: JSON.stringify({ subscription: subNew.toJSON() }) });
-      if (out && out.ok) { setState('مفعّل', true); toast('الإشعارات اتفعّلت على الجهاز ده'); }
+      if (!adminPush) { toast('المتصفح ده مش بيدعم الإشعارات'); return; }
+      const made = await adminPush.subscribe();
+      if (made) { setState('مفعّل', true); toast('الإشعارات اتفعّلت على الجهاز ده'); await adminPush.dropRoot(); }
       else toast('تعذّر تسجيل الجهاز');
     } catch (e) {
       toast('تعذّر تفعيل الإشعارات');

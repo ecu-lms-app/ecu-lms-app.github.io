@@ -1757,6 +1757,24 @@ var nowIso = /* @__PURE__ */ __name(() => (/* @__PURE__ */ new Date()).toISOStri
 var S = /* @__PURE__ */ __name((v) => typeof v === "string" ? v.trim() : "", "S");
 var CODE_RE = /^(129250|129260)\d{3}$/;
 var CODE_MSG = "الكود الجامعي غير صحيح";
+function normName(v) {
+  return String(v == null ? "" : v).toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+    .replace(/\u0649/g, "\u064A")
+    .replace(/\u0629/g, "\u0647")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+function nameMatches(want, stored) {
+  const have = normName(stored);
+  if (!want || !have) return false;
+  if (have === want) return true;
+  /* the whole name must match: every word of the stored name has to appear in what the
+     student typed (extra words are fine), so one shared first name is not enough */
+  const typed = want.split(" ");
+  return have.split(" ").every((t) => typed.includes(t));
+}
 var normRef = /* @__PURE__ */ __name((v) => S(v).toUpperCase().replace(/[\s-]/g, ""), "normRef");
 function sniffImage(dataUrl) {
   const m = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
@@ -2142,13 +2160,33 @@ var statsBump = async (s, order, dir) => {
   add("item:" + (order.labcoat ? "coat" : "scrub"), dir);
   await s.put("meta:stats", st);
 };
-var bumpMeta = async (s, delta) => {
-  const c = (await s.get("meta:counters")) || { all: 0, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
-  for (const k of Object.keys(delta || {})) c[k] = Math.max(0, Number(c[k] || 0) + Number(delta[k]));
+/* the counters, the size/sleeves stats and the order index are derived from the orders
+   themselves: every path that changes an order recomputes them, so a student edit, an admin
+   edit, a delivery or a restore can never leave the panel showing numbers that disagree */
+var recount = async (s) => {
+  const all = await listAll(s, "order:");
+  const full = all.map(([, o]) => o);
+  const c = { all: full.length, pending: 0, paid: 0, unpaid: 0, ready: 0, delivered: 0, undelivered: 0 };
+  const st = {};
+  const add = (k) => { st[k] = (st[k] || 0) + 1; };
+  for (const o of full) {
+    const k = String(o.status || "pending");
+    /* delivered is a delivery state, not a status: an order marked delivered either way
+       counts once, and never at the same time as not-delivered */
+    if (k !== "delivered") c[k] = (c[k] || 0) + 1;
+    if (o.delivered_at || k === "delivered") c.delivered += 1; else c.undelivered += 1;
+    add("size:" + String(o.size || "?"));
+    add("sleeves:" + String(o.sleeves || "?"));
+    add("year:" + String(o.year || "?"));
+    add("item:" + (o.labcoat ? "coat" : "scrub"));
+  }
   await s.put("meta:counters", c);
+  await s.put("meta:stats", st);
+  await s.put("idx:orders", full.map((o) => ({ no: o.no, seq: Number(o.seq) || 0 })));
   await s.put("meta:ver", ((await s.get("meta:ver")) || 0) + 1);
   return c;
 };
+var bumpMeta = async (s, delta) => { try { return await recount(s); } catch (e) { return null; } };
 var listAll = async (s, prefix) => {
   const out = [];
   let startAfter;
@@ -2282,7 +2320,7 @@ var Store = class {
             cur.count = Number(cur.count || 0) + 1;
             let locked = false, retryAfter = 0;
             if (cur.count >= 3) {
-              const DUR = [60, 300, 900];
+              const DUR = [300, 1800, 3600];
               const d = DUR[Math.min(Number(cur.level || 0), 2)];
               cur.until = now + d * 1000;
               cur.count = 0;
@@ -2357,11 +2395,12 @@ var Store = class {
           const all = await listAll(s, "order:");
           const full = all.map(([, o]) => o).sort((a, b) => b.seq - a.seq);
           let orders = full;
-          const counters = { all: full.length, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
+          const counters = { all: full.length, pending: 0, paid: 0, unpaid: 0, ready: 0, delivered: 0, undelivered: 0 };
           for (const o of full) {
             const st = o.status || "pending";
-            counters[st] = (counters[st] || 0) + 1;
-            if (o.delivered_at) counters.delivered += 1;
+            /* delivered is a delivery state, not a status: counted once, never twice */
+            if (st !== "delivered") counters[st] = (counters[st] || 0) + 1;
+            if (o.delivered_at || st === "delivered") counters.delivered += 1;
             else counters.undelivered += 1;
           }
           const q = S(args.q).toLowerCase();
@@ -2407,7 +2446,7 @@ var Store = class {
           const previous = [];
           for (let i = 1; i < versions; i++) {
             const v = await s.get(`img:${args.no}:${i}`);
-            if (v) previous.push({ version: i, image: v });
+            if (v) previous.push({ version: i, image: await decImg(this.env, v) });
           }
           return Response.json({ ok: true, order: { ...order, image: image || null, previous_images: previous } });
         }
@@ -2466,6 +2505,7 @@ var Store = class {
             order.updated_at = nowIso();
             order.edits = (order.edits || []).concat([{ at: order.updated_at, changes: diff }]).slice(-EDIT_KEEP);
             await s.put("order:" + args.no, order);
+            await bumpMeta(s, {});
           }
           return Response.json({ ok: true, order, changed: diff.length });
         }
@@ -2531,7 +2571,7 @@ var Store = class {
           order.edits = (order.edits || []).concat([{ at, changes: diff, by: args.by || "admin", admin: true }]).slice(-EDIT_KEEP);
           await s.put("order:" + order.no, order);
           const nextStatus = String(order.status || "pending");
-          await bumpMeta(s, nextStatus === prevStatus ? {} : { [prevStatus]: -1, [nextStatus]: 1 });
+          await bumpMeta(s, {});
           return Response.json({ ok: true, order, changed: diff.length, diff });
         }
         case "delete": {
@@ -2597,8 +2637,7 @@ var Store = class {
             order.delivered_by = null;
           }
           await s.put("order:" + args.no, order);
-          if (args.delivered) await bumpMeta(s, { delivered: 1, undelivered: -1 });
-          else await bumpMeta(s, { delivered: -1, undelivered: 1 });
+          await bumpMeta(s, {});
           return Response.json({ ok: true, order, changed: 1 });
         }
         case "imagesDump": {
@@ -2648,19 +2687,7 @@ var Store = class {
             }
             if (m > maxSeq) await s.put("meta:seq", m);
           }
-          {
-            const all = await listAll(s, "order:");
-            try { await s.put("idx:orders", all.map(([, o]) => ({ no: o.no, seq: Number(o.seq) || 0 }))); } catch (e) {}
-            const c = { all: 0, pending: 0, paid: 0, unpaid: 0, delivered: 0, undelivered: 0 };
-            for (const [, o] of all) {
-              const st = String(o.status || "pending");
-              c.all += 1;
-              c[st] = (c[st] || 0) + 1;
-              if (o.delivered_at) c.delivered += 1; else c.undelivered += 1;
-            }
-            await s.put("meta:counters", c);
-            await s.put("meta:ver", ((await s.get("meta:ver")) || 0) + 1);
-          }
+          try { await recount(s); } catch (e) {}
           return Response.json({ ok: true, added, skipped, replaced, coded });
         }
         case "auditAdd": {
@@ -2676,7 +2703,7 @@ var Store = class {
           const sub = args.sub || {};
           if (!sub.endpoint || !sub.p256dh || !sub.auth) return Response.json({ ok: false, error: "bad_sub" });
           const next = cur.filter((x) => x.endpoint !== sub.endpoint);
-          next.push({ endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth, at: new Date().toISOString(), ua: S(sub.ua).slice(0, 120) });
+          next.push({ endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth, scope: sub.scope === "/admin" ? "/admin" : "/", at: new Date().toISOString(), ua: S(sub.ua).slice(0, 120) });
           await s.put("meta:push", next.slice(-20));
           return Response.json({ ok: true, count: Math.min(next.length, 20) });
         }
@@ -2744,7 +2771,7 @@ var Store = class {
           return Response.json({ ok: true, credential: await s.get("admin") || null });
         }
         case "setCredential": {
-          await s.put("admin", { salt: args.salt, hash: args.hash, set_at: nowIso() });
+          await s.put("admin", { salt: args.salt, hash: args.hash, iter: Number(args.iter) || PBKDF2_ITER, set_at: nowIso() });
           return Response.json({ ok: true });
         }
         case "epoch": {
@@ -2753,7 +2780,28 @@ var Store = class {
             await s.put("meta:epoch", cur + 1);
             return Response.json({ ok: true, epoch: cur + 1 });
           }
-          return Response.json({ ok: true, epoch: cur });
+          // signing out kills every token issued to that device before the sign-out, not just
+          // the one in the browser's hand: checked here so this stays one call instead of two
+          let revoked = false;
+          const dev = S(args.dev);
+          const exp = Number(args.exp) || 0;
+          if (dev && exp) {
+            const list = (await s.get("meta:revoked")) || {};
+            const until = Number(list[dev]) || 0;
+            if (until >= exp) revoked = true;
+          }
+          return Response.json({ ok: true, epoch: cur, revoked });
+        }
+        case "revoke": {
+          const dev = S(args.dev);
+          const exp = Number(args.exp) || 0;
+          if (!dev || !exp) return Response.json({ ok: false });
+          const list = (await s.get("meta:revoked")) || {};
+          const now = Date.now();
+          for (const k of Object.keys(list)) if (!(Number(list[k]) > now)) delete list[k];
+          list[dev] = Math.max(Number(list[dev]) || 0, exp);
+          await s.put("meta:revoked", list);
+          return Response.json({ ok: true, devices: Object.keys(list).length });
         }
         case "metric": {
           const k = "m:" + String(args.day) + ":" + String(args.event);
@@ -2927,8 +2975,9 @@ var checkToken = /* @__PURE__ */ __name(async (env, header, device) => {
   const dev = S(device).slice(0, 40) || "admin";
   const want = await hmac(env.SIGN_SECRET, "admin|" + exp + "|" + (ep || 0) + "|" + dev);
   if (!safeEqual(sig, want)) return false;
-  const epoch = (await doCall(env, "epoch", {})).epoch || 0;
-  return Number(ep || 0) === Number(epoch);
+  const st = await doCall(env, "epoch", { dev, exp: Number(exp) });
+  if (st && st.revoked) return false;
+  return Number(ep || 0) === Number(st ? st.epoch || 0 : 0);
 }, "checkToken");
 var verifySig = /* @__PURE__ */ __name(async (env, order) => {
   if (order.vkey) return (await hmac(env.QR_SECRET || env.SIGN_SECRET, "verify|" + order.no + "|" + order.vkey)).slice(0, 32);
@@ -2976,6 +3025,21 @@ var publicOrder = /* @__PURE__ */ __name((o) => ({
   edit_until: editUntil(o),
   editable: editable(o)
 }), "publicOrder");
+/* every time a limit actually stops someone, count it for the day and leave one line in the
+   panel's error list (at most once every 6 hours per limit), so a trip is visible, not silent */
+var limitHit = async (env, name, detail) => {
+  try { await doCall(env, "metric", { day: new Date().toISOString().slice(0, 10), event: "limit_" + name }); } catch (e) {}
+  try {
+    const once = await doCall(env, "rate", { key: "limitalert:" + name, max: 1, windowMs: 6 * 36e5 });
+    if (once.allowed) {
+      await doCall(env, "addError", {
+        where: "server", path: "/limit/" + name, method: "POST",
+        message: "\u062d\u062f \u0627\u062a\u0644\u0645\u0633: " + name,
+        detail: String(detail || "").slice(0, 200)
+      });
+    }
+  } catch (e) {}
+};
 var notify = (env, ctx, text) => {
   const send = async () => {
     if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
@@ -3037,10 +3101,9 @@ var checkFormToken = async (env, token) => {
   return { ok: true, age };
 };
 var deviceKey = async (request, env) => {
-  const dev = S(request.headers.get("X-Device-Id")).slice(0, 60);
-  if (dev) return "d:" + dev;
+  // keyed on server-visible facts only: a client-supplied device id could be rotated to reset the limit
   const ua = S(request.headers.get("User-Agent")) + "|" + S(request.headers.get("Accept-Language"));
-  return "ua:" + (await hmac(env.SIGN_SECRET, ua)).slice(0, 20);
+  return "ua:" + (await hmac(env.SIGN_SECRET, clientIp(request) + "|" + ua)).slice(0, 20);
 };
 var originAllowed = (request, strict) => {
   const o = request.headers.get("Origin");
@@ -3066,7 +3129,7 @@ var csvCell = (v) => {
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 var csvOf = (orders) => {
-  const head = ["رقم الطلب", "الكود الجامعي", "الاسم", "الهاتف", "الفرقة", "المقاس", "الأكمام", "الطلب", "الإجمالي", "طريقة السداد", "المدفوع الآن", "المتبقي", "طريقة الدفع", "رقم التحويل", "الحالة", "التاريخ", "تأكيد الدفع", "التسليم", "الرقم المرجعي"];
+  const head = ["رقم الطلب", "الكود الجامعي", "الاسم", "الهاتف", "الفرقة", "المقاس", "الأكمام", "الطلب", "الإجمالي", "طريقة السداد", "المدفوع الآن", "المتبقي", "طريقة الدفع", "رقم التحويل", "الحالة", "التاريخ", "تأكيد الدفع", "التسليم"];
   const rows = orders.map((o) => [
     o.no,
     o.code,
@@ -3085,8 +3148,7 @@ var csvOf = (orders) => {
     o.status,
     o.created_at,
     o.paid_at || "",
-    o.delivered_at || "",
-    o.ref
+    o.delivered_at || ""
   ]);
   return "\uFEFF" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
 };
@@ -3312,8 +3374,10 @@ var src_default = {
       if (path === "/api/orders" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
         const ip = clientIp(request);
-        const rlIp = await doCall(env, "rate", { key: "order:ip:" + ip, max: 600, windowMs: 36e5 });
-        if (!rlIp.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlIp.retryAfter }, 429, origin);
+        /* one college network shares a single public IP: 900 students ordering at once must
+           never hit this. The per-device daily cap and Turnstile are the real abuse guards */
+        const rlIp = await doCall(env, "rate", { key: "order:ip:" + ip, max: 4000, windowMs: 36e5 });
+        if (!rlIp.allowed) { await limitHit(env, "order_ip", "ip=" + ip); return json({ ok: false, error: "rate_limited", retry_after: rlIp.retryAfter }, 429, origin); }
         let body;
         try {
           body = await request.json();
@@ -3337,13 +3401,17 @@ var src_default = {
         if (!tsr) return json({ ok: false, error: "turnstile_failed" }, 403, origin);
         const dev = await deviceKey(request, env);
         const subs = [
-          { key: "order:ipok:" + ip, max: 600, windowMs: 36e5 },
+          { key: "order:ipok:" + ip, max: 4000, windowMs: 36e5 },
           { key: "order:devok:" + dev, max: 5, windowMs: 864e5 },
-          { key: "order:all", max: 1200, windowMs: 36e5 }
+          { key: "order:all", max: 6000, windowMs: 36e5 }
         ];
         for (const c of subs) {
           const r = await doCall(env, "rate", { key: c.key, max: c.max, windowMs: c.windowMs, peek: true });
-          if (!r.allowed) return json({ ok: false, error: "rate_limited", retry_after: r.retryAfter }, 429, origin);
+          if (!r.allowed) {
+            const which = c.key.indexOf("devok") >= 0 ? "order_device" : c.key.indexOf("ipok") >= 0 ? "order_ip_ok" : "order_all";
+            await limitHit(env, which, c.key.indexOf("devok") >= 0 ? "device=" + dev : "ip=" + ip);
+            return json({ ok: false, error: "rate_limited", retry_after: r.retryAfter }, 429, origin);
+          }
         }
         const rlCode = await doCall(env, "rate", { key: "order:code:" + clean.code, max: 3, windowMs: 36e5 });
         if (!rlCode.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlCode.retryAfter }, 429, origin);
@@ -3390,15 +3458,28 @@ var src_default = {
       }
       if (path === "/api/orders/lookup" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
-                const ip = clientIp(request);
-        const rl = await doCall(env, "rate", { key: "lookup:ip:" + ip, max: 100, windowMs: 36e5 });
-        if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
+        const ip = clientIp(request);
         let body;
         try {
           body = await request.json();
         } catch {
           return json({ ok: false, error: "bad_json" }, 400, origin);
         }
+        /* the page-open health check has its own bucket: it must never use up a student's searches */
+        if (body && body.probe) {
+          const rlProbe = await doCall(env, "rate", { key: "probe:ip:" + ip, max: 2000, windowMs: 36e5 });
+          if (!rlProbe.allowed) { await limitHit(env, "probe_ip", "ip=" + ip); return json({ ok: false, error: "rate_limited", retry_after: rlProbe.retryAfter }, 429, origin); }
+          const v = await doCall(env, "version", {});
+          if (!v || v.ver == null) return json({ ok: false, error: "service_busy" }, 503, origin);
+          return json({ ok: true, svc: "up" }, 200, origin);
+        }
+        /* a status poll from an open tracking page is not a search: it has its own, much
+           larger bucket so 900 students on one college IP can keep their page open */
+        const isPoll = !!(body && body.w);
+        const rl = isPoll
+          ? await doCall(env, "rate", { key: "poll:ip:" + ip, max: 60000, windowMs: 36e5 })
+          : await doCall(env, "rate", { key: "lookup:ip:" + ip, max: 6000, windowMs: 36e5 });
+        if (!rl.allowed) { await limitHit(env, isPoll ? "poll_ip" : "lookup_ip", "ip=" + ip); return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin); }
         const no = S(body.no).toUpperCase();
         const ref = normRef(body.ref);
         const code = S(body.code).replace(/[\s-]/g, "");
@@ -3490,8 +3571,8 @@ var src_default = {
       if (path === "/api/orders/find" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
                 const ip = clientIp(request);
-        const rl = await doCall(env, "rate", { key: "find:ip:" + ip, max: 120, windowMs: 36e5 });
-        if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
+        const rl = await doCall(env, "rate", { key: "find:ip:" + ip, max: 3000, windowMs: 36e5 });
+        if (!rl.allowed) { await limitHit(env, "find_ip", "ip=" + ip); return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin); }
         let body;
         try {
           body = await request.json();
@@ -3501,11 +3582,24 @@ var src_default = {
         const phone = S(body.phone).replace(/[\s-]/g, "");
         const code = S(body.code).replace(/[\s-]/g, "");
         if (!/^01\d{9}$/.test(phone) || !CODE_RE.test(code)) return json({ ok: false, error: "not_found" }, 404, origin);
+        /* the phone and the university code are known to classmates: the student's own name is
+           what turns a hit into a reference number, so a code search cannot read a stranger's order */
+        const wantName = normName(body.name);
+        if (wantName.length < 2) return json({ ok: false, error: "name_required", message: "\u0627\u0643\u062a\u0628 \u0627\u0633\u0645\u0643 \u0643\u0645\u0627 \u0647\u0648 \u0641\u064a \u0627\u0644\u0643\u0644\u064a\u0629" }, 400, origin);
         const rlPhone = await doCall(env, "rate", { key: "find:phone:" + phone, max: 5, windowMs: 36e5 });
-        if (!rlPhone.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlPhone.retryAfter }, 429, origin);
+        if (!rlPhone.allowed) { await limitHit(env, "find_phone", "phone=" + phone.slice(0, 6) + "***"); return json({ ok: false, error: "rate_limited", retry_after: rlPhone.retryAfter }, 429, origin); }
         const list = await doCall(env, "list", { all: true });
-        const hits = (list.orders || []).filter((o) => String(o.phone || "") === phone && String(o.code || "") === code);
-        if (!hits.length) return json({ ok: false, error: "not_found" }, 404, origin);
+        const hits = (list.orders || []).filter((o) => String(o.phone || "") === phone && String(o.code || "") === code && nameMatches(wantName, o.name));
+        if (!hits.length) {
+          try {
+            const miss = await doCall(env, "rate", { key: "findfail:" + phone, max: 3, windowMs: 36e5 });
+            if (!miss.allowed) {
+              const once = await doCall(env, "rate", { key: "findalert:" + phone, max: 1, windowMs: 6 * 36e5 });
+              if (once.allowed) notify(env, ctx, `\u0645\u062d\u0627\u0648\u0644\u0627\u062a \u0628\u062d\u062b \u0641\u0627\u0634\u0644\u0629 \u0645\u062a\u0643\u0631\u0631\u0629\n\u0631\u0642\u0645: ${phone}\nIP: ${ip}`);
+            }
+          } catch {}
+          return json({ ok: false, error: "not_found" }, 404, origin);
+        }
         return json({
           ok: true,
           count: hits.length,
@@ -3515,7 +3609,7 @@ var src_default = {
       if (path === "/api/orders/receipt-token" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
         const ip = clientIp(request);
-        const rl = await doCall(env, "rate", { key: "rtok:ip:" + ip, max: 600, windowMs: 36e5 });
+        const rl = await doCall(env, "rate", { key: "rtok:ip:" + ip, max: 4000, windowMs: 36e5 });
         if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
         let body;
         try {
@@ -3620,7 +3714,7 @@ var src_default = {
       if (path === "/api/orders/edit" && method === "POST") {
         if (!originAllowed(request, true)) return json({ ok: false, error: "bad_origin" }, 403, origin);
                 const ip = clientIp(request);
-        const rl = await doCall(env, "rate", { key: "edit:ip:" + ip, max: 40, windowMs: 36e5 });
+        const rl = await doCall(env, "rate", { key: "edit:ip:" + ip, max: 1500, windowMs: 36e5 });
         if (!rl.allowed) return json({ ok: false, error: "rate_limited", retry_after: rl.retryAfter }, 429, origin);
         let body;
         try {
@@ -3636,7 +3730,8 @@ var src_default = {
         if (!got.ok || String(got.order.code || "") !== code) return json({ ok: false, error: "not_found" }, 404, origin);
         if (got.order.status !== "pending") return json({ ok: false, error: "locked" }, 409, origin);
         if (!editable(got.order)) return json({ ok: false, error: "edit_window_closed" }, 409, origin);
-        const { errors, clean, image } = validateEdit(body || {});
+        const planIn = S((body || {}).pay_plan) || S(got.order.pay_plan) || "full";
+        const { errors, clean, image } = validateEdit({ ...(body || {}), pay_plan: planIn });
         if (Object.keys(errors).length) return json({ ok: false, errors }, 422, origin);
         const stored = got.order;
         const baseItems = Array.isArray(stored.items) && stored.items.length
@@ -3714,6 +3809,7 @@ var src_default = {
           try { lock = await doCall(env, "loginFail", { ip, mode: "fail" }); } catch {}
           if (lock && lock.locked) {
             try { await doCall(env, "addError", { where: "server", path: "/api/admin/login", method: "POST", message: "admin login locked", detail: "ip=" + ip + " for " + lock.retryAfter + "s (level " + lock.level + ")" }); } catch {}
+            try { notify(env, ctx, `\u0645\u062d\u0627\u0648\u0644\u0627\u062a \u062f\u062e\u0648\u0644 \u0641\u0627\u0634\u0644\u0629 \u0644\u0644\u0648\u062d\u0629\nIP: ${ip}\n\u062a\u0645 \u0627\u0644\u0642\u0641\u0644 ${Math.round(lock.retryAfter / 60)} \u062f\u0642\u064a\u0642\u0629`); } catch {}
             return json({ ok: false, error: "locked", retry_after: lock.retryAfter }, 429, origin);
           }
           try { await doCall(env, "rate", { key: "login:all", max: 300, windowMs: 9e5 }); } catch {}
@@ -3725,6 +3821,7 @@ var src_default = {
         return json({ ok: true, token: await makeToken(env, request.headers.get("X-Device") || "") }, 200, origin);
       }
       if (path.startsWith("/api/admin/")) {
+        if (!originAllowed(request)) return json({ ok: false, error: "bad_origin" }, 403, origin);
         if (!await checkToken(env, request.headers.get("Authorization") || "", request.headers.get("X-Device") || "")) {
           return json({ ok: false, error: "unauthorized" }, 401, origin);
         }
@@ -3734,6 +3831,35 @@ var src_default = {
             await doCall(env, "auditAdd", { entry: { at: new Date().toISOString(), by: device, action, ...(extra || {}) } });
           } catch {}
         };
+        if (path === "/api/admin/password" && method === "POST") {
+          const ipPw = clientIp(request);
+          const rlPw = await doCall(env, "rate", { key: "pw:ip:" + ipPw, max: 5, windowMs: 9e5 });
+          if (!rlPw.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlPw.retryAfter }, 429, origin);
+          let body;
+          try {
+            body = await request.json();
+          } catch {
+            return json({ ok: false, error: "bad_json" }, 400, origin);
+          }
+          const curPw = S(body.current);
+          const nextPw = S(body.next);
+          if (nextPw.length < 10 || nextPw.length > 100) return json({ ok: false, error: "weak_password", message: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062c\u062f\u064a\u062f\u0629 \u0644\u0627\u0632\u0645 10 \u0623\u062d\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644" }, 422, origin);
+          if (nextPw === curPw) return json({ ok: false, error: "same_password", message: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062c\u062f\u064a\u062f\u0629 \u0647\u064a \u0646\u0641\u0633 \u0627\u0644\u062d\u0627\u0644\u064a\u0629" }, 422, origin);
+          const cred = await doCall(env, "credential", {});
+          if (!cred.ok || !cred.credential) return json({ ok: false, error: "not_configured" }, 409, origin);
+          const curHash = await pbkdf2(curPw, cred.credential.salt, Number(cred.credential.iter) || 100000);
+          if (!safeEqual(curHash, cred.credential.hash)) {
+            await audit("password_change_failed");
+            return json({ ok: false, error: "bad_current", message: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062d\u0627\u0644\u064a\u0629 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629" }, 401, origin);
+          }
+          const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+          const nextHash = await pbkdf2(nextPw, salt, PBKDF2_ITER);
+          const saved = await doCall(env, "setCredential", { salt, hash: nextHash, iter: PBKDF2_ITER });
+          if (!saved.ok) return json({ ok: false, error: "server_error" }, 500, origin);
+          await audit("password_changed");
+          try { await doCall(env, "epoch", { bump: true }); } catch {}
+          return json({ ok: true, token: await makeToken(env, request.headers.get("X-Device") || "") }, 200, origin);
+        }
         if (path === "/api/admin/touch" && method === "POST") {
           // real user activity extends the session: a fresh hour from now
           return json({ ok: true, token: await makeToken(env, request.headers.get("X-Device") || "") }, 200, origin);
@@ -3815,7 +3941,7 @@ var src_default = {
           if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) {
             return json({ ok: false, error: "bad_sub" }, 422, origin);
           }
-          const out = await doCall(env, "pushAdd", { sub: { endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, ua: request.headers.get("User-Agent") || "" } });
+          const out = await doCall(env, "pushAdd", { sub: { endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, scope: body && body.scope === "/admin" ? "/admin" : "/", ua: request.headers.get("User-Agent") || "" } });
           await audit("push_on", { count: out.count || 0 });
           return json({ ok: true, count: out.count || 0 }, 200, origin);
         }
@@ -3841,7 +3967,7 @@ var src_default = {
           if (!subs.length) return json({ ok: false, error: "no_devices" }, 409, origin);
           const results = [];
           for (const sub of subs) {
-            results.push(await pushSend(env, sub, { title: "MG SCRUB", body: "الإشعارات شغالة على هذا الجهاز", url: "/admin/orders", tag: "mg-test" }));
+            results.push(await pushSend(env, sub, { title: "MG SCRUB", body: "الإشعارات شغالة على هذا الجهاز", url: "/admin/orders", tag: "mg-test", icon: PUSH_ICON, badge: PUSH_BADGE }));
           }
           const sent = results.filter((r) => r && r.ok).length;
           return json({ ok: sent > 0, devices: subs.length, sent, results }, 200, origin);
@@ -3850,6 +3976,15 @@ var src_default = {
           const limit = Math.min(300, Math.max(1, Number(url.searchParams.get("limit")) || 100));
           const out = await doCall(env, "auditList", { limit });
           return json({ ok: true, entries: out.entries || [], total: out.total || 0 }, 200, origin);
+        }
+        if (path === "/api/admin/logout" && method === "POST") {
+          // signing out kills this exact token server-side, not just in the browser
+          const cur = S(request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+          const cexp = Number(String(cur).split(".")[0]) || 0;
+          const cdev = S(request.headers.get("X-Device")).slice(0, 40) || "admin";
+          try { await doCall(env, "revoke", { dev: cdev, exp: cexp }); } catch {}
+          await audit("logout");
+          return json({ ok: true }, 200, origin);
         }
         if (path === "/api/admin/logout-all" && method === "POST") {
           const out = await doCall(env, "epoch", { bump: true });
@@ -3930,8 +4065,9 @@ var src_default = {
             if (parts.length < 3) continue;
             const day = parts[1];
             const event = parts[2];
-            days[day] = days[day] || { view: 0, lookup: 0, order: 0 };
-            days[day][event] = Number(row.v) || 0;
+            days[day] = days[day] || { view: 0, lookup: 0, order: 0, limit: 0 };
+            if (String(event).indexOf("limit_") === 0) days[day].limit += Number(row.v) || 0;
+            else days[day][event] = Number(row.v) || 0;
           }
           const liveOrders = (await doCall(env, "list", { all: true })).orders || [];
           const createdByDay = {};
@@ -3945,14 +4081,10 @@ var src_default = {
           }
           for (const d of Object.keys(days)) days[d].order = createdByDay[d] || 0;
           const list = Object.keys(days).sort().slice(-7).map((d) => ({ day: d, ...days[d] }));
-          const total = list.reduce((a, d) => ({ view: a.view + d.view, lookup: a.lookup + d.lookup, order: a.order + d.order }), { view: 0, lookup: 0, order: 0 });
+          const total = list.reduce((a, d) => ({ view: a.view + d.view, lookup: a.lookup + d.lookup, order: a.order + d.order, limit: a.limit + (d.limit || 0) }), { view: 0, lookup: 0, order: 0, limit: 0 });
           return json({ ok: true, days: list, total }, 200, origin);
         }
         if (path === "/api/admin/stats" && method === "GET") {
-          const cached = await doCall(env, "statsCache", {});
-          if (cached && cached.ok && cached.stats) {
-            return json({ ok: true, ...cached.stats }, 200, origin);
-          }
           const list = await doCall(env, "list", { all: true });
           const orders = list.orders || [];
           const bySize = {};
@@ -3963,7 +4095,8 @@ var src_default = {
             bySize[o.size] = (bySize[o.size] || 0) + 1;
             bySleeves[o.sleeves === "with" ? "with" : "without"] += 1;
             byItem[o.labcoat ? "coat" : "scrub"] += 1;
-            if (o.status === "paid") revenue += Number(o.price) || 0;
+            /* money confirmed: paid, ready, or already delivered */
+            if (["paid", "ready", "delivered"].includes(o.status) || o.delivered_at) revenue += Number(o.price) || 0;
           }
           return json({ ok: true, total: orders.length, bySize, bySleeves, byItem, revenue, counters: list.counters }, 200, origin);
         }
@@ -4027,7 +4160,11 @@ var src_default = {
           if (!m[2] && method === "GET") {
             const got = await doCall(env, "adminGet", { no });
             if (!got.ok) return json({ ok: false, error: "not_found" }, 404, origin);
-            return json({ ok: true, order: stripCode(got.order) }, 200, origin);
+            // the printed receipt carries the same verification QR the student sees;
+            // the delivery code still never leaves the server for an admin surface
+            const sig = await verifySig(env, got.order);
+            const vurl = `${WORKER_URL}/v/${no}.${sig}`;
+            return json({ ok: true, order: stripCode(got.order), verify_url: vurl, qr: qrData(vurl) }, 200, origin);
           }
           if (!m[2] && method === "DELETE") {
             const out = await doCall(env, "delete", { no, by: device });
@@ -4257,12 +4394,19 @@ async function pushSend(env, sub, payload) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
 }
+var PUSH_ICON = SITE_URL + "/assets/icon-512.png";
+var PUSH_BADGE = SITE_URL + "/assets/badge-96.png?v=2";
 async function pushAll(env, ctx, payload) {
   try {
     const out = await doCall(env, "pushList", {});
-    const subs = (out && out.subs) || [];
-    if (!subs.length) return;
-    const results = await Promise.all(subs.map((sub) => pushSend(env, sub, payload)));
+    const all = (out && out.subs) || [];
+    if (!all.length) return;
+    /* a device that subscribed from the panel's own worker (/admin scope) gets the notification
+       under the MG SCRUB ADMIN app identity; while none exists we keep using the site-wide ones */
+    const adminSubs = all.filter((x) => x.scope === "/admin");
+    const subs = adminSubs.length ? adminSubs : all;
+    const body = Object.assign({ icon: PUSH_ICON, badge: PUSH_BADGE }, payload);
+    const results = await Promise.all(subs.map((sub) => pushSend(env, sub, body)));
     /* a push service that answers 404/410 means the device is gone: drop it */
     for (let i = 0; i < subs.length; i++) {
       if (results[i] && (results[i].status === 404 || results[i].status === 410)) {
