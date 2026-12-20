@@ -2671,6 +2671,30 @@ var Store = class {
           await s.put(key, trimmed);
           return Response.json({ ok: true, total: trimmed.length });
         }
+        case "pushAdd": {
+          const cur = (await s.get("meta:push")) || [];
+          const sub = args.sub || {};
+          if (!sub.endpoint || !sub.p256dh || !sub.auth) return Response.json({ ok: false, error: "bad_sub" });
+          const next = cur.filter((x) => x.endpoint !== sub.endpoint);
+          next.push({ endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth, at: new Date().toISOString(), ua: S(sub.ua).slice(0, 120) });
+          await s.put("meta:push", next.slice(-20));
+          return Response.json({ ok: true, count: Math.min(next.length, 20) });
+        }
+        case "pushList": {
+          const cur = (await s.get("meta:push")) || [];
+          return Response.json({ ok: true, subs: cur });
+        }
+        case "pushClear": {
+          const cur = (await s.get("meta:push")) || [];
+          await s.put("meta:push", []);
+          return Response.json({ ok: true, removed: cur.length });
+        }
+        case "pushDel": {
+          const cur = (await s.get("meta:push")) || [];
+          const next = cur.filter((x) => x.endpoint !== args.endpoint);
+          await s.put("meta:push", next);
+          return Response.json({ ok: true, count: next.length });
+        }
         case "auditList": {
           const cur = (await s.get("meta:audit")) || [];
           const limit = Math.min(300, Math.max(1, Number(args.limit) || 100));
@@ -3274,6 +3298,9 @@ var src_default = {
         const out = await doCall(env, "alertSince", { set: upTo });
         return json({ ok: true, since: out.since || upTo }, 200, origin);
       }
+      if (path === "/api/push/key" && method === "GET") {
+        return json({ ok: true, key: pushPublicKey(env) }, 200, origin);
+      }
       if (path === "/api/form-token" && method === "GET") {
         if (!originAllowed(request)) return json({ ok: false, error: "bad_origin" }, 403, origin);
         const ip = clientIp(request);
@@ -3340,6 +3367,16 @@ var src_default = {
           try { await doCall(env, "rate", { key: c.key, max: c.max, windowMs: c.windowMs }); } catch {}
         }
         await doCall(env, "metric", { day: new Date().toISOString().slice(0, 10), event: "order" });
+        if (ctx && ctx.waitUntil) {
+          ctx.waitUntil(pushAll(env, ctx, {
+            title: "طلب جديد",
+            body: `${order.name} · ${order.price} ج.م · ${order.no}`,
+            url: "/admin/orders?tab=pending",
+            tag: "mg-order-" + order.no,
+          }));
+        } else {
+          pushAll(env, ctx, { title: "طلب جديد", body: `${order.name} · ${order.price} ج.م · ${order.no}`, url: "/admin/orders?tab=pending", tag: "mg-order-" + order.no });
+        }
         notify(env, ctx, `طلب جديد ${order.no}\n${order.name} · ${order.code}\n${(order.items || [{ size: order.size, sleeves: order.sleeves, labcoat: order.labcoat }]).map((it) => `${it.size} · ${it.sleeves === "with" ? "بأكمام" : "بدون"} · ${it.labcoat ? "سكرب + بالطو" : "سكرب"}`).join("\n")} · ${order.price} ج.م${order.pay_plan === "half" ? `\nديبوزيت: ${order.paid_now} ج.م الآن · الباقي ${order.due_later} ج.م عند الاستلام` : ""}`);
         const sig = await verifySig(env, order);
         return json({
@@ -3767,6 +3804,48 @@ var src_default = {
           const snaps = await doCall(env, "snapshots", {});
           return json({ ok: true, items: snaps.items || [] }, 200, origin);
         }
+        if (path === "/api/admin/push/subscribe" && method === "POST") {
+          let body;
+          try {
+            body = await request.json();
+          } catch {
+            return json({ ok: false, error: "bad_json" }, 400, origin);
+          }
+          const sub = body && body.subscription;
+          if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) {
+            return json({ ok: false, error: "bad_sub" }, 422, origin);
+          }
+          const out = await doCall(env, "pushAdd", { sub: { endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, ua: request.headers.get("User-Agent") || "" } });
+          await audit("push_on", { count: out.count || 0 });
+          return json({ ok: true, count: out.count || 0 }, 200, origin);
+        }
+        if (path === "/api/admin/push/off" && method === "POST") {
+          let body;
+          try {
+            body = await request.json();
+          } catch {
+            return json({ ok: false, error: "bad_json" }, 400, origin);
+          }
+          const out = await doCall(env, "pushDel", { endpoint: S(body && body.endpoint) });
+          await audit("push_off", { count: out.count || 0 });
+          return json({ ok: true, count: out.count || 0 }, 200, origin);
+        }
+        if (path === "/api/admin/push/clear" && method === "POST") {
+          const out = await doCall(env, "pushClear", {});
+          await audit("push_clear", { count: out.removed || 0 });
+          return json({ ok: true, removed: out.removed || 0 }, 200, origin);
+        }
+        if (path === "/api/admin/push/test" && method === "POST") {
+          const out = await doCall(env, "pushList", {});
+          const subs = (out && out.subs) || [];
+          if (!subs.length) return json({ ok: false, error: "no_devices" }, 409, origin);
+          const results = [];
+          for (const sub of subs) {
+            results.push(await pushSend(env, sub, { title: "MG SCRUB", body: "الإشعارات شغالة على هذا الجهاز", url: "/admin/orders", tag: "mg-test" }));
+          }
+          const sent = results.filter((r) => r && r.ok).length;
+          return json({ ok: sent > 0, devices: subs.length, sent, results }, 200, origin);
+        }
         if (path === "/api/admin/audit" && method === "GET") {
           const limit = Math.min(300, Math.max(1, Number(url.searchParams.get("limit")) || 100));
           const out = await doCall(env, "auditList", { limit });
@@ -4103,6 +4182,96 @@ var src_default = {
     }
   }
 };
+/* ---------------- Web Push (aes128gcm + VAPID) ---------------- */
+const PUSH_TE = new TextEncoder();
+const pB64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const pFromB64u = (str) => {
+  const b = atob(String(str).replace(/-/g, "+").replace(/_/g, "/"));
+  const out = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
+  return out;
+};
+async function pHkdf(salt, ikm, info, len) {
+  const key = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, key, len * 8);
+  return new Uint8Array(bits);
+}
+async function pushEncrypt(uaPublicB64u, authB64u, plaintext) {
+  const uaPublic = pFromB64u(uaPublicB64u);
+  const auth = pFromB64u(authB64u);
+  const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const secret = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, eph.privateKey, 256));
+  const info = new Uint8Array([...PUSH_TE.encode("WebPush: info\0"), ...uaPublic, ...asPublic]);
+  const ikm = await pHkdf(auth, secret, info, 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await pHkdf(salt, ikm, PUSH_TE.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await pHkdf(salt, ikm, PUSH_TE.encode("Content-Encoding: nonce\0"), 12);
+  const body = new Uint8Array([...PUSH_TE.encode(plaintext), 2]);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, tagLength: 128 }, key, body));
+  return new Uint8Array([...salt, 0, 0, 0x10, 0, 65, ...asPublic, ...ct]);
+}
+async function vapidAuth(env, audience) {
+  const jwk = JSON.parse(env.VAPID_JWK || "{}");
+  if (!jwk.d) return null;
+  const header = pB64u(PUSH_TE.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const claims = pB64u(PUSH_TE.encode(JSON.stringify({
+    aud: audience,
+    exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+    sub: env.VAPID_SUBJECT || "mailto:admin@mgscrub.store",
+  })));
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, PUSH_TE.encode(`${header}.${claims}`)));
+  const pub = pB64u(new Uint8Array([4, ...pFromB64u(jwk.x.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")), ...pFromB64u(jwk.y.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""))]));
+  return `vapid t=${header}.${claims}.${pB64u(sig)}, k=${pub}`;
+}
+function pushPublicKey(env) {
+  try {
+    const jwk = JSON.parse(env.VAPID_JWK || "{}");
+    if (!jwk.x || !jwk.y) return "";
+    const x = pFromB64u(jwk.x.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
+    const y = pFromB64u(jwk.y.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
+    return pB64u(new Uint8Array([4, ...x, ...y]));
+  } catch { return ""; }
+}
+async function pushSend(env, sub, payload) {
+  try {
+    const url = new URL(sub.endpoint);
+    const auth = await vapidAuth(env, url.origin);
+    if (!auth) return { ok: false, error: "no_keys" };
+    const body = await pushEncrypt(sub.p256dh, sub.auth, JSON.stringify(payload));
+    const res = await fetch(sub.endpoint, {
+      method: "POST",
+      headers: {
+        TTL: "86400",
+        "Content-Encoding": "aes128gcm",
+        "Content-Type": "application/octet-stream",
+        Authorization: auth,
+      },
+      body,
+    });
+    return { ok: res.ok || res.status === 201, status: res.status };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+async function pushAll(env, ctx, payload) {
+  try {
+    const out = await doCall(env, "pushList", {});
+    const subs = (out && out.subs) || [];
+    if (!subs.length) return;
+    const results = await Promise.all(subs.map((sub) => pushSend(env, sub, payload)));
+    /* a push service that answers 404/410 means the device is gone: drop it */
+    for (let i = 0; i < subs.length; i++) {
+      if (results[i] && (results[i].status === 404 || results[i].status === 410)) {
+        try { await doCall(env, "pushDel", { endpoint: subs[i].endpoint }); } catch {}
+      }
+    }
+  } catch {}
+}
+
 export {
   Store,
   src_default as default

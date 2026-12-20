@@ -1,6 +1,6 @@
 /* MG SCRUB service worker — keeps the app shell so the site opens from the home screen,
    always tries the network first so a deploy is never masked by a stale cache. */
-const CACHE = 'mg-scrub-v8-2026-12-20';
+const CACHE = 'mg-scrub-v9-2026-12-20';
 const CACHE_MAX = 40;
 const CACHEABLE = /\.(css|js|svg|png|jpg|jpeg|webp|woff2|webmanifest)$/;
 const SHELL = [
@@ -40,6 +40,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // the API and Turnstile always go straight to the network
+  if (url.pathname.startsWith('/admin')) return; // the panel is never served from a cache
   // only plain same-origin static files are cached: no query strings (cache-busters would pile up) and no HTML
   if (url.search || !CACHEABLE.test(url.pathname)) {
     e.respondWith(
@@ -58,4 +59,36 @@ self.addEventListener('fetch', (e) => {
       })
       .catch(() => caches.match(req).then((hit) => hit || caches.match('./')))
   );
+});
+
+/* ---------- notifications: new orders reach the owner even with the panel closed ---------- */
+self.addEventListener('push', (e) => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch { data = { body: (e.data && e.data.text()) || '' }; }
+  const title = data.title || 'MG SCRUB';
+  const opts = {
+    body: data.body || 'وصل طلب جديد',
+    icon: './assets/icon-192.png',
+    badge: './assets/icon-192.png',
+    tag: data.tag || 'mg-order',
+    dir: 'rtl',
+    lang: 'ar',
+    renotify: true,
+    data: { url: data.url || './admin/orders' },
+  };
+  e.waitUntil(self.registration.showNotification(title, opts));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const target = (e.notification.data && e.notification.data.url) || './admin/orders';
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) {
+      try {
+        if (new URL(c.url).pathname.startsWith('/admin')) { await c.focus(); return; }
+      } catch {}
+    }
+    await self.clients.openWindow(target);
+  })());
 });

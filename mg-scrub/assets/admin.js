@@ -596,6 +596,83 @@ function beep() {
     setTimeout(() => { const o2 = audioCtx.createOscillator(); const g2 = audioCtx.createGain(); o2.type = 'sine'; o2.frequency.value = 1180; g2.gain.value = 0.12; o2.connect(g2); g2.connect(audioCtx.destination); o2.start(); setTimeout(() => o2.stop(), 200); }, 260);
   } catch {}
 }
+/* ---------- push notifications on this device ---------- */
+const b64uToBytes = (s) => {
+  const pad = '='.repeat((4 - (s.length % 4)) % 4);
+  const raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+};
+const pushBtn = $('#pushBtn');
+if (pushBtn) {
+  const stateEl = $('#pushState');
+  const testBtn = $('#pushTest');
+  const setState = (txt, on) => {
+    if (stateEl) stateEl.textContent = txt;
+    pushBtn.classList.toggle('is-on', !!on);
+    if (testBtn) testBtn.hidden = !on;
+  };
+  const reg = async () => {
+    if (!('serviceWorker' in navigator)) return null;
+    try { return await navigator.serviceWorker.register('/sw.js', { scope: '/' }); } catch { return null; }
+  };
+  const current = async () => {
+    try {
+      const r = await navigator.serviceWorker.getRegistration('/');
+      if (!r) return null;
+      return await r.pushManager.getSubscription();
+    } catch { return null; }
+  };
+  (async () => {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return setState('غير مدعوم', false);
+    const sub = await current();
+    if (sub) return setState('مفعّل', true);
+    setState(Notification.permission === 'denied' ? 'مرفوض' : 'مقفول', false);
+  })();
+  pushBtn.addEventListener('click', async () => {
+    if (pushBtn.getAttribute('aria-busy') === 'true') return;
+    pushBtn.setAttribute('aria-busy', 'true');
+    try {
+      const sub = await current();
+      if (sub) {
+        const endpoint = sub.endpoint;
+        await sub.unsubscribe().catch(() => {});
+        try { await api('/api/admin/push/off', { method: 'POST', body: JSON.stringify({ endpoint }) }); } catch {}
+        setState('مقفول', false);
+        toast('اتقفلت الإشعارات على الجهاز ده');
+        return;
+      }
+      if (!('Notification' in window)) { toast('المتصفح ده مش بيدعم الإشعارات'); return; }
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { setState(perm === 'denied' ? 'مرفوض' : 'مقفول', false); toast('لازم تسمح بالإشعارات من إعدادات المتصفح'); return; }
+      const r = await reg();
+      if (!r) { toast('تعذّر تجهيز الإشعارات على الجهاز ده'); return; }
+      await navigator.serviceWorker.ready;
+      const keyRes = await fetch(API + '/api/push/key').then((x) => x.json()).catch(() => null);
+      if (!keyRes || !keyRes.key) { toast('خدمة الإشعارات مش متاحة دلوقتي'); return; }
+      const subNew = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(keyRes.key) });
+      const out = await api('/api/admin/push/subscribe', { method: 'POST', body: JSON.stringify({ subscription: subNew.toJSON() }) });
+      if (out && out.ok) { setState('مفعّل', true); toast('الإشعارات اتفعّلت على الجهاز ده'); }
+      else toast('تعذّر تسجيل الجهاز');
+    } catch (e) {
+      toast('تعذّر تفعيل الإشعارات');
+    } finally {
+      pushBtn.removeAttribute('aria-busy');
+    }
+  });
+  if (testBtn) testBtn.addEventListener('click', async () => {
+    testBtn.disabled = true;
+    try {
+      const r = await api('/api/admin/push/test', { method: 'POST', body: '{}' });
+      if (r && r.ok) toast(`الإشعار اتبعت (${r.sent}/${r.devices} جهاز)`);
+      else if (r && r.error === 'no_devices') toast('مفيش أجهزة مسجّلة');
+      else toast('الإشعار ما وصلش — جرّب تقفل وتفتح الإشعارات');
+    } catch { toast('تعذّر إرسال الإشعار'); }
+    finally { testBtn.disabled = false; }
+  });
+}
+
 const soundBtn = $('#soundBtn');
 if (soundBtn) {
   const on = () => localStorage.getItem('mg_sound') === '1';
@@ -1227,7 +1304,7 @@ const loadJsQr = () => {
   if (jsqrPromise) return jsqrPromise;
   jsqrPromise = new Promise((resolve, reject) => {
     const el = document.createElement('script');
-    el.src = 'assets/jsqr.min.js';
+    el.src = '/assets/jsqr.min.js';
     el.onload = () => resolve(window.jsQR);
     el.onerror = () => reject(new Error('jsqr'));
     document.head.appendChild(el);
@@ -1238,6 +1315,7 @@ const loadJsQr = () => {
 const stopCamera = () => {
   scanning = false;
   clearTimeout(scanTimer);
+  try { clearInterval(refocusTimer); } catch {}
   scanTimer = null;
   if (stream) {
     stream.getTracks().forEach((t) => t.stop());
@@ -1362,7 +1440,18 @@ async function handleCode(text) {
   }
 }
 
-const SCAN_W = 640;
+const SCAN_W = 1280;   // decode at the camera's own resolution, never below what a QR needs at arm's length
+
+function decodeCanvas(src, sx, sy, sw, sh, outW) {
+  if (!scanCanvas) scanCanvas = document.createElement('canvas');
+  const scale = Math.min(1, outW / sw);
+  const w = Math.max(1, Math.round(sw * scale)), h = Math.max(1, Math.round(sh * scale));
+  scanCanvas.width = w; scanCanvas.height = h;
+  const g = scanCanvas.getContext('2d', { willReadFrequently: true });
+  g.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
+  const img = g.getImageData(0, 0, w, h);
+  return window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+}
 
 async function scanLoop() {
   if (!scanning) return;
@@ -1373,26 +1462,56 @@ async function scanLoop() {
       if (codes && codes.length && codes[0].rawValue) return handleCode(codes[0].rawValue);
     } else if (window.jsQR && video.readyState >= 2 && video.videoWidth) {
       const vw = video.videoWidth, vh = video.videoHeight;
-      const scale = Math.min(1, SCAN_W / vw);
-      const w = Math.round(vw * scale), h = Math.round(vh * scale);
-      if (!scanCanvas) scanCanvas = document.createElement('canvas');
-      scanCanvas.width = w; scanCanvas.height = h;
-      const g = scanCanvas.getContext('2d', { willReadFrequently: true });
-      g.drawImage(video, 0, 0, w, h);
-      const img = g.getImageData(0, 0, w, h);
-      const res = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+      /* the QR is held inside the frame marks, so look at the middle of the picture first:
+         same pixels, no wasted work on the background, and no downscaling of the code itself */
+      const side = Math.round(Math.min(vw, vh) * 0.62);
+      let res = decodeCanvas(video, Math.round((vw - side) / 2), Math.round((vh - side) / 2), side, side, SCAN_W);
+      if (!res || !res.data) res = decodeCanvas(video, 0, 0, vw, vh, SCAN_W);
       if (res && res.data) return handleCode(res.data);
     }
   } catch {}
-  scanTimer = setTimeout(scanLoop, detector ? 140 : 170);
+  scanTimer = setTimeout(scanLoop, detector ? 120 : 110);
+}
+
+/* the phone camera opens in its default (low) mode: ask it for the largest frame it has,
+   lock focus/exposure to continuous so nothing needs tapping, and keep re-focusing when the
+   hardware only offers single-shot focus */
+let refocusTimer = null;
+async function tuneCamera(s) {
+  const track = s && s.getVideoTracks ? s.getVideoTracks()[0] : null;
+  if (!track || !track.applyConstraints) return;
+  let caps = {};
+  try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch {}
+  const capW = (caps.width && caps.width.max) || 0;
+  const capH = (caps.height && caps.height.max) || 0;
+  const want = { width: { ideal: Math.min(capW || 1920, 1920) }, height: { ideal: Math.min(capH || 1080, 1080) } };
+  const adv = [];
+  const modes = (caps.focusMode || []);
+  if (modes.includes('continuous')) adv.push({ focusMode: 'continuous' });
+  else if (modes.includes('single-shot')) adv.push({ focusMode: 'single-shot' });
+  if ((caps.exposureMode || []).includes('continuous')) adv.push({ exposureMode: 'continuous' });
+  if ((caps.whiteBalanceMode || []).includes('continuous')) adv.push({ whiteBalanceMode: 'continuous' });
+  if (caps.zoom && Number(caps.zoom.min) < 1) adv.push({ zoom: 1 });
+  try { await track.applyConstraints({ ...want, ...(adv.length ? { advanced: adv } : {}) }); } catch {}
+  /* hardware that only has single-shot focus: nudge it every 1.5s so the code stays sharp */
+  clearInterval(refocusTimer);
+  if (!modes.includes('continuous') && modes.includes('single-shot')) {
+    refocusTimer = setInterval(() => {
+      if (!scanning) return;
+      try { track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] }); } catch {}
+    }, 1500);
+  }
 }
 
 async function startCamera() {
   scanResult.hidden = true;
   scanView.classList.remove('is-result');
   scanHint.textContent = 'جارٍ تشغيل الكاميرا…';
+  const env = { facingMode: { ideal: 'environment' } };
   const tries = [
-    { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+    { video: { ...env, width: { ideal: 2560 }, height: { ideal: 1440 }, advanced: [{ focusMode: 'continuous' }] }, audio: false },
+    { video: { ...env, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] }, audio: false },
+    { video: { ...env, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
     { video: { facingMode: 'environment' }, audio: false },
     { video: true, audio: false },
   ];
@@ -1408,6 +1527,7 @@ async function startCamera() {
   video.srcObject = stream;
   video.setAttribute('playsinline', '');
   try { await video.play(); } catch {}
+  await tuneCamera(stream);
   if ('BarcodeDetector' in window) {
     try { detector = new window.BarcodeDetector({ formats: ['qr_code'] }); }
     catch { try { detector = new window.BarcodeDetector(); } catch { detector = null; } }
