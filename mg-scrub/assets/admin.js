@@ -23,16 +23,19 @@ const readToken = () => {
   const h = tokenFromHash();
   if (h) return h;
   try {
-    const v = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || '';
+    const v = sessionStorage.getItem(TOKEN_KEY) || '';
     if (v) return v;
   } catch {}
   return readCookie();
 };
 const saveToken = (v) => {
-  try { localStorage.setItem(TOKEN_KEY, v); } catch {}
+  /* session-only: the token lives for this tab/app session, never in localStorage,
+     so closing the app ends the session instead of keeping it for hours */
+  try { localStorage.removeItem(TOKEN_KEY); } catch {}
   try { sessionStorage.setItem(TOKEN_KEY, v); } catch {}
-  /* a cookie survives reloads in in-app browsers that drop web storage */
-  try { document.cookie = 'mg_t=' + encodeURIComponent(v) + '; path=/; max-age=43200; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch {}
+  /* a session cookie (no max-age) keeps reloads working in in-app browsers that
+     drop web storage, and still goes away when the browser closes */
+  try { document.cookie = 'mg_t=' + encodeURIComponent(v) + '; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch {}
 };
 const clearToken = () => {
   try { localStorage.removeItem(TOKEN_KEY); } catch {}
@@ -79,16 +82,6 @@ const PAGE_TITLE = { pending: 'طلبات لم يتم تأكيدها', paid: 'ط
 function setPageTitle() {
   const el = $('#pageTitle');
   if (el) el.textContent = PAGE_TITLE[filter] || 'الطلبات';
-}
-
-/* keep the session on every panel link: some in-app browsers drop web storage between pages */
-function carryToken() {
-  if (!token) return;
-  const suffix = '#t=' + encodeURIComponent(token);
-  document.querySelectorAll('a.sect__row, a.phead__back').forEach((a) => {
-    const base = (a.getAttribute('href') || '').split('#')[0];
-    if (base) a.setAttribute('href', base + suffix);
-  });
 }
 
 const BADGE = {
@@ -375,7 +368,6 @@ on('#loginForm', 'submit', async (e) => {
     try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
     const pwEl = $('#password'); if (pwEl) pwEl.value = '';
     showDash();
-    carryToken();
     setPageTitle();
     if ($('#orders')) load(); else if ($('#deliveredList')) loadDelivered(); else if ($('#errorsList')) loadErrors(); else if ($('#auditList')) loadAudit(); else loadCounters();
     try { refreshInboxCounts(); } catch {}
@@ -1713,7 +1705,34 @@ if (tokenFromHash()) {
      screenshot or a copied link */
   try { history.replaceState(null, '', location.pathname + location.search); } catch {}
 }
-carryToken();
+/* the panel locks itself after a long time in the background: no session is left
+   sitting open in an app the admin forgot about */
+let hiddenAt = 0;
+const IDLE_LOCK_MS = 15 * 60 * 1000;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (!hiddenAt) return;
+  const away = Date.now() - hiddenAt;
+  hiddenAt = 0;
+  if (away < IDLE_LOCK_MS || !token) return;
+  const t = token;
+  try { sessionStorage.setItem('mg_locked', '1'); } catch {}
+  clearToken();
+  token = '';
+  try {
+    fetch(API + '/api/admin/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'X-Device': DEVICE }, keepalive: true });
+  } catch {}
+  location.replace('/admin');
+});
+/* tell him why the sign-in form came back, once */
+try {
+  const locked = (() => { try { return sessionStorage.getItem('mg_locked') === '1'; } catch { return false; } })();
+  if (locked) {
+    try { sessionStorage.removeItem('mg_locked'); } catch {}
+    const e = $('#loginErr');
+    if (e) e.textContent = 'قفلت الجلسة بعد فترة في الخلفية. سجّل الدخول تاني.';
+  }
+} catch {}
 /* keep the splash up until the session is checked, so the panel never appears and then bounces to sign-in */
 function startSession(st) {
   if (st === 'auth') { reportAuthFail(); showSessionEnded(); return; }
@@ -2267,7 +2286,7 @@ async function refreshInboxCounts() {
 
 /* ---------- admin action log ---------- */
 const AUDIT_LABEL = {
-  login: 'دخول', login_failed: 'محاولة دخول فاشلة', logout: 'خروج', logout_all: 'خروج من كل الأجهزة',
+  login: 'دخول', login_failed: 'محاولة دخول فاشلة', login_locked: 'قفل مؤقت بعد محاولات فاشلة', logout: 'خروج', logout_all: 'خروج من كل الأجهزة',
   status: 'تغيير حالة', deliver: 'تسجيل تسليم', undeliver: 'إلغاء تسليم',
   delete_order: 'حذف طلب', purge_image: 'حذف صورة تحويل', export_csv: 'تصدير ملف الطلبات',
   wipe: 'محو المتجر', backup: 'نسخة احتياطية', restore: 'استعادة نسخة'
@@ -2283,7 +2302,7 @@ async function openAudit() {
       <div class="sheet__head"><h2>سجل الإجراءات</h2><button class="sheet__close" id="closeSheet" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
       ${items.length ? items.map((it) => `<div class="edits__row" style="margin-bottom:8px">
           <b>${esc(AUDIT_LABEL[it.action] || it.action)}${it.no ? ' · <span class="mono" dir="ltr">' + esc(it.no) + '</span>' : ''}</b>
-          <span>${fmt(it.at)} · ${esc(it.by || '')}${it.status ? ' · ' + esc(it.status) : ''}${it.count != null ? ' · ' + it.count : ''}${it.deleted != null ? ' · ' + it.deleted : ''}</span>
+          <span>${fmt(it.at)} · ${esc(it.by || '')}${it.ip ? ' · <span class="mono" dir="ltr">' + esc(it.ip) + '</span>' : ''}${it.minutes ? ' · ' + it.minutes + ' د' : ''}${it.status ? ' · ' + esc(it.status) : ''}${it.count != null ? ' · ' + it.count : ''}${it.deleted != null ? ' · ' + it.deleted : ''}</span>
         </div>`).join('') : '<div class="empty">لا يوجد سجل بعد</div>'}`;
     $('#closeSheet').addEventListener('click', closeSheet);
   } catch {
@@ -2296,7 +2315,7 @@ const AUDIT_GROUP = {
   status: 'pay', deliver: 'deliver', undeliver: 'deliver',
   edit_order: 'edit', delete_order: 'delete', purge_image: 'delete',
   backup: 'backup', restore: 'backup', wipe: 'backup', export_csv: 'backup', logout_all: 'backup',
-  login: 'login', login_failed: 'login', logout: 'login', logout_all: 'login',
+  login: 'login', login_failed: 'login', login_locked: 'login', logout: 'login', logout_all: 'login',
 };
 const AUDIT_ICON = {
   pay: '<path d="M4 7h16v10H4z"/><path d="M8 12h8"/>',
@@ -2350,7 +2369,7 @@ function paintAudit() {
       <span class="audit__ico audit__ico--${grp}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AUDIT_ICON[grp] || AUDIT_ICON.all}</svg></span>
       <span class="audit__body">
         <b>${esc(AUDIT_LABEL[it.action] || it.action)}${it.no ? ' · <span class="mono" dir="ltr">' + esc(it.no) + '</span>' : ''}</b>
-        <i>${esc(fmt(it.at))} · <span class="mono" dir="ltr">${esc(actorLabel(it.by))}</span></i>
+        <i>${esc(fmt(it.at))} · <span class="mono" dir="ltr">${esc(actorLabel(it.by))}</span>${it.ip ? ' · <span class="mono" dir="ltr">' + esc(it.ip) + '</span>' : ''}${it.minutes ? ' · ' + it.minutes + ' د' : ''}</i>
         ${extra ? `<span class="audit__extra">${extra}</span>` : ''}
         ${diff}
       </span>
