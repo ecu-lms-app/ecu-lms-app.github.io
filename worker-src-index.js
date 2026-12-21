@@ -3973,7 +3973,7 @@ var src_default = {
         }
         if (path === "/api/admin/push/list" && method === "GET") {
           const out = await doCall(env, "pushList", {});
-          const subs = ((out && out.subs) || []).map((x) => ({ scope: x.scope || "/", device: x.device || "", at: x.at || "", ua: S(x.ua).slice(0, 40) }));
+          const subs = ((out && out.subs) || []).map((x) => ({ scope: x.scope || "/", device: x.device || "", at: x.at || "", ua: S(x.ua).slice(0, 40), endpoint: S(x.endpoint) }));
           const last = await doCall(env, "metaGet", { key: "meta:push:last" }).catch(() => null);
           return json({ ok: true, count: subs.length, subs, last: (last && last.value) || null }, 200, origin);
         }
@@ -4410,7 +4410,7 @@ function pushPublicKey(env) {
     return pB64u(new Uint8Array([4, ...x, ...y]));
   } catch { return ""; }
 }
-async function pushSend(env, sub, payload) {
+async function pushSend(env, sub, payload, retried) {
   try {
     const url = new URL(sub.endpoint);
     const auth = await vapidAuth(env, url.origin);
@@ -4428,6 +4428,11 @@ async function pushSend(env, sub, payload) {
     });
     return { ok: res.ok || res.status === 201, status: res.status };
   } catch (err) {
+    /* no answer at all: one retry, because a lost order alert is worse than a rare duplicate */
+    if (!retried) {
+      await new Promise((r) => setTimeout(r, 400));
+      return pushSend(env, sub, payload, true);
+    }
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
 }

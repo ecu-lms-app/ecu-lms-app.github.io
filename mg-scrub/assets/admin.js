@@ -852,8 +852,13 @@ const adminPush = (() => {
       if (!mine) return;
       /* the old subscription is only dropped once the server has this exact endpoint: a local
          subscription the API never stored would otherwise leave the device with nothing */
-      const known = await api('/api/admin/push/subscribe', { method: 'POST', body: JSON.stringify({ scope: '/admin', device, subscription: mine.toJSON() }) }).catch(() => null);
-      if (!known || !known.ok) return;
+      let sent = '';
+      try { sent = localStorage.getItem('mg_push_sent') || ''; } catch {}
+      if (sent !== mine.endpoint) {
+        const known = await api('/api/admin/push/subscribe', { method: 'POST', body: JSON.stringify({ scope: '/admin', device, subscription: mine.toJSON() }) }).catch(() => null);
+        if (!known || !known.ok) return;
+        try { localStorage.setItem('mg_push_sent', mine.endpoint); } catch {}
+      }
       await dropRoot();
     } catch {}
   };
