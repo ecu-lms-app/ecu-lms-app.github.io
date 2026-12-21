@@ -2652,7 +2652,7 @@ var Store = class {
           const list = await listAll(s, "order:");
           const existing = new Set(list.map(([k]) => k.slice(6)));
           const takenCodes = new Set(list.map(([, o]) => String(o.delivery_code || "")));
-          let added = 0, skipped = 0, replaced = 0, coded = 0;
+          let added = 0, skipped = 0, replaced = 0, coded = 0, deliveryReset = 0;
           for (const o of args.orders || []) {
             const no = String((o && o.no) || "").toUpperCase();
             if (!/^SC-\d{4}-\d{4,5}$/.test(no) || !o.ref || !o.code) { skipped++; continue; }
@@ -2660,6 +2660,17 @@ var Store = class {
               if (!args.replace) { skipped++; continue; }
               replaced++;
             } else added++;
+            /* a backup can bring the order back, but not a verified handover: the delivery is
+               cleared and has to be recorded again with the student's pickup code */
+            if (o.delivered_at || o.delivered_by) {
+              const at = nowIso();
+              o.delivered_at = null;
+              o.delivered_by = null;
+              o.status_history = (o.status_history || []).concat([{ status: "undelivered", at, by: "restore" }]).slice(-40);
+              o.delivery_reset_on_restore = at;
+              deliveryReset++;
+            }
+            if (String(o.status || "") === "delivered") o.status = "paid";
             if (!o.delivery_code) {
               let fresh = "";
               for (let i = 0; i < 400 && !fresh; i++) {
@@ -2690,7 +2701,7 @@ var Store = class {
             if (m > maxSeq) await s.put("meta:seq", m);
           }
           try { await recount(s); } catch (e) {}
-          return Response.json({ ok: true, added, skipped, replaced, coded });
+          return Response.json({ ok: true, added, skipped, replaced, coded, deliveryReset });
         }
         case "auditAdd": {
           const key = "meta:audit";
@@ -3931,7 +3942,7 @@ var src_default = {
           const replace = body.replace === true;
           const out = await doCall(env, "restore", { orders, images: body.images || null, replace });
           await audit("restore", { count: out.added || 0, skipped: out.skipped || 0 });
-          return json({ ok: true, added: out.added || 0, skipped: out.skipped || 0, replaced: out.replaced || 0 }, 200, origin);
+          return json({ ok: true, added: out.added || 0, skipped: out.skipped || 0, replaced: out.replaced || 0, deliveryReset: out.deliveryReset || 0 }, 200, origin);
         }
         if (path === "/api/admin/snapshot" && method === "POST") {
           const snap = await doCall(env, "snapshot", {});

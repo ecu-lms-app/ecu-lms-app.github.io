@@ -2443,7 +2443,8 @@ async function openRestore(file) {
         method: 'POST',
         body: JSON.stringify({ confirm: 'RESTORE', orders: restoreFile.orders, images: restoreFile.images, replace }),
       });
-      toast(`تم · إضافة ${r.added || 0} · استبدال ${r.replaced || 0} · تخطي ${r.skipped || 0}`);
+      const reset = Number(r.deliveryReset || 0);
+      toast(`تم · إضافة ${r.added || 0} · استبدال ${r.replaced || 0} · تخطي ${r.skipped || 0}${reset ? ` · أُلغي ${reset} تسليم مستورد (محتاج كود التسليم)` : ''}`);
       closeSheet();
       if ($('#orders')) load(true);
     } catch {
