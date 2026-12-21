@@ -846,7 +846,10 @@ const adminPush = (() => {
   };
   const migrate = async () => {
     try {
-      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (!('Notification' in window)) return;
+      /* the app can sit on "default" if it was never asked: ask once, then continue if allowed */
+      if (Notification.permission === 'default') { try { await Notification.requestPermission(); } catch {} }
+      if (Notification.permission !== 'granted') return;
       let mine = await sub();
       if (!mine) mine = await subscribe();
       if (!mine) return;
@@ -1575,7 +1578,7 @@ async function openSheet(no) {
         closeSheet();
         reloadCurrent();
       } catch (e) {
-        toast(e && e.message === 'rate_limited' ? 'محاولات كتير على الطلب ده — استنى دقيقة وجرب تاني' : 'تعذّر حفظ التسليم');
+        toast(e && e.message === 'rate_limited' ? 'كود غلط كتير على الطلب ده — مقفول ١٠ دقايق، جرّب بعدها' : 'تعذّر حفظ التسليم');
         bDeliver.disabled = false;
         bDeliver.textContent = wantDelivered ? 'تم التسليم' : 'إلغاء تسجيل التسليم';
       }
@@ -1915,7 +1918,7 @@ async function markDelivered(o, delivered, btn, code, host) {
     }
     load();
   } catch (e) {
-    toast(e && e.message === 'rate_limited' ? 'محاولات كتير — استنى دقيقة وجرب تاني' : 'تعذّر حفظ التسليم');
+    toast(e && e.message === 'rate_limited' ? 'كود غلط كتير على الطلب ده — مقفول ١٠ دقايق، جرّب بعدها' : 'تعذّر حفظ التسليم');
     btn.disabled = false;
     btn.textContent = delivered ? 'تم التسليم' : 'إلغاء تسجيل التسليم';
   }

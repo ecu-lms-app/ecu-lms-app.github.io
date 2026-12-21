@@ -2618,12 +2618,14 @@ var Store = class {
           const order = await s.get("order:" + args.no);
           if (!order) return Response.json({ ok: false, error: "not_found" });
           if (args.delivered) {
-            if (!["paid", "ready"].includes(order.status)) return Response.json({ ok: false, error: "not_paid" });
-            if (order.delivered_at) return Response.json({ ok: true, order, changed: 0 });
+            if (!["paid", "ready", "delivered"].includes(order.status)) return Response.json({ ok: false, error: "not_paid" });
+            /* the code is checked first, even when the order is already marked delivered: a wrong
+               code must never come back as a success */
             if (!order.delivery_code) return Response.json({ ok: false, error: "no_code" });
             const wantCode = String(args.code == null ? "" : args.code).replace(/\D/g, "");
             if (!wantCode) return Response.json({ ok: false, error: "code_required" });
             if (wantCode !== String(order.delivery_code)) return Response.json({ ok: false, error: "bad_code" });
+            if (order.delivered_at) return Response.json({ ok: true, unchanged: true, order, changed: 0 });
             const at = nowIso();
             order.delivered_at = at;
             order.delivered_by = args.by || "admin";
@@ -4312,7 +4314,7 @@ var src_default = {
             }
             const rlIp = await doCall(env, "rate", { key: "deliver:ip:" + clientIp(request), max: 240, windowMs: 6e5 });
             if (!rlIp.allowed) return json({ ok: false, error: "too_many_attempts", retry_after: rlIp.retryAfter }, 429, origin);
-            const rlNo = await doCall(env, "rate", { key: "deliver:no:" + no, max: 10, windowMs: 6e5 });
+            const rlNo = await doCall(env, "rate", { key: "deliver:no:" + no, max: 5, windowMs: 6e5 });
             if (!rlNo.allowed) return json({ ok: false, error: "too_many_attempts", retry_after: rlNo.retryAfter }, 429, origin);
             const out = await doCall(env, "deliver", { no, delivered: body.delivered !== false, code: body.code == null ? "" : body.code, by: device });
             if (out.ok) await audit(body.delivered !== false ? "deliver" : "undeliver", { no });
