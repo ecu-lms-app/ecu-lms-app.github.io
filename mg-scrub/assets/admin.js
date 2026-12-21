@@ -2597,7 +2597,7 @@ on('#sInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); r
       </div>
       ${field('السعر (ج.م)', `<input class="input mono" id="efPrice" dir="ltr" inputmode="numeric" value="${esc(cur.price)}">`)}
       <p class="hint" id="efPriceHint" hidden style="margin-top:6px;color:#8a8a8a;font-size:12px">السعر بيتحدد تلقائيًا من القطع.</p>
-      ${field('الحالة', select('efStatus', Object.entries(STATUS_LABEL), cur.status))}
+      ${field('الحالة', select('efStatus', Object.entries(STATUS_LABEL).filter(([k]) => k !== 'delivered'), cur.status))}
       ${field('ملاحظات', `<textarea class="input" id="efNotes" rows="3" maxlength="500">${esc(cur.notes)}</textarea>`)}
       <p class="auth__err" id="efErr" role="alert"></p>
       <div class="sheet__acts">

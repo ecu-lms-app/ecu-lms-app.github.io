@@ -2513,7 +2513,7 @@ var Store = class {
           const order = await s.get("order:" + args.no);
           if (!order) return Response.json({ ok: false, error: "not_found" });
           const prevStatus = String(order.status || "pending");
-          const FIELDS = ["name", "phone", "code", "year", "size", "sleeves", "labcoat", "method", "transfer", "pay_plan", "price", "status", "delivery_code", "notes"];
+          const FIELDS = ["name", "phone", "code", "year", "size", "sleeves", "labcoat", "method", "transfer", "pay_plan", "price", "status", "notes"];
           const changes = args.changes || {};
           const diff = [];
           for (const k of FIELDS) {
@@ -4270,14 +4270,13 @@ var src_default = {
             }
             if ("status" in ch) {
               const v = S(ch.status);
-              if (!["pending", "paid", "unpaid", "ready", "delivered"].includes(v)) return json({ ok: false, error: "bad_status" }, 422, origin);
+              /* "delivered" is not a status you can type in: delivery only happens through the
+                 pickup-code check */
+              if (!["pending", "paid", "unpaid", "ready"].includes(v)) return json({ ok: false, error: "bad_status" }, 422, origin);
               clean.status = v;
             }
-            if ("delivery_code" in ch) {
-              const v = S(ch.delivery_code).replace(/\D/g, "");
-              if (!/^\d{3,6}$/.test(v)) return json({ ok: false, error: "bad_delivery_code" }, 422, origin);
-              clean.delivery_code = v;
-            }
+            /* the pickup code is never edited from the panel: it is the student's proof at handover */
+            if ("delivery_code" in ch) return json({ ok: false, error: "locked_field" }, 422, origin);
             if ("items" in ch) {
               if (!Array.isArray(ch.items) || !ch.items.length || ch.items.length > 8) return json({ ok: false, error: "bad_items" }, 422, origin);
               const its = [];
