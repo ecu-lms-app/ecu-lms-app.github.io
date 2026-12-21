@@ -3410,8 +3410,16 @@ var src_default = {
         if (S(body.website) || S(body.hp) || S(body.company)) {
           return json({ ok: false, error: "rejected", message: "\u062a\u0639\u0630\u0651\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u060c \u0627\u0639\u0645\u0644 \u062a\u062d\u062f\u064a\u062b \u0644\u0644\u0635\u0641\u062d\u0629 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a." }, 400, origin);
         }
+        const rejLog = async (reason, extra) => {
+          try {
+            const once = await doCall(env, "rate", { key: "rejlog:" + reason, max: 1, windowMs: 6e5 });
+            if (!once.allowed) return;
+            await doCall(env, "addError", { where: "server", path: "/order/reject", method: "POST", message: "رفض طلب: " + reason, detail: String(extra || "").slice(0, 200), agent: S(request.headers.get("User-Agent")).slice(0, 120) });
+          } catch (e) {}
+        };
         const ft = await checkFormToken(env, body.form_token);
         if (!ft.ok) {
+          await rejLog("form_" + ft.reason, "age=" + (Date.now() - Number(S(body.form_token).split(".")[0] || 0)) + "ms");
           if (ft.reason === "too_fast") {
             return json({ ok: false, error: "too_fast", message: "\u0627\u0633\u062a\u0646\u0649 \u0644\u062d\u0638\u0629 \u0635\u063a\u064a\u0631\u0629 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a." }, 429, origin);
           }
@@ -3420,8 +3428,18 @@ var src_default = {
         const { errors, clean } = validateOrder(body || {});
         if (Object.keys(errors).length) return json({ ok: false, errors }, 422, origin);
         const tsr = await verifyTurnstile(env, body.turnstile, ip);
-        if (tsr === "unavailable") return json({ ok: false, error: "service_busy", message: "\u0627\u0644\u062e\u062f\u0645\u0629 \u0645\u0634\u063a\u0648\u0644\u0629\u060c \u062c\u0631\u0651\u0628 \u0628\u0639\u062f \u0642\u0644\u064a\u0644" }, 503, origin);
-        if (!tsr) return json({ ok: false, error: "turnstile_failed" }, 403, origin);
+        if (tsr === "unavailable") { await rejLog("turnstile_unavailable", "ip=" + ip); return json({ ok: false, error: "service_busy", message: "\u0627\u0644\u062e\u062f\u0645\u0629 \u0645\u0634\u063a\u0648\u0644\u0629\u060c \u062c\u0631\u0651\u0628 \u0628\u0639\u062f \u0642\u0644\u064a\u0644" }, 503, origin); }
+        if (!tsr) {
+          /* the widget sometimes cannot issue a token on a phone (in-app browser, weak
+             network). A real student must not lose the order for that: allow a few such
+             submissions per IP per hour, log every one, and keep every other guard. */
+          const soft = await doCall(env, "rate", { key: "tssoft:ip:" + ip, max: 3, windowMs: 36e5 });
+          if (!soft.allowed) {
+            await rejLog("turnstile_failed", "ip=" + ip + " empty=" + (S(body.turnstile) ? 0 : 1));
+            return json({ ok: false, error: "turnstile_failed" }, 403, origin);
+          }
+          await rejLog("turnstile_soft", "ip=" + ip + " empty=" + (S(body.turnstile) ? 0 : 1));
+        }
         const dev = await deviceKey(request, env);
         const subs = [
           { key: "order:ipok:" + ip, max: 4000, windowMs: 36e5 },
@@ -3436,14 +3454,15 @@ var src_default = {
             return json({ ok: false, error: "rate_limited", retry_after: r.retryAfter }, 429, origin);
           }
         }
-        const rlCode = await doCall(env, "rate", { key: "order:code:" + clean.code, max: 3, windowMs: 36e5 });
-        if (!rlCode.allowed) return json({ ok: false, error: "rate_limited", retry_after: rlCode.retryAfter }, 429, origin);
+        const rlCode = await doCall(env, "rate", { key: "order:code:" + clean.code, max: 8, windowMs: 36e5 });
+        if (!rlCode.allowed) { await limitHit(env, "order_code", "code=" + String(clean.code).slice(0, 4) + "***"); await rejLog("code_limit", "retry=" + rlCode.retryAfter); return json({ ok: false, error: "rate_limited", retry_after: rlCode.retryAfter }, 429, origin); }
         const price = (clean.items && clean.items.length ? clean.items : [{ labcoat: clean.labcoat }])
           .reduce((sum, it) => sum + (it.labcoat ? PRICES.coat : PRICES.scrub), 0);
         const today = new Date().toISOString().slice(0, 10);
         // one indexed lookup instead of reading every order on every submission
         const sameDay = await doCall(env, "daycodeCheck", { code: clean.code, day: today });
         if (sameDay && sameDay.no) {
+          await rejLog("code_used_today", "no=" + sameDay.no);
           return json({ ok: false, error: "code_used_today", existing: { no: sameDay.no, created_at: sameDay.created_at }, errors: { code: `هذا الكود الجامعي مسجَّل اليوم في الطلب ${sameDay.no}. افتح «تتبّع طلب» وابحث برقم الموبايل والكود لمتابعته، أو تواصل مع خدمة العملاء.` } }, 409, origin);
         }
         const created = await doCall(env, "create", { order: { ...clean, price } });

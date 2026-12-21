@@ -333,6 +333,7 @@ $('#code').addEventListener('input', () => { $('#reportCode').hidden = true; });
 
 /* ---------- Turnstile (only when the server publishes a site key) ---------- */
 let tsWidget = null;
+let tsToken = '';
 const loadScript = (src) => new Promise((res, rej) => {
   const el = document.createElement('script');
   el.src = src;
@@ -373,8 +374,23 @@ async function ensureTurnstile() {
       language: 'ar',
       theme: 'light',
       appearance: 'interaction-only',
+      /* a token asked for at the moment of sending, not one that quietly expired while
+         the student was still filling the form */
+      execution: 'execute',
+      callback: (t) => { tsToken = t; },
+      'error-callback': () => { tsToken = ''; },
+      'expired-callback': () => { tsToken = ''; },
     });
   } catch {}
+}
+/* asks the widget for a fresh token and waits for it; an empty answer is handled by the server */
+async function turnstileToken() {
+  await ensureTurnstile();
+  if (tsWidget === null || !window.turnstile) return '';
+  if (tsToken) return tsToken;
+  try { window.turnstile.execute(tsWidget); } catch {}
+  for (let i = 0; i < 40 && !tsToken; i++) await new Promise((r) => setTimeout(r, 150));
+  return tsToken || '';
 }
 
 /* ---------- form token and device id (spam protection, invisible to the student) ---------- */
@@ -398,7 +414,9 @@ const fetchFormToken = async () => {
   const d = await r.json();
   if (!d || !d.ok || !d.token) throw new Error('token');
   formToken = d.token;
-  formTokenTs = Number(String(d.token).split('.')[0]) || Date.now();
+  /* measured from when the phone received the token, so a phone clock that is ahead of
+     the server can never make an honest submit look like an instant bot submit */
+  formTokenTs = Date.now();
   return formToken;
 };
 const ensureFormToken = async () => {
@@ -536,6 +554,16 @@ form.addEventListener('submit', (e) => {
   openReview();
 });
 
+const SEND_LABEL = 'تأكيد وإرسال';
+function resetSend(btn) {
+  btn.disabled = false;
+  btn.removeAttribute('aria-busy');
+  btn.classList.remove('is-loading');
+  btn.textContent = SEND_LABEL;
+  /* a failed attempt already used its form token: take a new one so the next tap works */
+  fetchFormToken().catch(() => {});
+}
+
 async function submitOrder() {
   const btn = $('#rvSend');
   btn.disabled = true;
@@ -545,21 +573,15 @@ async function submitOrder() {
   const payload = buildPayload();
   const hpEl = $('#hp');
   payload.website = hpEl ? hpEl.value : '';
-  // the widget is loaded lazily, so make sure it is ready (and has a token) before sending
+  // the widget is loaded lazily and asked for a token right now
   try {
-    await ensureTurnstile();
-    for (let i = 0; i < 20 && tsWidget !== null && window.turnstile && !window.turnstile.getResponse(tsWidget); i++) {
-      await new Promise((r) => setTimeout(r, 150));
-    }
+    const tok = await turnstileToken();
+    if (tok) payload.turnstile = tok;
   } catch {}
-  if (tsWidget !== null && window.turnstile) payload.turnstile = window.turnstile.getResponse(tsWidget);
   try {
     payload.form_token = await ensureFormToken();
   } catch {
-    btn.disabled = false;
-    btn.removeAttribute('aria-busy');
-    btn.classList.remove('is-loading');
-    btn.textContent = 'تأكيد وإرسال';
+    resetSend(btn);
     toast('تعذّر الاتصال، يُرجى المحاولة مرة أخرى');
     return;
   }
@@ -572,9 +594,7 @@ async function submitOrder() {
     });
     const data = await res.json();
     if (!res.ok || !data.ok) {
-      btn.disabled = false;
-      btn.removeAttribute('aria-busy');
-      btn.textContent = 'تأكيد وإرسال';
+      resetSend(btn);
       if (data.errors) {
         closeReview();
         Object.entries(data.errors).forEach(([k, m]) => setError(k, m));
@@ -609,7 +629,8 @@ async function submitOrder() {
         document.querySelector('[data-field="code"]').scrollIntoView({ block: 'center' });
       } else if (data.error === 'turnstile_failed') {
         toast('تعذّر التحقق من المتصفح، يُرجى إعادة المحاولة');
-        if (window.turnstile && tsWidget !== null) window.turnstile.reset(tsWidget);
+        tsToken = '';
+        if (window.turnstile && tsWidget !== null) { try { window.turnstile.reset(tsWidget); } catch {} }
       } else if (data.error === 'service_busy') {
         toast(data.message || 'الخدمة مشغولة، جرّب بعد قليل');
       } else if (data.error === 'rate_limited') {
@@ -649,10 +670,7 @@ async function submitOrder() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   } catch {
     toast('تعذّر الاتصال بالشبكة، يُرجى التحقق من الاتصال');
-    btn.disabled = false;
-    btn.removeAttribute('aria-busy');
-    btn.classList.remove('is-loading');
-    btn.textContent = 'تأكيد وإرسال';
+    resetSend(btn);
   }
 }
 
