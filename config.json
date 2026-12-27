@@ -1,5 +1,5 @@
 {
-  "configVersion": 74,
+  "configVersion": 75,
   "announcement": {
     "show": false,
     "text": "",
@@ -8,9 +8,9 @@
     "fg": "#ffffff"
   },
   "notification": {
-    "id": 36,
-    "title": "تحديث ECU LMS",
-    "body": "نسخة 246 متاحة الآن. فيها إصلاح عرض المواعيد المحفوظة عند انقطاع الإنترنت، والتطبيق بيحتفظ بآخر نسخة على جهازك.",
+    "id": 37,
+    "title": "انتهاء قصة تطبيق ECU LMS App",
+    "body": "أعلن المطور أمجد إيقاف أبليكيشن ECU LMS لأن الجامعة لا تستحق التعب والمبادرة، وشكرًا جزيلًا.",
     "image": "",
     "url": ""
   },
@@ -22,10 +22,10 @@
     "force": false
   },
   "maintenance": {
-    "enabled": false,
-    "message": "",
-    "block": false,
-    "title": "",
+    "enabled": true,
+    "message": "أعلن المطور أمجد إيقاف أبليكيشن ECU LMS لأن الجامعة لا تستحق التعب والمبادرة، وشكرًا جزيلًا.",
+    "block": true,
+    "title": "تم إيقاف التطبيق",
     "image": "",
     "showSupport": false
   },
