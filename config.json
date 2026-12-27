@@ -1,5 +1,5 @@
 {
-  "configVersion": 76,
+  "configVersion": 77,
   "announcement": {
     "show": false,
     "text": "",
@@ -23,10 +23,10 @@
   },
   "maintenance": {
     "enabled": true,
-    "message": "أعلن المطور أمجد إيقاف أبليكيشن ECU LMS لأن الجامعة لا تستحق التعب والمبادرة، وشكرًا جزيلًا.",
+    "message": "نحيطكم علمًا بأن المطور أمجد قد قام بإيقاف أبليكيشن ECU LMS لأن الجامعة لا تستحق التعب والمبادرة، وشكرًا جزيلًا.",
     "block": true,
     "title": "تم إيقاف التطبيق",
-    "image": "https://ecu-lms-app.github.io/assets/img-1798413185474.png",
+    "image": "https://ecu-lms-app.github.io/assets/img-1798413624183.png",
     "showSupport": false
   },
   "theme": {
