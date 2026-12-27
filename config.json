@@ -1,5 +1,5 @@
 {
-  "configVersion": 73,
+  "configVersion": 74,
   "announcement": {
     "show": false,
     "text": "",
@@ -34,7 +34,9 @@
     "primaryDark": "#880002",
     "background": "#f4f5f7"
   },
-  "texts": {},
+  "texts": {
+    "m_reminder": "التذكير بالامتحانات والواجبات"
+  },
   "menu": {
     "order": [
       "reminder",
