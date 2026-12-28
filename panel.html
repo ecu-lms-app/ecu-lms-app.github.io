@@ -452,6 +452,20 @@ function fill(){
     <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg></span> الشكاوى والمقترحات</h2>
     <div class="desc">كل الشكاوى والمقترحات اللي جاية من التطبيق. اكتب الرد هنا وهيوصل للطالب ويبان عنده "تم الرد".</div>
     <div id="fbList"></div>
+  </div>
+
+  <div class="card" id="secAsg">
+    <h2><span class="ic" style="color:#CC0000"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span> التكليفات والامتحانات</h2>
+    <div class="desc">تكليف أو امتحان مش موجود على منصة الجامعة: اكتبه هنا ويظهر لكل الطلبة في صفحة التكليفات والامتحانات جوه التطبيق، في نفس كارت المنصة، ومش بيتبعت في الإشعارات.</div>
+    <div class="row"><label>العنوان</label><input type="text" id="asgTitle" placeholder="مثال: واجب فسيولوجي - فصل التنفس"></div>
+    <div class="row"><label>المادة</label><input type="text" id="asgCourse" placeholder="مثال: Physiology II"></div>
+    <div class="row"><label>النوع</label><select id="asgType"><option value="assignment">تكليف</option><option value="exam">امتحان</option></select></div>
+    <div class="row"><label>يفتح</label><input type="datetime-local" id="asgOpens"></div>
+    <div class="row"><label>يقفل</label><input type="datetime-local" id="asgCloses"></div>
+    <div class="row"><label>ملاحظة (اختياري)</label><input type="text" id="asgNote" placeholder="تفاصيل التسليم"></div>
+    <button class="btnPrimary" id="asgSaveBtn" onclick="asgSave()">حفظ التكليف</button>
+    <button class="btnSec" id="asgCancelBtn" onclick="asgReset()" style="display:none;margin-top:8px">إلغاء التعديل</button>
+    <div id="asgList" style="margin-top:16px"></div>
   </div>`;
 
   renderMenu();
@@ -516,7 +530,8 @@ const ICO={
   feat:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
   menu:'<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
   links:'<path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>',
-  fb:'<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 9h8"/><path d="M8 13h5"/>'
+  fb:'<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 9h8"/><path d="M8 13h5"/>',
+  asg:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'
 };
 function ico(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px">'+(ICO[k]||"")+'</svg>'}
 
@@ -531,7 +546,8 @@ const SECTIONS=[
   {id:"secFeat",t:"المزايا",d:"تشغيل وإيقاف المزايا",keys:["features"],ic:"feat"},
   {id:"secMenu",t:"القائمة",d:"ترتيب عناصر القائمة وأسمائها",keys:["menu","texts"],ic:"menu"},
   {id:"secLinks",t:"الروابط",d:"موقع التطبيق والدعم الفني",keys:["links"],ic:"links"},
-  {id:"secFb",t:"الشكاوى والمقترحات",d:"رسائل الطلبة والرد عليها",keys:[],ic:"fb"}
+  {id:"secFb",t:"الشكاوى والمقترحات",d:"رسائل الطلبة والرد عليها",keys:[],ic:"fb"},
+  {id:"secAsg",t:"التكليفات والامتحانات",d:"تكليفات تضيفها بنفسك لكل الطلبة",keys:[],ic:"asg"}
 ];
 let curSec=null;
 
@@ -568,6 +584,7 @@ function openSection(id){
   },170);
   window.scrollTo({top:0,behavior:"smooth"});
   if(id==="secFb")loadFb();
+  if(id==="secAsg")loadAsg();
 }
 function closeSection(){
   const sv=$("secView"); const host=$("secHost");
@@ -703,6 +720,75 @@ async function fbImgLoad(img){
     const b=await r.blob();
     img.src=URL.createObjectURL(b);
   }catch(e){img.style.opacity=".35"}
+}
+let asgItems=[], asgEditId="";
+function asgFmt(iso){ if(!iso) return "—"; try{ return new Date(iso).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"}); }catch(e){ return iso; } }
+function asgIsoToLocal(iso){ if(!iso) return ""; const d=new Date(iso); if(isNaN(d.getTime())) return ""; const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes()); }
+function asgLocalToIso(v){ if(!v) return ""; const d=new Date(v); return isNaN(d.getTime())?"":d.toISOString(); }
+function asgRowHtml(it){
+  return '<div class="fbCard" style="padding:12px;border:1px solid #E6E8EC;border-radius:12px;margin-bottom:10px">'
+    +'<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">'
+    +'<div style="flex:1"><b>'+esc(it.title)+'</b>'
+    +'<div class="desc" style="margin:2px 0 4px">'+esc(it.course||"")+' · '+(it.type==="exam"?"امتحان":"تكليف")+'</div>'
+    +'<div class="desc">يفتح: '+esc(asgFmt(it.opens))+' — يقفل: '+esc(asgFmt(it.closes))+'</div>'
+    +(it.note?'<div class="desc">'+esc(it.note)+'</div>':'')
+    +'</div>'
+    +'<div style="display:flex;gap:6px;flex-direction:column">'
+    +'<button class="btnSec" onclick="asgEdit(\''+esc(it.id)+'\')">تعديل</button>'
+    +'<button class="btnSec" onclick="asgDel(\''+esc(it.id)+'\')">حذف</button>'
+    +'</div></div></div>';
+}
+async function loadAsg(){
+  const box=$("asgList"); if(!box)return;
+  box.innerHTML='<div class="skel" style="width:55%"></div><div class="skel"></div>';
+  try{
+    const r=await api("/manual",{method:"GET"});
+    const j=await r.json();
+    if(!r.ok)throw (j&&j.error)||"server";
+    asgItems=(j&&j.items)||[];
+    if(!asgItems.length){box.innerHTML='<div class="desc" style="text-align:center;padding:22px 0">مفيش تكليفات مضافة لسه</div>';return}
+    box.innerHTML=asgItems.map(asgRowHtml).join("");
+  }catch(e){
+    box.innerHTML='<div class="desc" style="text-align:center;padding:22px 0">تعذر التحميل — '+(e==="auth"?"كلمة السر اتغيرت، اعمل تحديث للصفحة":String(e).slice(0,40))+'</div>';
+  }
+}
+function asgReset(){
+  asgEditId="";
+  ["asgTitle","asgCourse","asgOpens","asgCloses","asgNote"].forEach(function(i){const el=$(i); if(el) el.value=""});
+  if($("asgType")) $("asgType").value="assignment";
+  if($("asgSaveBtn")) $("asgSaveBtn").textContent="حفظ التكليف";
+  if($("asgCancelBtn")) $("asgCancelBtn").style.display="none";
+}
+function asgEdit(id){
+  const it=asgItems.find(function(x){return x.id===id}); if(!it)return;
+  asgEditId=id;
+  $("asgTitle").value=it.title||""; $("asgCourse").value=it.course||""; $("asgType").value=it.type||"assignment";
+  $("asgOpens").value=asgIsoToLocal(it.opens); $("asgCloses").value=asgIsoToLocal(it.closes); $("asgNote").value=it.note||"";
+  $("asgSaveBtn").textContent="حفظ التعديل"; $("asgCancelBtn").style.display="inline-block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+async function asgSave(){
+  const title=($("asgTitle").value||"").trim();
+  if(!title){toast("اكتب عنوان التكليف",false);$("asgTitle").focus();return}
+  const btn=$("asgSaveBtn"); const old=btn.textContent; btn.disabled=true; btn.textContent="جاري الحفظ...";
+  try{
+    const item={title:title,course:($("asgCourse").value||"").trim(),type:$("asgType").value,opens:asgLocalToIso($("asgOpens").value),closes:asgLocalToIso($("asgCloses").value),note:($("asgNote").value||"").trim()};
+    if(asgEditId) item.id=asgEditId;
+    const r=await api("/manual",{method:"POST",body:JSON.stringify({action:"save",item:item})});
+    const j=await r.json();
+    if(!r.ok||!j.ok)throw (j&&j.error)||"server";
+    toast(asgEditId?"اتعدل":"اتحفظ",true); asgReset(); loadAsg();
+  }catch(e){ toast("مش اتحفظ — "+String(e).slice(0,50),false); }
+  finally{ btn.disabled=false; btn.textContent=old; }
+}
+async function asgDel(id){
+  if(!confirm("متأكد إنك عايز تحذف التكليف ده؟")) return;
+  try{
+    const r=await api("/manual",{method:"POST",body:JSON.stringify({action:"delete",id:id})});
+    const j=await r.json();
+    if(!r.ok||!j.ok)throw (j&&j.error)||"server";
+    toast("اتحذف",true); loadAsg();
+  }catch(e){ toast("مش اتحذف",false); }
 }
 async function loadFb(){
   const box=$("fbList"); if(!box)return;
