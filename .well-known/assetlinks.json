@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "lms.ecu.app",
       "sha256_cert_fingerprints": [
-        "F0:B7:3C:54:62:55:11:E4:FD:C2:06:E2:84:44:DA:D8:93:5A:E9:28:78:26:0C:C5:9A:BC:6D:20:A1:18:46:4A"
+        "F0:B7:3C:54:62:55:11:E4:FD:C2:06:E2:84:44:DA:D8:93:5A:E9:28:78:26:0C:C5:9A:BC:6D:20:A1:18:46:4A",
+        "2C:F5:58:AB:BC:6D:BA:34:91:B9:FC:2D:0A:93:6F:F2:4C:03:2A:44:0A:54:7E:B9:89:59:FB:5E:75:28:FB:43"
       ]
     }
   }
