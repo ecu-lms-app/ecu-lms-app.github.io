@@ -1,5 +1,5 @@
 {
-  "configVersion": 85,
+  "configVersion": 86,
   "announcement": {
     "show": false,
     "text": "",
@@ -15,11 +15,11 @@
     "url": ""
   },
   "update": {
-    "versionCode": 255,
+    "versionCode": 260,
     "versionName": "6.6.5",
-    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.6.5-b255-pass10/ECU-LMS-v6.6.5-255-pass10.apk",
-    "notes": "الإصدار 6.6.5 (255) — أيقونة جديدة وتحسينات في الأداء والاستقرار. يجب حذف الإصدار القديم من الجهاز قبل تثبيت هذا الإصدار.",
-    "force": true
+    "url": "https://github.com/ecu-lms-app/ecu-lms-app.github.io/releases/download/v6.6.5-b260/ECU-LMS-v6.6.5-260.apk",
+    "notes": "يتضمن هذا الإصدار تحسين كشاف التصوير، وتسريع فتح التطبيق، وزيادة دقة تحديث التكليفات والإشعارات.",
+    "force": false
   },
   "maintenance": {
     "enabled": false,
